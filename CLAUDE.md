@@ -23,6 +23,14 @@ cuenta). Escribir y responder siempre en **español**.
 
 ## Empieza aquí (si llegas nuevo, sobre todo desde otra cuenta)
 
+- **Todas las reglas y acuerdos de Carlos están en `docs/reglas_y_acuerdos.md`.** Léelo antes de
+  modificar el sistema o tocar un RMD.
+- **REGLA OBLIGATORIA: todo cambio del userscript o de lo que toca el portal se prueba SIEMPRE
+  abriendo el portal en Chrome** (Chrome de pruebas en el puerto 9222 o el navegador de la app de
+  Claude, con la sesión iniciada por Carlos) **e inyectando ahí la versión nueva, primero en solo
+  lectura**, antes de fusionar o publicar. Las pruebas locales no bastan. Si no se pudo probar en el
+  portal, se dice en el PR y no se publica. Pasos en «Cómo se prueba» y en
+  `docs/reglas_y_acuerdos.md` › 1.1.
 - **Trabajo en equipo de hoy: reducir los RMD pendientes.** Plan completo en
   `docs/plan_reduccion_pendientes.md` (glosario, criterio, cifras, qué es
   «actualizar», reparto, Chrome de pruebas, plantilla de reporte). Léelo entero
@@ -121,6 +129,8 @@ cuenta). Escribir y responder siempre en **español**.
 
 ## Cómo se prueba
 
+- **Obligatorio antes de fusionar o publicar: probar en el portal real en Chrome** (ver abajo),
+  primero en solo lectura con el cortafuegos, y anotar en el PR con qué RMD se probó.
 - **Local (sin portal)**: `tampermonkey/pruebas/qa_local.py` y las pruebas
   `qa_*.mjs` / `qa_*.py`. En una sandbox: `pip install playwright` y usar el
   Chromium ya instalado (`executable_path`). Algunas pruebas usan OpenUI5 1.120

@@ -5,6 +5,11 @@ Automatiza el ingreso y la configuración de Registros de Manufactura Digital
 funcional (`MANUAL ELABORACION DE RMD.docx`, sitio SharePoint `RMD`) y del BPD
 `Conf_RMD`.
 
+> **¿Vas a modificar el sistema?** Lee primero [`docs/reglas_y_acuerdos.md`](docs/reglas_y_acuerdos.md)
+> (todas las reglas y acuerdos del proyecto) y `CLAUDE.md` («Empieza aquí»). Regla obligatoria: todo
+> cambio del userscript se prueba abriendo el portal en Chrome y corriendo ahí la versión nueva (primero
+> en solo lectura) antes de fusionar o publicar.
+
 ## Qué es RMD, técnicamente
 
 Según la documentación técnica (`DT-Documentación_Tecnica- RMD...(SAP).docx`,
