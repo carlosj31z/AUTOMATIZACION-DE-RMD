@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.166.0
+// @version      1.167.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.166.0';                                                       // mantener igual a @version
+  const VERSION = '1.167.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -34,7 +34,7 @@
     ['enter', 'Enter para buscar', 'En un filtro, Enter pulsa «Ir».'],
     ['singuardar', 'Avisar cambios sin guardar', 'Avisa antes de cerrar una ventana con cambios.'],
     ['sesion', 'Mantener la sesión abierta', 'Pulsa «Continuar trabajando» por ti y evita el error del refresco automático al volver.'],
-    ['orbes', 'Animaciones de espera', 'Solo al cargar todas las OP y al preparar reportes en Excel.'],
+    ['orbes', 'Indicador de espera', 'Tres puntos animados al cargar todas las OP y al preparar reportes en Excel.'],
     ['barrafiltros', 'Barra de filtros compacta', 'Todos los filtros en una sola fila; «Restablecer» como el ícono de quitar filtros de SAP.'],
     ['fase', 'Columna «Fase»', 'Tomada de la 1.ª línea de Observaciones (F1 = Fase 1, F1R = Fase 1 R…).'],
     ['buscarequipo', 'Filtro «Equipo»', 'Muestra los master que tienen un equipo, instrumento, utensilio o agrupador.'],
@@ -297,9 +297,9 @@
   /* ── Paleta: variables del tema Fiori ── */
   /* v1.158.0 (pedido de Carlos): letra mínima 11,5–12,5 px y grises con más contraste */
   html { --rmd-texto: #fafafa; --rmd-apagado: #c8ced2; --rmd-superficie: #29313a; --rmd-barra: #1e242b; --rmd-cabecera: #232931; --rmd-borde: #3a4552; --rmd-borde-campo: #4a5666;
-    --rmd-acento: #1b8dec; --rmd-acento-texto: #6bb6f5; --rmd-rojo: #ff8a8a; --rmd-ambar: #f0b45a; --rmd-verde: #8fd19e; --rmd-fuente: "72", "72full", Arial, Helvetica, sans-serif; }
+    --rmd-acento: #1b8dec; --rmd-acento-texto: #6bb6f5; --rmd-rojo: #ff8a8a; --rmd-ambar: #f0b45a; --rmd-verde: #8fd19e; --rmd-teal: #5cc5d0; --rmd-fuente: "72", "72full", Arial, Helvetica, sans-serif; }
   html:not(.sapUiTheme-sap_fiori_3_dark) { --rmd-texto: #32363a; --rmd-apagado: #5b5e61; --rmd-superficie: #ffffff; --rmd-barra: #f7f7f7; --rmd-cabecera: #f2f2f2; --rmd-borde: #d9d9d9;
-    --rmd-borde-campo: #89919a; --rmd-acento: #0a6ed1; --rmd-acento-texto: #0a6ed1; --rmd-rojo: #bb0000; --rmd-ambar: #b45f06; --rmd-verde: #107e3e; }
+    --rmd-borde-campo: #89919a; --rmd-acento: #0a6ed1; --rmd-acento-texto: #0a6ed1; --rmd-rojo: #bb0000; --rmd-ambar: #b45f06; --rmd-verde: #107e3e; --rmd-teal: #0f828f; }
 
   /* ── Diálogos: centrados, pie siempre visible ── */
   html.rmd-ui .sapMDialog.rmd-g { position: fixed !important; box-sizing: border-box !important; margin: 0 !important; display: flex !important; flex-direction: column !important; }
@@ -535,7 +535,7 @@
   .rmd-cr-buscar { width: min(360px, 100%); height: 30px; padding: 0 10px; border: 1px solid var(--rmd-borde-campo); border-radius: 6px; background: transparent; color: var(--rmd-texto); font: 13px var(--rmd-fuente); }
   .rmd-cr-estado.error { color: var(--rmd-rojo); } .rmd-cr-t { font-size: 12.5px; } .rmd-cr-t td.rmd-cr-sel, .rmd-cr-t th.rmd-cr-sel { width: 26px; padding-right: 0; }
   .rmd-cr-fila.abierta td { border-bottom-color: transparent; } .rmd-cr-detalle > td { padding: 4px 12px 14px 34px; background: rgba(128,140,155,.08); font-size: 12.5px; } .rmd-cr-detalle hr { border: 0; border-top: 1px solid var(--rmd-borde); margin: 10px 0; }
-  .rmd-cr-tag { display: inline-block; margin: 0 4px 2px 0; padding: 0 7px; border-radius: 9px; font: 700 11.5px/17px var(--rmd-fuente); white-space: nowrap; background: rgba(240,180,90,.18); color: var(--rmd-ambar); } .rmd-cr-tag.ruta { background: rgba(27,141,236,.18); color: var(--rmd-acento-texto); } .rmd-cr-tag.dos { background: rgba(160,120,240,.2); color: #b79cf2; }
+  .rmd-cr-tag { display: inline-block; margin: 0 4px 2px 0; padding: 0 7px; border-radius: 9px; font: 700 11.5px/17px var(--rmd-fuente); white-space: nowrap; background: rgba(240,180,90,.18); color: var(--rmd-ambar); } .rmd-cr-tag.ruta { background: rgba(27,141,236,.18); color: var(--rmd-acento-texto); } .rmd-cr-tag.dos { background: color-mix(in srgb, var(--rmd-teal) 18%, transparent); color: var(--rmd-teal); }
   .rmd-cr-obs { min-width: 300px; font-size: 12px; } .rmd-cr-obs-in { box-sizing: border-box; width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 6px; background: transparent; color: var(--rmd-texto); font: 12px var(--rmd-fuente); } .rmd-cr-obs .rmd-nota { font-size: 12px; opacity: .8; }
   .rmd-rec-fechas { margin: 2px 0 6px; font-size: 12px; color: var(--rmd-texto); } .rmd-rec-cuando { white-space: nowrap; font-size: 12px; }
   .rmd-rec-tabla { width: 100%; border-collapse: collapse; } .rmd-rec-tabla th { text-align: left; padding: 4px 6px; color: var(--rmd-apagado); font-weight: 600; border-bottom: 1px solid var(--rmd-borde); white-space: nowrap; }
@@ -558,8 +558,8 @@
   .rmd-pp-filtros button.activo { background: var(--rmd-acento, #0a6ed1); border-color: var(--rmd-acento, #0a6ed1); color: #fff; } .rmd-pp-filtros button[disabled] { opacity: .45; cursor: default; }
   .rmd-pp-t[data-f] tbody tr { display: none; } .rmd-pp-t[data-f="nuevo"] tbody tr.f-nuevo, .rmd-pp-t[data-f="aviso"] tbody tr.f-aviso, .rmd-pp-t[data-f="com"] tbody tr.f-com, .rmd-pp-t[data-f="ceo"] tbody tr.f-ceo, .rmd-pp-t[data-f="doc"] tbody tr.f-doc, .rmd-pp-t[data-f="homolog"] tbody tr.f-homolog { display: table-row; }
   .rmd-pp-anota { display: inline-block; margin: 2px 0 0 4px; padding: 0 7px; border-radius: 9px; background: rgba(46,125,50,.15); font: 600 12px/18px var(--rmd-fuente); }
-  .rmd-pp-crea { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 9px; background: rgba(122,63,191,.16); color: #b48cf0; font: 700 12px/18px var(--rmd-fuente); }
-  html:not(.sapUiTheme-sap_fiori_3_dark) .rmd-pp-crea { color: #7a3fbf; } .rmd-pp-av { margin-top: 3px; font-size: 12px; } .rmd-pp-av.error { color: var(--rmd-rojo); } .rmd-pp-av.aviso { color: var(--rmd-ambar); }
+  .rmd-pp-crea { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 9px; background: color-mix(in srgb, var(--rmd-teal) 16%, transparent); color: var(--rmd-teal); font: 700 12px/18px var(--rmd-fuente); }
+  .rmd-pp-av { margin-top: 3px; font-size: 12px; } .rmd-pp-av.error { color: var(--rmd-rojo); } .rmd-pp-av.aviso { color: var(--rmd-ambar); }
   .rmd-modal.rmd-pp-ing { width: min(1100px, 96vw); height: min(860px, 94vh); }
   .rmd-pp-editar { margin-left: 6px; padding: 0 8px; height: 20px; border: 1px solid var(--rmd-borde-campo); border-radius: 10px; background: transparent; color: var(--rmd-acento-texto); font: 600 12.5px var(--rmd-fuente); cursor: pointer; vertical-align: 1px; } .rmd-pp-editar:hover { border-color: var(--rmd-acento); }
   .rmd-pp-ed { display: flex; flex-direction: column; gap: 6px; } .rmd-pp-ed-tx { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--rmd-acento); border-radius: 6px; background: transparent; color: var(--rmd-texto); font: 13px var(--rmd-fuente); resize: vertical; color-scheme: light dark; }
@@ -578,17 +578,17 @@
   .rmd-ing-filtro { margin: 0 0 6px; font-size: 12.5px; } .rmd-ing-filtro a { color: var(--rmd-acento-texto); } .rmd-ing-ver { margin-left: 8px; padding: 0 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 10px; background: transparent; color: var(--rmd-acento-texto); cursor: pointer; font-size: 12px; }
   tr.rmd-ing-destello > td { animation: rmd-ing-flash 2.4s ease-out 2; } @keyframes rmd-ing-flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: inset 0 0 0 9999px rgba(255,200,0,.35); } }
   .rmd-ing-card { min-width: 118px; padding: 10px 14px; border-radius: 10px; background: rgba(128,128,128,.12); box-shadow: inset 0 3px 0 var(--c, #8a94a0); display: flex; flex-direction: column; } .rmd-ing-card b { font-size: 24px; line-height: 1.1; } .rmd-ing-card span { font-size: 12px; opacity: .85; }
-  .rmd-ing-card.verde { --c: var(--rmd-verde); } .rmd-ing-card.rojo { --c: var(--rmd-rojo); } .rmd-ing-card.ambar { --c: var(--rmd-ambar); } .rmd-ing-card.azul { --c: var(--rmd-acento); } .rmd-ing-card.violeta { --c: #9b6bd6; }
+  .rmd-ing-card.verde { --c: var(--rmd-verde); } .rmd-ing-card.rojo { --c: var(--rmd-rojo); } .rmd-ing-card.ambar { --c: var(--rmd-ambar); } .rmd-ing-card.azul { --c: var(--rmd-acento); } .rmd-ing-card.violeta { --c: var(--rmd-teal); }
   .rmd-sesion-btns { display: flex; gap: 8px; margin-top: 6px; } .rmd-sesion p { margin: 6px 0 0; }
   .rmd-ing-nota { margin: 8px 0; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; background: rgba(128,128,128,.1); border-left: 4px solid var(--c, #8a94a0); } .rmd-ing-nota ul { margin: 4px 0 0; padding-left: 18px; } .rmd-ing-nota.ambar { --c: var(--rmd-ambar); } .rmd-ing-nota.rojo { --c: var(--rmd-rojo); }
   .rmd-ing-ops { max-height: 38vh; overflow: auto; margin: 8px 0; } .rmd-ing-grupo { margin: 4px 0; border: 1px solid var(--rmd-borde-campo); border-radius: 8px; } .rmd-ing-grupo summary { cursor: pointer; padding: 6px 10px; } .rmd-ing-grupo summary span { opacity: .65; margin-left: 6px; font-size: 12px; }
   .rmd-ing-grupo table { margin: 0; } .rmd-ing-tag { display: inline-block; padding: 0 8px; border-radius: 9px; font: 700 12px/18px var(--rmd-fuente); background: rgba(128,128,128,.22); }
-  .rmd-ing-tag.t-agregar { background: rgba(46,160,67,.25); } .rmd-ing-tag.t-quitar { background: rgba(220,53,69,.25); } .rmd-ing-tag.t-cambiar, .rmd-ing-tag.t-rango { background: rgba(224,160,0,.28); } .rmd-ing-tag.t-crear, .rmd-ing-tag.t-editar { background: rgba(155,107,214,.3); } .rmd-ing-tag.t-orden, .rmd-ing-tag.t-predecesor { background: rgba(10,110,209,.25); }
+  .rmd-ing-tag.t-agregar { background: rgba(46,160,67,.25); } .rmd-ing-tag.t-quitar { background: rgba(220,53,69,.25); } .rmd-ing-tag.t-cambiar, .rmd-ing-tag.t-rango { background: rgba(224,160,0,.28); } .rmd-ing-tag.t-crear, .rmd-ing-tag.t-editar { background: color-mix(in srgb, var(--rmd-teal) 28%, transparent); } .rmd-ing-tag.t-orden, .rmd-ing-tag.t-predecesor { background: rgba(10,110,209,.25); }
   .rmd-ing-avance { position: sticky; bottom: 0; z-index: 2; background: var(--rmd-superficie); } .rmd-ing-avance:has(.rmd-ing-barra:not([hidden])) { padding: 2px 0 4px; border-top: 1px solid var(--rmd-borde); box-shadow: 0 -6px 12px -8px rgba(0,0,0,.35); } .rmd-ing-avance .rmd-pp-prog:empty { display: none; }
   .rmd-ing-barra { height: 8px; margin: 10px 0 4px; border-radius: 4px; background: rgba(128,128,128,.22); overflow: hidden; } .rmd-ing-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--rmd-acento), var(--rmd-verde)); transition: width .25s; }
   .rmd-ing-res { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; padding: 12px 16px; border-radius: 10px; } .rmd-ing-res b { font-size: 17px; } .rmd-ing-res.ok { background: rgba(46,160,67,.16); } .rmd-ing-res.mal { background: rgba(224,160,0,.2); }
-  .rmd-ing-aviso { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 8px; padding: 7px 12px; border-radius: 8px; background: rgba(155,107,214,.16); border-left: 4px solid #9b6bd6; font-size: 12.5px; } .rmd-ing-aviso .rmd-btn { margin-left: 6px; }
-  tr.rmd-ing-fila > td:first-child { border-left: 5px solid #9b6bd6 !important; } tr.rmd-ing-fila > td { background-image: linear-gradient(rgba(155,107,214,.16), rgba(155,107,214,.16)); } tr.rmd-ing-agregado > td:first-child { border-left-color: #2ea043 !important; } tr.rmd-ing-cambiado > td:first-child { border-left-color: #e0a000 !important; } tr.rmd-ing-movido > td:first-child, tr.rmd-ing-predecesor > td:first-child { border-left-color: #0a6ed1 !important; }
+  .rmd-ing-aviso { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 8px; padding: 7px 12px; border-radius: 4px; background: color-mix(in srgb, var(--rmd-teal) 14%, transparent); border-left: 4px solid var(--rmd-teal); font-size: 12.5px; } .rmd-ing-aviso .rmd-btn { margin-left: 6px; }
+  tr.rmd-ing-fila > td:first-child { border-left: 5px solid var(--rmd-teal) !important; } tr.rmd-ing-fila > td { background-image: linear-gradient(color-mix(in srgb, var(--rmd-teal) 14%, transparent), color-mix(in srgb, var(--rmd-teal) 14%, transparent)); } tr.rmd-ing-agregado > td:first-child { border-left-color: #2ea043 !important; } tr.rmd-ing-cambiado > td:first-child { border-left-color: #e0a000 !important; } tr.rmd-ing-movido > td:first-child, tr.rmd-ing-predecesor > td:first-child { border-left-color: #0a6ed1 !important; }
   /* elementos de baja */
   .rmd-bajas-aviso { display: flex; align-items: center; gap: 10px; margin: 6px 16px 4px; padding: 8px 12px; border-left: 4px solid #f0b400; border-radius: 4px; background: rgba(240,180,0,.15); color: var(--rmd-texto); font: 13px/1.45 var(--rmd-fuente); }
   .rmd-uv-filtros { display: grid; gap: 8px; margin: 8px 0; } .rmd-uv-filtros fieldset { margin: 0; padding: 6px 12px 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 8px; }
@@ -727,7 +727,7 @@
   .rmd-ep-cambio span { color: var(--rmd-apagado); font-size: 12px; } .rmd-ep-cambio p { margin: 4px 0 0; } .rmd-ep-cambio div:first-child p { color: var(--rmd-apagado); }
   .rmd-ep-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
   .rmd-ep-op { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 2px solid var(--rmd-borde); border-radius: 8px; background: var(--rmd-superficie); color: var(--rmd-texto); text-align: left; font: 13px/1.4 var(--rmd-fuente); cursor: pointer; }
-  .rmd-ep-op b { font-size: 14.5px; } .rmd-ep-op em { font-style: normal; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #2e7d32; } .rmd-ep-op span { color: var(--rmd-apagado); }
+  .rmd-ep-op b { font-size: 14.5px; } .rmd-ep-op em { font-style: normal; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--rmd-verde); } .rmd-ep-op span { color: var(--rmd-apagado); }
   .rmd-ep-op.verde { border-color: #2e7d32; } .rmd-ep-op.verde:hover { background: rgba(46,125,50,.14); } .rmd-ep-op.ambar { border-color: #b26a00; } .rmd-ep-op.ambar:hover:not(:disabled) { background: rgba(178,106,0,.14); }
   .rmd-ep-op:disabled { opacity: .5; cursor: not-allowed; }
   .rmd-ep-barra { height: 6px; border-radius: 3px; background: rgba(128,128,128,.25); overflow: hidden; } .rmd-ep-barra i { display: block; height: 100%; width: 0; background: var(--rmd-acento); transition: width 1s linear; }
@@ -772,7 +772,7 @@
   .rmd-vivo-barra { height: 2px; background: transparent; overflow: hidden; position: relative; }
   .rmd-vivo-panel.generando .rmd-vivo-barra::after { content: ''; position: absolute; top: 0; left: -40%; width: 40%; height: 100%; background: var(--rmd-acento); animation: rmd-vivo-carga 1.1s ease-in-out infinite; }
   @keyframes rmd-vivo-carga { from { left: -40%; } to { left: 100%; } }
-  .rmd-saludo { position: fixed; left: 62px; bottom: 14px; z-index: 99998; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: min(460px, 70vw); padding: 9px 14px 10px; border-radius: 10px;
+  .rmd-saludo { position: fixed; left: 62px; bottom: 14px; z-index: 99998; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: min(460px, 70vw); padding: 9px 14px 10px; border-radius: 8px;
     background: var(--rmd-superficie); color: var(--rmd-texto); border: 1px solid var(--rmd-borde); box-shadow: 0 8px 24px rgba(0,0,0,.28); font: 13px/1.35 var(--rmd-fuente);
     opacity: 0; transform: translateY(10px); transition: opacity .7s ease, transform .7s ease; pointer-events: none; }
   .rmd-saludo.visible { opacity: 1; transform: none; pointer-events: auto; }
@@ -920,28 +920,28 @@
   /* ── Botones ── */
   .rmd-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: transparent; color: var(--rmd-acento-texto); font: 14px var(--rmd-fuente); cursor: pointer; }
   .rmd-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .rmd-btn:hover:not(:disabled) { background: rgba(27,141,236,.12); border-color: var(--rmd-acento); } .rmd-btn:disabled { opacity: .4; cursor: default; }
-  .rmd-btn.primario { background: var(--rmd-acento); border-color: var(--rmd-acento); color: #fff; } .rmd-btn.primario:hover:not(:disabled) { filter: brightness(1.1); }
+  .rmd-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--rmd-acento) 10%, transparent); border-color: var(--rmd-acento); } .rmd-btn:focus-visible { outline: 1px dotted var(--rmd-texto); outline-offset: -4px; } .rmd-btn:disabled { opacity: .4; cursor: default; }
+  .rmd-btn.primario { background: var(--rmd-acento); border-color: var(--rmd-acento); color: #fff; } .rmd-btn.primario:hover:not(:disabled) { background: color-mix(in srgb, var(--rmd-acento) 86%, #000); border-color: color-mix(in srgb, var(--rmd-acento) 86%, #000); } .rmd-btn.primario:focus-visible { outline-color: #fff; }
 
   /* ── Vista previa / registro ── */
   .rmd-modal-fondo { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; background: rgba(0,0,0,.5); }
-  .rmd-pp-obs { margin: 4px 0 0; padding: 6px 8px; background: #f6f8fa; border-radius: 4px; white-space: pre-wrap; font: 12px/16px Consolas, monospace; max-height: 160px; overflow: auto; }
+  .rmd-pp-obs { margin: 4px 0 0; padding: 6px 8px; background: var(--rmd-barra); color: var(--rmd-texto); border: 1px solid var(--rmd-borde); border-radius: 4px; white-space: pre-wrap; font: 12px/16px Consolas, monospace; max-height: 160px; overflow: auto; }
   .rmd-vista-fondo { position: fixed; inset: 0; z-index: 99990; background: #e9ebee; } .rmd-vista-marco { display: block; width: 100%; height: 100%; border: 0; }
-  .rmd-modal { display: flex; flex-direction: column; width: min(920px, 94vw); max-height: 88vh; padding: 20px 24px 16px; background: var(--rmd-superficie); color: var(--rmd-texto); border: 1px solid var(--rmd-borde); border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,.45); font: 14px/1.45 var(--rmd-fuente); }
-  .rmd-modal h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+  .rmd-modal { display: flex; flex-direction: column; width: min(920px, 94vw); max-height: 88vh; padding: 20px 24px 16px; background: var(--rmd-superficie); color: var(--rmd-texto); border: 1px solid var(--rmd-borde); border-radius: 8px; box-shadow: 0 16px 48px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.06); font: 14px/1.45 var(--rmd-fuente); }
+  .rmd-modal h3 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--rmd-borde); font-size: 16px; font-weight: 700; }
   .rmd-modal.rmd-encajada { box-sizing: border-box !important; max-width: calc(100vw - 16px) !important; max-height: calc(100vh - 16px) !important; min-width: 0 !important; }
-  .rmd-modal-cuerpo { flex: 1 1 auto; min-height: 0; overflow: auto; } .rmd-modal-pie { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; }
+  .rmd-modal-cuerpo { flex: 1 1 auto; min-height: 0; overflow: auto; } .rmd-modal-pie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rmd-borde); }
   .rmd-modal p { margin: 0 0 10px; } .rmd-modal label { color: var(--rmd-texto); } .rmd-modal input[type=checkbox] { accent-color: var(--rmd-acento); }
   /* ── Confirmación propia ── */
   .rmd-modal.rmd-modal-aviso { width: min(460px, 92vw); padding: 24px 26px 18px; }
-  .rmd-aviso-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; } .rmd-aviso-cab h3 { margin: 0; font-size: 17px; }
-  .rmd-aviso-ico { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(240,180,90,.16); color: var(--rmd-ambar); }
-  .rmd-aviso-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rmd-aviso-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rmd-borde); } .rmd-aviso-cab h3 { margin: 0; padding: 0; border: 0; font-size: 16px; }
+  .rmd-aviso-ico { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--rmd-ambar) 14%, transparent); color: var(--rmd-ambar); }
+  .rmd-aviso-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .rmd-modal-aviso .rmd-modal-cuerpo p { margin: 0 0 8px; } .rmd-modal-aviso .rmd-aviso-ayuda { color: var(--rmd-apagado); font-size: 13px; }
-  .rmd-btn.peligro { color: var(--rmd-rojo); border-color: var(--rmd-rojo); } .rmd-btn.peligro:hover:not(:disabled) { background: rgba(255,138,138,.12); border-color: var(--rmd-rojo); }
+  .rmd-btn.peligro { color: var(--rmd-rojo); border-color: var(--rmd-rojo); } .rmd-btn.peligro:hover:not(:disabled) { background: color-mix(in srgb, var(--rmd-rojo) 10%, transparent); border-color: var(--rmd-rojo); }
   .rmd-tabla { width: 100%; margin: 6px 0 14px; border-collapse: collapse; }
-  .rmd-tabla th { padding: 6px 8px; border-bottom: 1px solid var(--rmd-borde); text-align: left; font: 600 12px var(--rmd-fuente); letter-spacing: .5px; text-transform: uppercase; color: var(--rmd-apagado); }
-  .rmd-tabla td { padding: 6px 8px; border-bottom: 1px solid rgba(128,140,155,.16); text-align: left; vertical-align: top; }
+  .rmd-tabla th { padding: 8px; border-bottom: 1px solid var(--rmd-borde); background: var(--rmd-cabecera); text-align: left; font: 600 12.5px var(--rmd-fuente); color: var(--rmd-apagado); }
+  .rmd-tabla td { padding: 7px 8px; border-bottom: 1px solid var(--rmd-borde); text-align: left; vertical-align: top; } .rmd-tabla tbody tr:hover > td { background: color-mix(in srgb, var(--rmd-acento) 5%, transparent); }
   .rmd-dif { color: var(--rmd-acento-texto); font-weight: 600; } .rmd-atenuada { opacity: .5; } .rmd-nota { color: var(--rmd-apagado); font-size: 13px; }
   .rmd-modal h4 { margin: 16px 0 4px; font-size: 14px; font-weight: 600; } .rmd-tabla td.rmd-nowrap { white-space: nowrap; }
   .rmd-progreso { min-height: 1.4em; margin: 0 0 8px; color: var(--rmd-acento-texto); font-size: 13px; } .rmd-progreso.error { color: var(--rmd-rojo); }
@@ -950,7 +950,7 @@
   .rmd-ind-form select, .rmd-ind-form input[type=file] { min-height: 30px; padding: 3px 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: var(--rmd-barra); color: var(--rmd-texto); font: 13px var(--rmd-fuente); }
   .rmd-resumen-ind { margin: 4px 0 0 18px; padding: 0; } .rmd-resumen-ind li { margin: 3px 0; }
   .rmd-log { margin: 0; white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, Consolas, monospace; color: var(--rmd-texto); }
-  .rmd-toast { position: fixed; left: 50%; bottom: 28px; z-index: 100001; max-width: min(640px, 86vw); transform: translateX(-50%); padding: 10px 16px; background: var(--rmd-superficie); color: var(--rmd-texto); border: 1px solid var(--rmd-borde); border-left: 3px solid var(--rmd-verde); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.35); font: 14px/1.4 var(--rmd-fuente); }
+  .rmd-toast { position: fixed; left: 50%; bottom: 28px; z-index: 100001; max-width: min(640px, 86vw); transform: translateX(-50%); padding: 10px 16px; background: var(--rmd-superficie); color: var(--rmd-texto); border: 1px solid var(--rmd-borde); border-left: 4px solid var(--rmd-verde); border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.3); font: 14px/1.4 var(--rmd-fuente); }
   .rmd-toast.error { border-left-color: var(--rmd-rojo); }
 
   /* «Asociar fórmulas»: tira de revisión (un segmento por revisión, con su luz) y detalle plegable debajo */
@@ -1020,20 +1020,18 @@
   .rmd-asoc-compacto .sapUiFormTitle:empty { display: none !important; }
   .rmd-asoc-compacto .sapUiFormResGridMain { padding-top: 6px !important; padding-bottom: 6px !important; }
   .rmd-campo-aviso .sapMInputBaseContentWrapper, .rmd-campo-aviso .sapMInputBaseInner { box-shadow: 0 0 0 2px var(--rmd-ambar) !important; border-radius: 2px; }
-  /* ── Botón y panel de mejoras: vidrio translúcido; el desenfoque solo se calcula con el panel abierto o el botón activo ── */
-  html { --rmd-vidrio: rgba(38,44,52,.72); --rmd-vidrio-borde: rgba(255,255,255,.14); --rmd-vidrio-brillo: rgba(255,255,255,.2); --rmd-vidrio-tarjeta: rgba(255,255,255,.06);
-    --rmd-vidrio-linea: rgba(255,255,255,.09); --rmd-vidrio-relleno: rgba(118,118,128,.24); --rmd-vidrio-sw: rgba(120,120,128,.36); --rmd-vidrio-on: var(--rmd-acento); --rmd-vidrio-icono: rgba(27,141,236,.18);
-    --rmd-vidrio-sombra: 0 24px 60px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3); }
-  html:not(.sapUiTheme-sap_fiori_3_dark) { --rmd-vidrio: rgba(250,251,253,.74); --rmd-vidrio-borde: rgba(255,255,255,.8); --rmd-vidrio-brillo: rgba(255,255,255,.95); --rmd-vidrio-tarjeta: rgba(255,255,255,.66);
-    --rmd-vidrio-linea: rgba(60,60,67,.12); --rmd-vidrio-relleno: rgba(118,118,128,.12); --rmd-vidrio-sw: rgba(120,120,128,.2); --rmd-vidrio-on: var(--rmd-acento); --rmd-vidrio-icono: rgba(10,110,209,.1);
-    --rmd-vidrio-sombra: 0 24px 60px rgba(20,35,60,.24), 0 2px 8px rgba(20,35,60,.1); }
+  /* ── Botón y panel de mejoras: superficie sólida como un popover de Fiori (v1.167.0; antes vidrio translúcido) ── */
+  html { --rmd-vidrio: var(--rmd-superficie); --rmd-vidrio-borde: var(--rmd-borde); --rmd-vidrio-brillo: transparent; --rmd-vidrio-tarjeta: transparent;
+    --rmd-vidrio-linea: var(--rmd-borde); --rmd-vidrio-relleno: rgba(255,255,255,.07); --rmd-vidrio-sw: #5b6670; --rmd-vidrio-on: var(--rmd-acento); --rmd-vidrio-icono: rgba(27,141,236,.16);
+    --rmd-vidrio-sombra: 0 10px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.2); }
+  html:not(.sapUiTheme-sap_fiori_3_dark) { --rmd-vidrio-relleno: rgba(0,0,0,.05); --rmd-vidrio-sw: #89919a; --rmd-vidrio-icono: rgba(10,110,209,.08);
+    --rmd-vidrio-sombra: 0 0 4px rgba(0,0,0,.15), 0 10px 30px rgba(0,0,0,.15); }
   #rmd-ui-panel { position: fixed; left: 12px; bottom: 12px; z-index: 99999; font: 14px var(--rmd-fuente); color: var(--rmd-texto); }
   #rmd-ui-panel summary { position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; list-style: none; cursor: pointer; border-radius: 50%;
-    background: var(--rmd-vidrio); color: var(--rmd-acento-texto); border: 1px solid var(--rmd-vidrio-borde); box-shadow: 0 4px 14px rgba(0,0,0,.2), inset 0 1px 0 var(--rmd-vidrio-brillo);
+    background: var(--rmd-vidrio); color: var(--rmd-acento-texto); border: 1px solid var(--rmd-vidrio-borde); box-shadow: 0 2px 8px rgba(0,0,0,.18);
     transition: transform .2s cubic-bezier(.22,1,.36,1), opacity .2s ease-out; }
   #rmd-ui-panel summary::-webkit-details-marker { display: none; }
   #rmd-ui-panel summary::before { content: ''; position: absolute; inset: -10px -14px -10px -10px; }
-  #rmd-ui-panel.rmd-pn-visible summary, #rmd-ui-panel summary:hover { -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%); }
   #rmd-ui-panel:not([open]):not(.rmd-pn-visible) summary { transform: translateX(-24px); opacity: .45; box-shadow: none; }   /* latente: asoma el borde del ícono */
   #rmd-ui-panel:not([open]) summary:hover, #rmd-ui-panel summary:focus-visible { transform: none; opacity: 1; }
   #rmd-ui-panel[open] summary { background: var(--rmd-acento); border-color: transparent; color: #fff; }
@@ -1041,67 +1039,61 @@
   #rmd-ui-panel.rmd-pn-nueva summary::after { content: ''; position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border-radius: 50%; background: var(--rmd-acento); box-shadow: 0 0 0 2px var(--rmd-superficie); }   /* versión nueva lista */
   #rmd-ui-panel svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
   #rmd-ui-panel .rmd-panel-cuerpo { position: absolute; left: 0; bottom: 48px; display: flex; flex-direction: column; width: 404px; max-width: calc(100vw - 24px); max-height: calc(100vh - 80px); overflow: hidden;
-    background: var(--rmd-vidrio); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid var(--rmd-vidrio-borde); border-radius: 22px;
-    box-shadow: var(--rmd-vidrio-sombra), inset 0 1px 0 var(--rmd-vidrio-brillo); transform-origin: 19px calc(100% + 29px); }
-  #rmd-ui-panel .rmd-panel-cuerpo::before { content: ''; position: absolute; inset: 0; z-index: 1; padding: 1px; border-radius: inherit; pointer-events: none;   /* reflejo del borde */
-    background: linear-gradient(155deg, var(--rmd-vidrio-brillo), transparent 30%, transparent 70%, var(--rmd-vidrio-borde));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+    background: var(--rmd-vidrio); border: 1px solid var(--rmd-vidrio-borde); border-radius: 8px;
+    box-shadow: var(--rmd-vidrio-sombra); transform-origin: 19px calc(100% + 29px); }
   #rmd-ui-panel .rmd-panel-cuerpo > :not(.rmd-pn-lista) { flex-shrink: 0; }   /* solo la lista se encoge y desplaza */
-  #rmd-ui-panel[open] .rmd-panel-cuerpo { animation: rmd-pn-entra .22s cubic-bezier(.22,1,.36,1); }
-  @keyframes rmd-pn-entra { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #rmd-ui-panel .rmd-panel-cuerpo, #rmd-ui-panel summary, .rmd-pn-aviso { background: var(--rmd-superficie); } }
-  @media (prefers-reduced-transparency: reduce) { #rmd-ui-panel .rmd-panel-cuerpo, #rmd-ui-panel summary, .rmd-pn-aviso { background: var(--rmd-superficie); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  #rmd-ui-panel[open] .rmd-panel-cuerpo { animation: rmd-pn-entra .15s ease-out; }
+  @keyframes rmd-pn-entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { #rmd-ui-panel summary { transition: none; } #rmd-ui-panel[open] .rmd-panel-cuerpo, #rmd-ui-panel .rmd-pn-ver.girando svg, .rmd-pn-aviso { animation: none; } }
-  #rmd-ui-panel .rmd-pn-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 16px 12px 6px 20px; }
-  #rmd-ui-panel .rmd-pn-titulo { font-size: 19px; font-weight: 700; letter-spacing: -.2px; }
-  #rmd-ui-panel .rmd-pn-ver { display: inline-flex; align-items: center; gap: 5px; max-width: 300px; min-height: 24px; margin: 3px 0 0 -8px; padding: 2px 8px; border: 0; border-radius: 12px;
+  #rmd-ui-panel .rmd-pn-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--rmd-vidrio-linea); }
+  #rmd-ui-panel .rmd-pn-titulo { font-size: 16px; font-weight: 700; }
+  #rmd-ui-panel .rmd-pn-ver { display: inline-flex; align-items: center; gap: 5px; max-width: 300px; min-height: 24px; margin: 3px 0 0 -8px; padding: 2px 8px; border: 0; border-radius: 4px;
     background: none; color: var(--rmd-apagado); font: 12.5px var(--rmd-fuente); text-align: left; cursor: pointer; }
   #rmd-ui-panel .rmd-pn-ver:hover { background: var(--rmd-vidrio-relleno); color: var(--rmd-texto); } #rmd-ui-panel .rmd-pn-ver:focus-visible { outline: 2px solid var(--rmd-acento-texto); outline-offset: 1px; }
   #rmd-ui-panel .rmd-pn-ver svg { width: 12px; height: 12px; } #rmd-ui-panel .rmd-pn-ver.girando svg { animation: rmd-pn-gira .9s linear infinite; }
   @keyframes rmd-pn-gira { to { transform: rotate(360deg); } }
   #rmd-ui-panel .rmd-pn-ver.nueva { color: var(--rmd-acento-texto); font-weight: 600; } #rmd-ui-panel .rmd-pn-ver.error .rmd-pn-est { color: var(--rmd-ambar); }
-  #rmd-ui-panel .rmd-pn-x { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--rmd-vidrio-relleno); color: var(--rmd-apagado); cursor: pointer; }
+  #rmd-ui-panel .rmd-pn-x { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--rmd-apagado); cursor: pointer; } #rmd-ui-panel .rmd-pn-x:hover { background: var(--rmd-vidrio-relleno); }
   #rmd-ui-panel .rmd-pn-x:hover { color: var(--rmd-texto); } #rmd-ui-panel .rmd-pn-x svg { width: 12px; height: 12px; stroke-width: 2; }
   #rmd-ui-panel .rmd-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; cursor: pointer; line-height: 1.3; }
   #rmd-ui-panel .rmd-pn-txt { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; text-align: left; }
   #rmd-ui-panel .rmd-pn-t { font-size: 14px; } #rmd-ui-panel .rmd-pn-d { margin-top: 2px; color: var(--rmd-apagado); font-size: 12px; line-height: 1.35; }
-  #rmd-ui-panel .rmd-pn-maestro { margin: 6px 12px 0; padding: 11px 14px; border-radius: 14px; background: var(--rmd-vidrio-tarjeta); } #rmd-ui-panel .rmd-pn-maestro .rmd-pn-t { font-weight: 600; }
-  #rmd-ui-panel .rmd-pn-buscar { display: flex; align-items: center; gap: 6px; margin: 10px 12px 8px; padding: 0 10px; height: 34px; border-radius: 10px; background: var(--rmd-vidrio-relleno); color: var(--rmd-apagado); }
-  #rmd-ui-panel .rmd-pn-buscar:focus-within { box-shadow: 0 0 0 2px var(--rmd-acento); }
+  #rmd-ui-panel .rmd-pn-maestro { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--rmd-vidrio-linea); background: var(--rmd-cabecera); } #rmd-ui-panel .rmd-pn-maestro .rmd-pn-t { font-weight: 600; }
+  #rmd-ui-panel .rmd-pn-buscar { display: flex; align-items: center; gap: 6px; margin: 10px 12px 8px; padding: 0 8px; height: 32px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: var(--rmd-superficie); color: var(--rmd-apagado); }
+  #rmd-ui-panel .rmd-pn-buscar:focus-within { border-color: var(--rmd-acento); box-shadow: inset 0 0 0 1px var(--rmd-acento); }
   #rmd-ui-panel .rmd-pn-buscar input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--rmd-texto); font: 14px var(--rmd-fuente); }
-  #rmd-ui-panel .rmd-pn-lista { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 12px 4px; }
+  #rmd-ui-panel .rmd-pn-lista { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 0 4px; border-top: 1px solid var(--rmd-vidrio-linea); }
   #rmd-ui-panel.rmd-pn-inactivo .rmd-pn-lista { opacity: .5; }
-  #rmd-ui-panel .rmd-pn-grupo { margin-bottom: 8px; border-radius: 14px; background: var(--rmd-vidrio-tarjeta); overflow: hidden; }
-  #rmd-ui-panel .rmd-pn-gcab { display: flex; align-items: center; gap: 8px; padding: 0 14px 0 4px; min-height: 52px; }
-  #rmd-ui-panel .rmd-pn-abrir { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  #rmd-ui-panel .rmd-pn-grupo { margin: 0; border-bottom: 1px solid var(--rmd-vidrio-linea); background: var(--rmd-vidrio-tarjeta); overflow: hidden; }
+  #rmd-ui-panel .rmd-pn-gcab { display: flex; align-items: center; gap: 8px; padding: 0 16px 0 8px; min-height: 52px; }
+  #rmd-ui-panel .rmd-pn-abrir { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
   #rmd-ui-panel .rmd-pn-abrir:hover { background: var(--rmd-vidrio-relleno); } #rmd-ui-panel .rmd-pn-abrir:focus-visible { outline: 2px solid var(--rmd-acento-texto); outline-offset: -2px; }
   #rmd-ui-panel .rmd-pn-abrir .rmd-pn-t { font-weight: 600; }
   #rmd-ui-panel .rmd-pn-flecha { display: flex; color: var(--rmd-apagado); transition: transform .15s; } #rmd-ui-panel .rmd-pn-flecha svg { width: 11px; height: 11px; }
   #rmd-ui-panel .rmd-pn-grupo.abierto .rmd-pn-flecha { transform: rotate(90deg); }
-  #rmd-ui-panel .rmd-pn-gico { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 29px; height: 29px; border-radius: 8px; background: var(--rmd-vidrio-icono); color: var(--rmd-acento-texto); }
+  #rmd-ui-panel .rmd-pn-gico { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 4px; background: var(--rmd-vidrio-icono); color: var(--rmd-acento-texto); }
   #rmd-ui-panel .rmd-pn-grupo.apagado .rmd-pn-gico { background: var(--rmd-vidrio-relleno); color: var(--rmd-apagado); }
-  #rmd-ui-panel .rmd-pn-items { display: none; margin-left: 52px; border-top: 1px solid var(--rmd-vidrio-linea); }
+  #rmd-ui-panel .rmd-pn-items { display: none; margin-left: 56px; border-top: 1px solid var(--rmd-vidrio-linea); }
   #rmd-ui-panel .rmd-pn-grupo.abierto .rmd-pn-items, #rmd-ui-panel.rmd-pn-buscando .rmd-pn-items { display: block; }
-  #rmd-ui-panel .rmd-pn-item { padding: 9px 14px 9px 0; } #rmd-ui-panel .rmd-pn-item + .rmd-pn-item { border-top: 1px solid var(--rmd-vidrio-linea); }
+  #rmd-ui-panel .rmd-pn-item { padding: 9px 16px 9px 0; } #rmd-ui-panel .rmd-pn-item + .rmd-pn-item { border-top: 1px solid var(--rmd-vidrio-linea); }
   #rmd-ui-panel [hidden] { display: none !important; }
   #rmd-ui-panel .rmd-pn-vacio { margin: 16px; color: var(--rmd-apagado); font-size: 13px; text-align: center; }
   #rmd-ui-panel mark { background: rgba(242,176,30,.35); color: inherit; border-radius: 2px; }
-  #rmd-ui-panel input.rmd-pn-sw { flex: 0 0 auto; appearance: none; -webkit-appearance: none; position: relative; width: 42px; height: 26px; margin: 0; border: 0; border-radius: 13px; background: var(--rmd-vidrio-sw); cursor: pointer; transition: background-color .2s; }
-  #rmd-ui-panel input.rmd-pn-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.05); transition: transform .22s cubic-bezier(.3,1.35,.5,1); }
+  #rmd-ui-panel input.rmd-pn-sw { flex: 0 0 auto; appearance: none; -webkit-appearance: none; position: relative; width: 38px; height: 22px; margin: 0; border: 0; border-radius: 11px; background: var(--rmd-vidrio-sw); cursor: pointer; transition: background-color .15s; }
+  #rmd-ui-panel input.rmd-pn-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s ease-out; }
   #rmd-ui-panel input.rmd-pn-sw:checked { background: var(--rmd-vidrio-on); } #rmd-ui-panel input.rmd-pn-sw:checked::after { transform: translateX(16px); }
   #rmd-ui-panel input.rmd-pn-sw:indeterminate { background: color-mix(in srgb, var(--rmd-vidrio-on) 55%, transparent); } #rmd-ui-panel input.rmd-pn-sw:indeterminate::after { transform: translateX(8px); }
   #rmd-ui-panel input.rmd-pn-sw:focus-visible { outline: 2px solid var(--rmd-acento-texto); outline-offset: 2px; }
-  #rmd-ui-panel .rmd-pn-pie { flex: 0 0 auto; padding: 10px 12px 12px; border-top: 1px solid var(--rmd-vidrio-linea); }
+  #rmd-ui-panel .rmd-pn-pie { flex: 0 0 auto; padding: 10px 12px 10px; border-top: 1px solid var(--rmd-vidrio-linea); background: var(--rmd-cabecera); border-radius: 0 0 8px 8px; }
   #rmd-ui-panel .rmd-pn-acciones { display: flex; gap: 8px; }
-  #rmd-ui-panel .rmd-pn-acciones .rmd-btn { flex: 1 1 0; justify-content: center; height: 34px; padding: 0 10px; border: 0; border-radius: 11px; background: var(--rmd-vidrio-relleno); font-weight: 600; white-space: nowrap; }
-  #rmd-ui-panel .rmd-pn-acciones .rmd-btn:hover:not(:disabled) { background: rgba(10,132,255,.16); }
+  #rmd-ui-panel .rmd-pn-acciones .rmd-btn { flex: 1 1 0; justify-content: center; height: 32px; padding: 0 10px; white-space: nowrap; }
   #rmd-ui-panel .rmd-pn-pie2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 0 2px 0 6px; color: var(--rmd-apagado); font-size: 12px; }
   #rmd-ui-panel kbd { padding: 0 4px; border: 1px solid var(--rmd-vidrio-linea); border-radius: 4px; background: var(--rmd-vidrio-tarjeta); font: 12px var(--rmd-fuente); }
-  #rmd-ui-panel .rmd-restablecer { height: 26px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font-size: 12.5px; white-space: nowrap; }
+  #rmd-ui-panel .rmd-restablecer { height: 26px; padding: 0 8px; border: 0; border-radius: 4px; background: none; font-size: 12.5px; white-space: nowrap; }
   #rmd-ui-panel .rmd-restablecer:hover:not(:disabled) { background: var(--rmd-vidrio-relleno); }
   /* aviso discreto de versión nueva junto al botón (una vez por versión) */
-  .rmd-pn-aviso { position: fixed; left: 60px; bottom: 15px; z-index: 99999; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; border: 1px solid var(--rmd-vidrio-borde); border-radius: 15px;
-    background: var(--rmd-vidrio); -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); box-shadow: 0 6px 18px rgba(0,0,0,.16), inset 0 1px 0 var(--rmd-vidrio-brillo);
+  .rmd-pn-aviso { position: fixed; left: 60px; bottom: 15px; z-index: 99999; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; border: 1px solid var(--rmd-vidrio-borde); border-radius: 4px;
+    background: var(--rmd-vidrio); box-shadow: 0 4px 12px rgba(0,0,0,.16);
     color: var(--rmd-texto); font: 12.5px var(--rmd-fuente); cursor: pointer; animation: rmd-aviso-entra .3s cubic-bezier(.22,1,.36,1); transition: opacity .35s, transform .35s; }
   .rmd-pn-aviso b { color: var(--rmd-acento-texto); font-weight: 600; } .rmd-pn-aviso:hover b { text-decoration: underline; } .rmd-pn-aviso.sale { opacity: 0; transform: translateX(-8px); }
   .rmd-pn-punto { width: 7px; height: 7px; border-radius: 50%; background: var(--rmd-acento); }
@@ -1169,8 +1161,8 @@
   .rmd-con-orbe { display: flex; align-items: center; gap: 8px; } .rmd-espera-mini.rmd-con-orbe { display: inline-flex; gap: 5px; } .rmd-espera-mini > canvas.rmd-orbe { width: 16px; height: 16px; }
   .rmd-con-orbe.rmd-espera-on { flex-direction: column; justify-content: center; gap: 14px; min-height: 170px; margin: 6px 0; text-align: center; color: var(--rmd-apagado); font-size: 13.5px; animation: rmd-espera-entra .35s ease-out; }
   @keyframes rmd-espera-entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  .rmd-modal, .rmd-op-caja { position: relative; } .rmd-op-caja { border-radius: 12px; }
-  .rmd-beam[data-beam] { position: absolute; inset: -1px; z-index: 4; pointer-events: none; } .rmd-paleta-caja { position: relative; }
+  .rmd-modal, .rmd-op-caja { position: relative; } .rmd-op-caja { border-radius: 8px; }
+  .rmd-paleta-caja { position: relative; }
   /* ── Entrada y salida del orbe ── */
   .rmd-cc-pestana { padding: 0 0 8px; } .rmd-cc-barra { gap: 0 16px; padding: 4px 0 12px; } .rmd-cc-filtro { width: 13rem; } .rmd-cc-restablecer { margin: 0 0 8px auto; }
   .rmd-acu-oculto { display: none !important; } .rmd-acu-pestana { padding: 0 0 8px; } .rmd-acu-tab { font: 14px/1.45 var(--rmd-fuente); color: var(--rmd-texto); }
@@ -1215,18 +1207,12 @@
   .rmd-seg-fuentes button { padding: 6px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--rmd-apagado); font: 600 13px var(--rmd-fuente); cursor: pointer; } .rmd-seg-fuentes button[aria-selected="true"] { color: var(--rmd-acento-texto); border-bottom-color: var(--rmd-acento); }
   .rmd-seg-opc input[type=search] { box-sizing: border-box; width: 100%; height: 32px; margin: 0 0 6px; padding: 0 10px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: var(--rmd-superficie); color: var(--rmd-texto); font: 14px var(--rmd-fuente); }
   .rmd-seg-cands { max-height: 52vh; overflow: auto; } .rmd-seg-ct { font-size: 13px; } .rmd-seg-ct tr.rmd-seg-ya td { opacity: .6; } .rmd-seg-ct td:first-child { width: 1.6rem; }
-  html { --rmd-curva: cubic-bezier(.22, 1, .36, 1); --rmd-brillo-txt: #ffffff; } html:not(.sapUiTheme-sap_fiori_3_dark) { --rmd-brillo-txt: #0d0d0d; }
+  html { --rmd-curva: cubic-bezier(.22, 1, .36, 1); }
   canvas.rmd-orbe { animation: rmd-orbe-entra .32s var(--rmd-curva) both; } canvas.rmd-orbe.rmd-sin-entrada { animation: none; }
-  @keyframes rmd-orbe-entra { from { opacity: 0; scale: .25; filter: blur(4px); } }
-  canvas.rmd-orbe.rmd-orbe-sale { animation: rmd-orbe-sale .26s var(--rmd-curva) forwards; } @keyframes rmd-orbe-sale { to { opacity: 0; scale: .25; filter: blur(4px); } }
+  @keyframes rmd-orbe-entra { from { opacity: 0; } }
+  canvas.rmd-orbe.rmd-orbe-sale { animation: rmd-orbe-sale .26s var(--rmd-curva) forwards; } @keyframes rmd-orbe-sale { to { opacity: 0; } }
   .rmd-con-orbe:not(.rmd-espera-on) > canvas.rmd-orbe.rmd-orbe-sale { width: 0 !important; margin-right: -8px; transition: width .26s var(--rmd-curva), margin-right .26s var(--rmd-curva); }
   .rmd-orbe-txt[data-texto] { position: relative; }
-  .rmd-orbe-txt[data-texto]::before { content: attr(data-texto); position: absolute; inset: 0; pointer-events: none; color: transparent; -webkit-text-fill-color: transparent;
-    background: linear-gradient(90deg, transparent 40%, var(--rmd-brillo-txt) 50%, transparent 60%) no-repeat 100% 0 / 400% 100%; -webkit-background-clip: text; background-clip: text; animation: rmd-brillo-txt 2s linear infinite; animation-delay: var(--rmd-fase, 0s); }
-  @keyframes rmd-brillo-txt { to { background-position: 0 0; } }
-  .rmd-vivo-espera.rmd-progreso { position: absolute; inset: 0; margin: 0; color: #e6e6e6; }
-  @property --beam-hue-base { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
-  .rmd-beam[data-beam] { transition: --beam-hue-base .7s var(--rmd-curva); } .rmd-beam[data-fin="ok"] { --beam-hue-base: -110deg; } .rmd-beam[data-fin="mal"] { --beam-hue-base: 165deg; }
 
   /* Listas de pasos: campos vacíos tenues (sin borde) mientras la fila no tiene el ratón encima ni el foco; Estado de la lista principal en color */
   html.rmd-vacios .sapMDialog .sapMListTbl tbody tr:not(:hover):not(:focus-within) td .sapMInputBase:not(.sapMInputBaseHasFocus):has(input.sapMInputBaseInner[value=""]) .sapMInputBaseContentWrapper,
@@ -1236,7 +1222,7 @@
   html.rmd-estcolor span[data-rmd-est] { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 1px 7px; border-radius: 999px; font-size: 12.5px; font-weight: 600; line-height: 1.5; white-space: nowrap !important; word-break: keep-all !important; overflow: hidden; text-overflow: ellipsis; background: color-mix(in srgb, currentColor 13%, transparent); }
   html.rmd-estcolor span[data-rmd-est="autorizado"] { color: var(--rmd-verde); } html.rmd-estcolor span[data-rmd-est="ingresado"] { color: var(--rmd-acento-texto); }
   html.rmd-estcolor span[data-rmd-est="suspendido"] { color: var(--rmd-ambar); } html.rmd-estcolor span[data-rmd-est="cancelado"], html.rmd-estcolor span[data-rmd-est="solicitud-rechazada"], html.rmd-estcolor span[data-rmd-est="inactivo"] { color: var(--rmd-apagado); }
-  html.rmd-estcolor span[data-rmd-est^="solicit"]:not([data-rmd-est="solicitud-rechazada"]) { color: #b58ce6; }
+  html.rmd-estcolor span[data-rmd-est^="solicit"]:not([data-rmd-est="solicitud-rechazada"]) { color: var(--rmd-teal); }
   /* Cabeceras de columna sin partir palabras («Ite / m») y celdas de «Comparar versiones» sin «ACONDI / CIONAD / O» */
   html.rmd-textos .sapMDialog .sapMListTbl thead th .sapMText, html.rmd-textos .sapMDialog .sapMListTbl thead th .sapMLabel { word-break: keep-all !important; overflow-wrap: normal !important; hyphens: manual; }
   html.rmd-textos #frgAdicCompareRM--idTblMdCompare td .sapMText { display: block; word-break: keep-all !important; overflow-wrap: normal !important; overflow: hidden; text-overflow: ellipsis; }
@@ -1391,376 +1377,6 @@
   @media (prefers-reduced-motion: reduce) {
     canvas.rmd-orbe, .rmd-texto-entra, .rmd-modal, .rmd-modal-fondo, .rmd-menu, .rmd-rec-detalle, .rmd-toast, .rmd-creado, .rmd-ing-card, #rmd-ui-panel[open] .rmd-panel-cuerpo { animation: none !important; }
     .rmd-orbe-txt[data-texto]::before { display: none; } .rmd-ind, .rmd-ico-swap > svg { transition: none !important; }
-  }
-  @property --beam-angle-rmd {
-    syntax: "<angle>";
-    initial-value: 0deg;
-    inherits: true;
-  }
-  @property --beam-opacity-rmd {
-    syntax: "<number>";
-    initial-value: 0;
-    inherits: true;
-  }
-  .rmd-beam[data-beam="rmd"] {
-    position: relative;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .rmd-beam[data-beam="rmd"][data-active] {
-    animation:
-      beam-spin-rmd 1.96s linear infinite,
-      beam-fade-in-rmd 0.6s ease forwards;
-  }
-  .rmd-beam[data-beam="rmd"][data-fading] {
-    animation:
-      beam-spin-rmd 1.96s linear infinite,
-      beam-fade-out-rmd 0.5s ease forwards;
-  }
-  .rmd-beam[data-beam="rmd"][data-active]::after,
-  .rmd-beam[data-beam="rmd"][data-fading]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 11px;
-    padding: 1px;
-    clip-path: inset(0 round 12px);
-    background: conic-gradient(
-          from var(--beam-angle-rmd),
-          transparent 0%, transparent 54%,
-          rgba(255, 255, 255, 0.1) 57%,
-          rgba(255, 255, 255, 0.3) 60%,
-          rgba(255, 255, 255, 0.6) 63%,
-          rgba(255, 255, 255, 0.75) 66%,
-          rgba(255, 255, 255, 0.6) 69%,
-          rgba(255, 255, 255, 0.3) 72%,
-          rgba(255, 255, 255, 0.1) 75%,
-          transparent 78%, transparent 100%
-        ),radial-gradient(ellipse 70px 40px at 33% -7.4%, rgb(100, 80, 220), transparent),
-      radial-gradient(ellipse 60px 35px at 12% -5%, rgb(60, 120, 255), transparent),
-      radial-gradient(ellipse 40px 70px at 2.1% 68.3%, rgb(80, 100, 200), transparent),
-      radial-gradient(ellipse 20px 35px at 2.1% 68.3%, rgb(50, 140, 220), transparent),
-      radial-gradient(ellipse 180px 32px at 74.4% 100%, rgb(120, 80, 255), transparent),
-      radial-gradient(ellipse 85px 26px at 55% 100%, rgb(70, 130, 255), transparent),
-      radial-gradient(ellipse 74px 32px at 93.9% 0%, rgb(140, 100, 240), transparent),
-      radial-gradient(ellipse 26px 42px at 100% 27.1%, rgb(90, 110, 230), transparent),
-      radial-gradient(ellipse 52px 48px at 100% 27.1%, rgb(130, 70, 255), transparent);
-    -webkit-mask:
-      conic-gradient(
-        from var(--beam-angle-rmd),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: source-in, xor;
-    mask:
-      conic-gradient(
-        from var(--beam-angle-rmd),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    mask-composite: intersect, exclude;
-    pointer-events: none;
-    z-index: 2;
-    opacity: calc(var(--beam-opacity-rmd) * 0.26 * var(--beam-stroke-opacity, 1) * var(--beam-strength, 1));
-    animation: beam-hue-shift-rmd 12s ease-in-out infinite;
-  }
-  .rmd-beam[data-beam="rmd"][data-active]::before,
-  .rmd-beam[data-beam="rmd"][data-fading]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    background: radial-gradient(ellipse 63px 36px at 33% -7.4%, rgba(100, 80, 220, 0.45), transparent),
-      radial-gradient(ellipse 54px 32px at 12% -5%, rgba(60, 120, 255, 0.45), transparent),
-      radial-gradient(ellipse 36px 63px at 2.1% 68.3%, rgba(80, 100, 200, 0.45), transparent),
-      radial-gradient(ellipse 18px 32px at 2.1% 68.3%, rgba(50, 140, 220, 0.45), transparent),
-      radial-gradient(ellipse 162px 29px at 74.4% 100%, rgba(120, 80, 255, 0.45), transparent),
-      radial-gradient(ellipse 77px 23px at 55% 100%, rgba(70, 130, 255, 0.45), transparent),
-      radial-gradient(ellipse 67px 29px at 93.9% 0%, rgba(140, 100, 240, 0.45), transparent),
-      radial-gradient(ellipse 23px 38px at 100% 27.1%, rgba(90, 110, 230, 0.45), transparent),
-      radial-gradient(ellipse 47px 43px at 100% 27.1%, rgba(130, 70, 255, 0.45), transparent);
-    box-shadow: inset 0 0 9px 1px rgba(255, 255, 255, 0.27);
-    -webkit-mask-image:
-      conic-gradient(
-        from var(--beam-angle-rmd),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(white, transparent 28px, transparent calc(100% - 28px), white),
-      linear-gradient(to right, white, transparent 28px, transparent calc(100% - 28px), white);
-    -webkit-mask-composite: source-in, source-over;
-    mask-image:
-      conic-gradient(
-        from var(--beam-angle-rmd),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(white, transparent 28px, transparent calc(100% - 28px), white),
-      linear-gradient(to right, white, transparent 28px, transparent calc(100% - 28px), white);
-    mask-composite: intersect, add;
-    pointer-events: none;
-    z-index: 1;
-    opacity: calc(var(--beam-opacity-rmd) * 0.42 * var(--beam-inner-opacity, 1) * var(--beam-strength, 1));
-    clip-path: inset(0 round 12px);
-    animation: beam-hue-shift-rmd 12s ease-in-out infinite;
-  }
-  .rmd-beam[data-beam="rmd"] .rmd-bloom {
-    display: none;
-    position: absolute;
-    inset: 0;
-    border-radius: 11px;
-    clip-path: inset(0 round 12px);
-    background: conic-gradient(
-          from var(--beam-angle-rmd),
-          transparent 0%, transparent 58%,
-          rgba(255, 255, 255, 0.03) 62%,
-          rgba(255, 255, 255, 0.08) 65%,
-          rgba(255, 255, 255, 0.2) 67%,
-          rgba(255, 255, 255, 0.45) 69%,
-          rgba(255, 255, 255, 0.85) 70%,
-          rgba(255, 255, 255, 0.85) 70.5%,
-          rgba(255, 255, 255, 0.45) 71.5%,
-          rgba(255, 255, 255, 0.2) 73%,
-          rgba(255, 255, 255, 0.08) 75%,
-          rgba(255, 255, 255, 0.03) 78%,
-          transparent 82%
-        );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    padding: 1px;
-    filter: blur(8px) brightness(1.30) saturate(1.20);
-    pointer-events: none;
-    z-index: 3;
-    opacity: 0;
-  }
-  .rmd-beam[data-beam="rmd"][data-active] .rmd-bloom,
-  .rmd-beam[data-beam="rmd"][data-fading] .rmd-bloom {
-    display: block;
-    opacity: calc(var(--beam-opacity-rmd) * 0.24 * var(--beam-bloom-opacity, 1) * var(--beam-strength, 1));
-  }
-  @keyframes beam-spin-rmd {
-    to { --beam-angle-rmd: 360deg; }
-  }
-  @keyframes beam-fade-in-rmd {
-    to { --beam-opacity-rmd: 1; }
-  }
-  @keyframes beam-fade-out-rmd {
-    from { --beam-opacity-rmd: 1; }
-    to { --beam-opacity-rmd: 0; }
-  }
-  @keyframes beam-hue-shift-rmd {
-    0% { filter: hue-rotate(calc(var(--beam-hue-base, 0deg) - 30deg)) brightness(1.30) saturate(1.20); }
-    50% { filter: hue-rotate(calc(var(--beam-hue-base, 0deg) + 30deg)) brightness(1.30) saturate(1.20); }
-    100% { filter: hue-rotate(calc(var(--beam-hue-base, 0deg) - 30deg)) brightness(1.30) saturate(1.20); }
-  }
-  .rmd-beam[data-beam="rmd"][data-paused],
-  .rmd-beam[data-beam="rmd"][data-paused]::after,
-  .rmd-beam[data-beam="rmd"][data-paused]::before,
-  .rmd-beam[data-beam="rmd"][data-paused] .rmd-bloom {
-    animation-play-state: paused !important;
-  }
-  @property --beam-angle-rmdc {
-    syntax: "<angle>";
-    initial-value: 0deg;
-    inherits: true;
-  }
-  @property --beam-opacity-rmdc {
-    syntax: "<number>";
-    initial-value: 0;
-    inherits: true;
-  }
-  .rmd-beam[data-beam="rmdc"] {
-    position: relative;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .rmd-beam[data-beam="rmdc"][data-active] {
-    animation:
-      beam-spin-rmdc 1.96s linear infinite,
-      beam-fade-in-rmdc 0.6s ease forwards;
-  }
-  .rmd-beam[data-beam="rmdc"][data-fading] {
-    animation:
-      beam-spin-rmdc 1.96s linear infinite,
-      beam-fade-out-rmdc 0.5s ease forwards;
-  }
-  .rmd-beam[data-beam="rmdc"][data-active]::after,
-  .rmd-beam[data-beam="rmdc"][data-fading]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 11px;
-    padding: 1px;
-    clip-path: inset(0 round 12px);
-    background: conic-gradient(
-          from var(--beam-angle-rmdc),
-          transparent 0%, transparent 54%,
-          rgba(0, 0, 0, 0.08) 57%,
-          rgba(0, 0, 0, 0.2) 60%,
-          rgba(0, 0, 0, 0.4) 63%,
-          rgba(0, 0, 0, 0.55) 66%,
-          rgba(0, 0, 0, 0.4) 69%,
-          rgba(0, 0, 0, 0.2) 72%,
-          rgba(0, 0, 0, 0.08) 75%,
-          transparent 78%, transparent 100%
-        ),radial-gradient(ellipse 70px 40px at 33% -7.4%, rgb(100, 80, 220), transparent),
-      radial-gradient(ellipse 60px 35px at 12% -5%, rgb(60, 120, 255), transparent),
-      radial-gradient(ellipse 40px 70px at 2.1% 68.3%, rgb(80, 100, 200), transparent),
-      radial-gradient(ellipse 20px 35px at 2.1% 68.3%, rgb(50, 140, 220), transparent),
-      radial-gradient(ellipse 180px 32px at 74.4% 100%, rgb(120, 80, 255), transparent),
-      radial-gradient(ellipse 85px 26px at 55% 100%, rgb(70, 130, 255), transparent),
-      radial-gradient(ellipse 74px 32px at 93.9% 0%, rgb(140, 100, 240), transparent),
-      radial-gradient(ellipse 26px 42px at 100% 27.1%, rgb(90, 110, 230), transparent),
-      radial-gradient(ellipse 52px 48px at 100% 27.1%, rgb(130, 70, 255), transparent);
-    -webkit-mask:
-      conic-gradient(
-        from var(--beam-angle-rmdc),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: source-in, xor;
-    mask:
-      conic-gradient(
-        from var(--beam-angle-rmdc),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    mask-composite: intersect, exclude;
-    pointer-events: none;
-    z-index: 2;
-    opacity: calc(var(--beam-opacity-rmdc) * 0.12 * var(--beam-stroke-opacity, 1) * var(--beam-strength, 1));
-    animation: beam-hue-shift-rmdc 12s ease-in-out infinite;
-  }
-  .rmd-beam[data-beam="rmdc"][data-active]::before,
-  .rmd-beam[data-beam="rmdc"][data-fading]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    background: radial-gradient(ellipse 63px 36px at 33% -7.4%, rgba(100, 80, 220, 0.45), transparent),
-      radial-gradient(ellipse 54px 32px at 12% -5%, rgba(60, 120, 255, 0.45), transparent),
-      radial-gradient(ellipse 36px 63px at 2.1% 68.3%, rgba(80, 100, 200, 0.45), transparent),
-      radial-gradient(ellipse 18px 32px at 2.1% 68.3%, rgba(50, 140, 220, 0.45), transparent),
-      radial-gradient(ellipse 162px 29px at 74.4% 100%, rgba(120, 80, 255, 0.45), transparent),
-      radial-gradient(ellipse 77px 23px at 55% 100%, rgba(70, 130, 255, 0.45), transparent),
-      radial-gradient(ellipse 67px 29px at 93.9% 0%, rgba(140, 100, 240, 0.45), transparent),
-      radial-gradient(ellipse 23px 38px at 100% 27.1%, rgba(90, 110, 230, 0.45), transparent),
-      radial-gradient(ellipse 47px 43px at 100% 27.1%, rgba(130, 70, 255, 0.45), transparent);
-    box-shadow: inset 0 0 9px 1px rgba(0, 0, 0, 0.14);
-    -webkit-mask-image:
-      conic-gradient(
-        from var(--beam-angle-rmdc),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(white, transparent 28px, transparent calc(100% - 28px), white),
-      linear-gradient(to right, white, transparent 28px, transparent calc(100% - 28px), white);
-    -webkit-mask-composite: source-in, source-over;
-    mask-image:
-      conic-gradient(
-        from var(--beam-angle-rmdc),
-        transparent 0%, transparent 30%,
-        rgba(255, 255, 255, 0.1) 36%, rgba(255, 255, 255, 0.35) 44%,
-        white 52%, white 80%,
-        rgba(255, 255, 255, 0.35) 86%, rgba(255, 255, 255, 0.1) 92%,
-        transparent 95%, transparent 100%
-      ),
-      linear-gradient(white, transparent 28px, transparent calc(100% - 28px), white),
-      linear-gradient(to right, white, transparent 28px, transparent calc(100% - 28px), white);
-    mask-composite: intersect, add;
-    pointer-events: none;
-    z-index: 1;
-    opacity: calc(var(--beam-opacity-rmdc) * 0.26 * var(--beam-inner-opacity, 1) * var(--beam-strength, 1));
-    clip-path: inset(0 round 12px);
-    animation: beam-hue-shift-rmdc 12s ease-in-out infinite;
-  }
-  .rmd-beam[data-beam="rmdc"] .rmd-bloom {
-    display: none;
-    position: absolute;
-    inset: 0;
-    border-radius: 11px;
-    clip-path: inset(0 round 12px);
-    background: conic-gradient(
-          from var(--beam-angle-rmdc),
-          transparent 0%, transparent 58%,
-          rgba(0, 0, 0, 0.02) 62%,
-          rgba(0, 0, 0, 0.08) 65%,
-          rgba(0, 0, 0, 0.2) 67%,
-          rgba(0, 0, 0, 0.4) 69%,
-          rgba(0, 0, 0, 0.6) 70%,
-          rgba(0, 0, 0, 0.6) 70.5%,
-          rgba(0, 0, 0, 0.4) 71.5%,
-          rgba(0, 0, 0, 0.2) 73%,
-          rgba(0, 0, 0, 0.08) 75%,
-          rgba(0, 0, 0, 0.02) 78%,
-          transparent 82%
-        );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    padding: 1px;
-    filter: blur(8px) brightness(1.30) saturate(1.50);
-    pointer-events: none;
-    z-index: 3;
-    opacity: 0;
-  }
-  .rmd-beam[data-beam="rmdc"][data-active] .rmd-bloom,
-  .rmd-beam[data-beam="rmdc"][data-fading] .rmd-bloom {
-    display: block;
-    opacity: calc(var(--beam-opacity-rmdc) * 0.34 * var(--beam-bloom-opacity, 1) * var(--beam-strength, 1));
-  }
-  @keyframes beam-spin-rmdc {
-    to { --beam-angle-rmdc: 360deg; }
-  }
-  @keyframes beam-fade-in-rmdc {
-    to { --beam-opacity-rmdc: 1; }
-  }
-  @keyframes beam-fade-out-rmdc {
-    from { --beam-opacity-rmdc: 1; }
-    to { --beam-opacity-rmdc: 0; }
-  }
-  @keyframes beam-hue-shift-rmdc {
-    0% { filter: hue-rotate(calc(var(--beam-hue-base, 0deg) - 30deg)) brightness(1.30) saturate(1.50); }
-    50% { filter: hue-rotate(calc(var(--beam-hue-base, 0deg) + 30deg)) brightness(1.30) saturate(1.50); }
-    100% { filter: hue-rotate(calc(var(--beam-hue-base, 0deg) - 30deg)) brightness(1.30) saturate(1.50); }
-  }
-  .rmd-beam[data-beam="rmdc"][data-paused],
-  .rmd-beam[data-beam="rmdc"][data-paused]::after,
-  .rmd-beam[data-beam="rmdc"][data-paused]::before,
-  .rmd-beam[data-beam="rmdc"][data-paused] .rmd-bloom {
-    animation-play-state: paused !important;
   }
   /* ── v1.138.0 Bandeja de solicitudes y Buscar por lote (estilo de lista Fiori, sin tarjetas ni animaciones) ── */
   html.rmd-ui .rmd-btn.rmd-bs-lanza { position: relative; width: auto; min-width: var(--rmd-btn-alto, 36px); height: var(--rmd-btn-alto, 36px); padding: 0 8px; justify-content: center; border: 0; border-radius: 4px; background: transparent; color: var(--rmd-ico-portal, var(--rmd-acento-texto)); }
@@ -3126,7 +2742,7 @@
     if (r.previa && r.nuevas.length) cab.push(`<span class="rmd-pd-tipo t-nueva" title="${esc(`Líneas nuevas frente a la ${pv}:\n` + r.nuevas.map((t) => t.linea).join('\n'))}">+${r.nuevas.length} vs ${pv}</span>`);
     r.resueltos.forEach((x) => cab.push(`<span class="rmd-pd-ok" title="${esc(`Aplicado ${x.cc}, pendiente de la v${x.version}: ${x.linea}`)}">✓ ${esc(x.cc)} de v${esc(x.version)}</span>`));
     // 2) baja / descontinuado
-    if (r.bajas.length) out.push(`<div class="rmd-pd-baja">⛔ <b>Producto para dar de baja / descontinuado</b>: ${r.bajas.map((b) => `${cita(b.linea)}${b.propia ? '' : ` (${vTxt(b)})`}`).join(' · ')}</div>`);
+    if (r.bajas.length) out.push(`<div class="rmd-pd-baja"><b>Producto para dar de baja / descontinuado</b>: ${r.bajas.map((b) => `${cita(b.linea)}${b.propia ? '' : ` (${vTxt(b)})`}`).join(' · ')}</div>`);
     // 4) pendientes y puntos para revisar, en una sola lista
     const items = [], pend = r.ccs.length + r.textos.length + r.propios.length;
     r.ccs.forEach((x) => { const l = listado(x.cc); items.push(`<li>⚠ <b>Falta aplicar ${esc(x.cc)}</b>, pendiente de la ${vTxt(x)}: ${cita(x.linea, 60)}${l ? ` <span class="rmd-pd-lis" title="${esc(l)}">listado: ${esc(Pendientes.delListado(cambios, x.cc, planta).estatus || 'sí')}</span>` : ''}</li>`); });
@@ -4076,907 +3692,32 @@
     const t = document.createElement('div'); t.className = 'rmd-toast' + (error ? ' error' : ''); t.textContent = txt; document.body.appendChild(t);
     setTimeout(() => { t.classList.add('rmd-sale'); setTimeout(() => t.remove(), 220); }, error ? 9000 : 5500);
   }
-  // ---- Orbes de espera (thinking-orbs 0.3.2, https://libraries.dev/orbs) ----
-  // Licencia de thinking-orbs:
-  // MIT License
-  //
-  // Copyright (c) 2026 Jakub Antalik
-  //
-  // Permission is hereby granted, free of charge, to any person obtaining a copy
-  // of this software and associated documentation files (the "Software"), to deal
-  // in the Software without restriction, including without limitation the rights
-  // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-  // copies of the Software, and to permit persons to whom the Software is
-  // furnished to do so, subject to the following conditions:
-  //
-  // The above copyright notice and this permission notice shall be included in all
-  // copies or substantial portions of the Software.
-  //
-  // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-  // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-  // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-  // AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-  // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-  // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-  // SOFTWARE.
-  const MOTOR_ORBES = (function () {
-    function lerp(a, b, f) {
-      return a + (b - a) * f;
-    }
-    function frac(x) {
-      return x - Math.floor(x);
-    }
-    function vnoise(x, y) {
-      const xi = Math.floor(x);
-      const yi = Math.floor(y);
-      let fx = x - xi;
-      let fy = y - yi;
-      fx = fx * fx * (3 - 2 * fx);
-      fy = fy * fy * (3 - 2 * fy);
-      const a = hashD(xi, yi);
-      const b = hashD(xi + 1, yi);
-      const c = hashD(xi, yi + 1);
-      const d = hashD(xi + 1, yi + 1);
-      return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
-    }
-    function hashD(a, b) {
-      const h = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-      return h - Math.floor(h);
-    }
-    function fibDir(i, n) {
-      const golden = Math.PI * (3 - Math.sqrt(5));
-      const y = 1 - 2 * (i + 0.5) / n;
-      const rad = Math.sqrt(1 - y * y);
-      const a = i * golden;
-      return [rad * Math.cos(a), y, rad * Math.sin(a)];
-    }
-    function angleDelta(a, b) {
-      return Math.atan2(Math.sin(a - b), Math.cos(a - b));
-    }
-    function makeProj(yaw, tilt, cx, cy, scale) {
-      const st = Math.sin(tilt);
-      const ct = Math.cos(tilt);
-      const sy = Math.sin(yaw);
-      const cyw = Math.cos(yaw);
-      return (x, y, z) => {
-        const x1 = x * cyw + z * sy;
-        const z1 = -x * sy + z * cyw;
-        const y1 = y * ct - z1 * st;
-        const z2 = y * st + z1 * ct;
-        return [cx + x1 * scale, cy - y1 * scale, z2];
-      };
-    }
-    function inkColor(w, alpha, dark, tint) {
-      if (!tint) {
-        const g = Math.round((dark ? 1 - w : w) * 255);
-        return `rgba(${g},${g},${g},${alpha})`;
-      }
-      const ramp = (c) => Math.round(dark ? c * (1 - w) : c + (255 - c) * w);
-      return `rgba(${ramp(tint.r)},${ramp(tint.g)},${ramp(tint.b)},${alpha})`;
-    }
-    function paint(ctx, dots, dark, rMin = 0.3, tint) {
-      for (const d of dots) {
-        const alpha = d.a ?? 1;
-        const w = Math.min(1, Math.max(0, d.white));
-        ctx.fillStyle = inkColor(w, alpha, dark, tint);
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    function paintLines(ctx, lines, dark, tint) {
-      for (const l of lines) {
-        const alpha = l.a ?? 1;
-        const w = Math.min(1, Math.max(0, l.white));
-        ctx.strokeStyle = inkColor(w, alpha, dark, tint);
-        ctx.lineWidth = l.w;
-        ctx.beginPath();
-        ctx.moveTo(l.x1, l.y1);
-        ctx.lineTo(l.x2, l.y2);
-        ctx.stroke();
-      }
-    }
-    function finalizeFrame(dots, lines, rMin = 0.3) {
-      const visible = [];
-      for (const d of dots) {
-        if ((d.a ?? 1) < 0.02) continue;
-        d.r = Math.max(rMin, d.r);
-        visible.push(d);
-      }
-      visible.sort((a, b) => a.z - b.z);
-      return { dots: visible, lines: lines.filter((l) => (l.a ?? 1) >= 0.02) };
-    }
-    function paintFrame(ctx, frame, dark, tint) {
-      if (frame.lines.length) paintLines(ctx, frame.lines, dark, tint);
-      paint(ctx, frame.dots, dark, 0.3, tint);
-    }
-    function radiusScale(size, pow) {
-      return (size / 300) ** pow;
-    }
-    const COUNT_PAIRS = [
-      ["latRings", "lonDensity"],
-      ["rings", "lonDensity"],
-      ["lanes", "segs"]
-    ];
-    const COUNT_KEYS = ["orbitN", "ghostN", "nodeN", "strandN", "signals"];
-    const ICON_DENSITY_KEYS = ["iconD"];
-    const RADIUS_KEYS = [
-      "rBase",
-      "rDepth",
-      "rActive",
-      "rDot",
-      "ghostR",
-      "partR",
-      "partRDepth",
-      "nodeR",
-      "nodeRDepth"
-    ];
-    function scaleCounts(opts, scale) {
-      const out = { ...opts };
-      const done = new Set();
-      const rt = Math.sqrt(scale);
-      for (const [a, b] of COUNT_PAIRS) {
-        const va = out[a];
-        const vb = out[b];
-        if (va != null && vb != null && !done.has(a) && !done.has(b)) {
-          out[a] = Math.max(2, Math.round(va * rt));
-          out[b] = Math.max(2, Math.round(vb * rt));
-          done.add(a);
-          done.add(b);
-        }
-      }
-      for (const k of COUNT_KEYS) {
-        const v = out[k];
-        if (v != null && v !== 0 && !done.has(k)) out[k] = Math.max(1, Math.round(v * scale));
-      }
-      for (const k of ICON_DENSITY_KEYS) {
-        const v = out[k];
-        if (v != null) out[k] = Math.max(0.02, v * scale);
-      }
-      return out;
-    }
-    function scaleRadii(opts, scale) {
-      const out = { ...opts };
-      for (const k of RADIUS_KEYS) {
-        const v = out[k];
-        if (v != null) out[k] = v * scale;
-      }
-      out.rSizeMul = (out.rSizeMul ?? 1) * scale;
-      return out;
-    }
-    function countDots(opts) {
-      let total = 0;
-      const done = new Set();
-      for (const [a, b] of COUNT_PAIRS) {
-        const va = opts[a];
-        const vb = opts[b];
-        if (va != null && vb != null && !done.has(a) && !done.has(b)) {
-          total += va * vb;
-          done.add(a);
-          done.add(b);
-        }
-      }
-      for (const k of COUNT_KEYS) {
-        const v = opts[k];
-        if (v != null && v !== 0 && !done.has(k)) total += v;
-      }
-      return Math.round(total);
-    }
-    const BASE_PROFILES = {
-      globe: {
-        latRings: 17,
-        lonDensity: 44,
-        rBase: 0.6,
-        rDepth: 1.7,
-        rBoost: 1,
-        inkFar: 0.62,
-        inkSpan: 0.54,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      orbits: {
-        orbitN: 12,
-        ghostN: 40,
-        ghostR: 0.9,
-        ghostA: 0.5,
-        particles: 3,
-        partR: 1.2,
-        partRDepth: 1.6,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      rubik: {
-        latRings: 15,
-        lonDensity: 40,
-        moveCount: 14,
-        rBase: 0.6,
-        rDepth: 1.7,
-        rActive: 0.3,
-        inkFar: 0.62,
-        inkSpan: 0.54,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      wave: {
-        rings: 15,
-        lonDensity: 40,
-        rBase: 0.6,
-        rDepth: 1.7,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      web: {
-        nodeN: 30,
-        thr: 0.72,
-        signals: 5,
-        nodeR: 1.4,
-        nodeRDepth: 1.8,
-        lineW: 0.8,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      braid: {
-        strandN: 52,
-        turns: 3,
-        ghostN: 150,
-        rBase: 1.2,
-        rDepth: 1.8,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      ribbon: {
-        lanes: 5,
-        segs: 88,
-        ghostN: 150,
-        rBase: 1.1,
-        rDepth: 1.7,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      // ring shares ribbon's painter; faceOn cancels the camera tilt and moves
-      // the undulation onto the radius, and there is no ghost sphere behind it
-      ring: {
-        lanes: 5,
-        segs: 88,
-        ghostN: 0,
-        faceOn: 1,
-        rBase: 1.1,
-        rDepth: 1.7,
-        rsPow: 0.6,
-        rMin: 0.3
-      },
-      morph: {
-        rDot: 0.021,
-        iconD: 1,
-        rMin: 0.25
-      }
-    };
-    const frameBraid = (size, t, o) => {
-      const cx = size / 2;
-      const cy = size / 2;
-      const R = size / 2 * 0.76;
-      const pt = makeProj(t * 0.4, 0.3, cx, cy, 1);
-      const rs = radiusScale(size, o.rsPow ?? 0.6);
-      const dots = [];
-      const ghostN = o.ghostN ?? 150;
-      for (let i = 0; i < ghostN; i++) {
-        const d = fibDir(i, ghostN);
-        const [px, py, z] = pt(d[0] * R, d[1] * R, d[2] * R);
-        const depth = (z / R + 1) / 2;
-        dots.push({ x: px, y: py, z, r: 0.8 * rs, white: 0.78, a: 0.1 + 0.22 * depth });
-      }
-      const strandN = o.strandN ?? 52;
-      const turns = o.turns ?? 3;
-      for (let s = 0; s < 3; s++) {
-        const phase = s / 3 * 2 * Math.PI;
-        for (let i = 0; i < strandN; i++) {
-          const u = (frac(i / strandN + t * 0.045) * 2 - 1) * 0.96;
-          const surf = Math.sqrt(Math.max(0, 1 - u * u));
-          const endFade = Math.min(1, (1 - Math.abs(u)) / 0.1);
-          const a = u * Math.PI * turns + phase;
-          const weave = 1 + 0.075 * Math.sin(u * Math.PI * turns * 2 + phase * 2 + t * 0.8);
-          const rr = surf * R * weave;
-          const [px, py, zr] = pt(Math.cos(a) * rr, u * R * weave, Math.sin(a) * rr);
-          const depth = (zr / R + 1) / 2;
-          dots.push({
-            x: px,
-            y: py,
-            z: zr,
-            r: ((o.rBase ?? 1.2) + (o.rDepth ?? 1.8) * depth) * rs,
-            white: 0.55 - 0.45 * depth,
-            a: endFade * (0.45 + 0.55 * depth)
-          });
-        }
-      }
-      return finalizeFrame(dots, [], o.rMin);
-    };
-    function solveCycle(time, count, slotDur, rest) {
-      const cyc = 2 * count * slotDur + rest;
-      const tc = time % cyc;
-      const amount = new Array(count).fill(0);
-      let active = -1;
-      if (tc < 2 * count * slotDur) {
-        const slot = Math.floor(tc / slotDur);
-        const p = (tc - slot * slotDur) / slotDur;
-        const cl = Math.min(1, p / 0.7);
-        const ep = 1 - (1 - cl) ** 3;
-        if (slot < count) {
-          for (let i = 0; i < slot; i++) amount[i] = 1;
-          amount[slot] = ep;
-          active = slot;
-        } else {
-          const u = 2 * count - 1 - slot;
-          for (let i = 0; i < u; i++) amount[i] = 1;
-          amount[u] = 1 - ep;
-          active = u;
-        }
-      }
-      return { amount, active };
-    }
-    function applyMoves(pt3, moves, sc) {
-      let [x, y, z] = pt3;
-      let inActive = false;
-      for (let i = 0; i < moves.length; i++) {
-        if (sc.amount[i] <= 0) continue;
-        const mv = moves[i];
-        const coord = mv.axis === 0 ? x : mv.axis === 1 ? y : z;
-        if (coord < mv.lo || coord >= mv.hi) continue;
-        if (i === sc.active) inActive = true;
-        const a = mv.ang * sc.amount[i];
-        const ca = Math.cos(a);
-        const sa = Math.sin(a);
-        if (mv.axis === 0) {
-          const y2 = y * ca - z * sa;
-          z = y * sa + z * ca;
-          y = y2;
-        } else if (mv.axis === 1) {
-          const x2 = x * ca + z * sa;
-          z = -x * sa + z * ca;
-          x = x2;
-        } else {
-          const x2 = x * ca - y * sa;
-          y = x * sa + y * ca;
-          x = x2;
-        }
-      }
-      return [x, y, z, inActive];
-    }
-    function makeMoves(count) {
-      const moves = [];
-      for (let i = 0; i < count; i++) {
-        const axis = Math.min(2, Math.floor(hashD(i, 2.3) * 3));
-        const lo = -1 + 0.5 * Math.min(3, Math.floor(hashD(i, 5.9) * 4));
-        const dir = hashD(i, 7.7) < 0.5 ? 1 : -1;
-        moves.push({ axis, lo, hi: lo + 0.5, ang: dir * Math.PI / 2 });
-      }
-      return moves;
-    }
-    const frameGlobe = (size, t, o) => {
-      const spin = 0.5;
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = size / 2 * 0.82;
-      const tilt = 0.4 + 0.06 * Math.sin(t * 0.35);
-      const pt = makeProj(t * spin, tilt, cx, cy, radius);
-      const scan = t * (spin + (1.7 - spin) * (o.scanMul ?? 1));
-      const rs = radiusScale(size, o.rsPow ?? 0.6);
-      const dimBase = o.dimBase ?? 1;
-      const dots = [];
-      const latRings = o.latRings ?? 17;
-      const lonDensity = o.lonDensity ?? 44;
-      for (let li = 0; li <= latRings; li++) {
-        const lat = -Math.PI / 2 + li / latRings * Math.PI;
-        const cosLat = Math.cos(lat);
-        const sinLat = Math.sin(lat);
-        const lonCount = Math.max(1, Math.round(Math.abs(cosLat) * lonDensity));
-        for (let lj = 0; lj < lonCount; lj++) {
-          const lon = lj / lonCount * 2 * Math.PI;
-          const [px, py, z] = pt(cosLat * Math.cos(lon), sinLat, cosLat * Math.sin(lon));
-          const depth = (z + 1) / 2;
-          const d = angleDelta(lon + t * spin, scan);
-          const boost = Math.exp(-(d * d) / 0.18) * Math.max(0, z);
-          dots.push({
-            x: px,
-            y: py,
-            z,
-            r: ((o.rBase ?? 0.6) + (o.rDepth ?? 1.7) * depth + (o.rBoost ?? 1) * boost) * rs,
-            white: (o.inkFar ?? 0.62) - (o.inkSpan ?? 0.54) * depth,
-            // dimBase < 1 fades un-scanned dots so the meridian reads clearly
-            a: dimBase + (1 - dimBase) * Math.min(1, boost)
-          });
-        }
-      }
-      return finalizeFrame(dots, [], o.rMin);
-    };
-    const frameRubik = (size, t, o) => {
-      const cx = size / 2;
-      const cy = size / 2;
-      const R = size / 2 * 0.82;
-      const pt = makeProj(t * 0.55, 0.35 + 0.1 * Math.sin(t * 0.9), cx, cy, R);
-      const rs = radiusScale(size, o.rsPow ?? 0.6);
-      const moveCount = o.moveCount ?? 14;
-      const moves = makeMoves(moveCount);
-      const sc = solveCycle(t, moveCount, 0.42, 1.2);
-      const dots = [];
-      const latRings = o.latRings ?? 15;
-      const lonDensity = o.lonDensity ?? 40;
-      for (let li = 0; li <= latRings; li++) {
-        const lat = -Math.PI / 2 + li / latRings * Math.PI;
-        const cosLat = Math.cos(lat);
-        const sinLat = Math.sin(lat);
-        const lonCount = Math.max(1, Math.round(Math.abs(cosLat) * lonDensity));
-        for (let lj = 0; lj < lonCount; lj++) {
-          const lon = lj / lonCount * 2 * Math.PI;
-          const [x, y, z, inActive] = applyMoves([cosLat * Math.cos(lon), sinLat, cosLat * Math.sin(lon)], moves, sc);
-          const [px, py, zr] = pt(x, y, z);
-          const depth = (zr + 1) / 2;
-          dots.push({
-            x: px,
-            y: py,
-            z: zr,
-            r: ((o.rBase ?? 0.6) + (o.rDepth ?? 1.7) * depth + (inActive ? o.rActive ?? 0.3 : 0)) * rs,
-            white: (o.inkFar ?? 0.62) - (o.inkSpan ?? 0.54) * depth - (inActive ? 0.14 : 0)
-          });
-        }
-      }
-      return finalizeFrame(dots, [], o.rMin);
-    };
-    const frameWave = (size, t, o) => {
-      const cx = size / 2;
-      const cy = size / 2;
-      const R = size / 2 * 0.874;
-      const pt = makeProj(t * 0.18, 0.38, cx, cy, 1);
-      const rs = radiusScale(size, o.rsPow ?? 0.6);
-      const dots = [];
-      const rings = o.rings ?? 15;
-      const lonDensity = o.lonDensity ?? 40;
-      for (let ri = 0; ri <= rings; ri++) {
-        const lat = -Math.PI / 2 + ri / rings * Math.PI;
-        const cosLat = Math.cos(lat);
-        const sinLat = Math.sin(lat);
-        const w = 0.62 * Math.sin(t * 2.1 - ri * 0.52) + 0.38 * Math.sin(t * 1.27 + ri * 0.83);
-        const rr = R * (0.88 + 0.105 * w);
-        const lonCount = Math.max(1, Math.round(Math.abs(cosLat) * lonDensity));
-        for (let lj = 0; lj < lonCount; lj++) {
-          const lon = lj / lonCount * 2 * Math.PI;
-          const [px, py, z] = pt(cosLat * Math.cos(lon) * rr, sinLat * rr, cosLat * Math.sin(lon) * rr);
-          const depth = (z / R + 1) / 2;
-          const crest = Math.max(0, w);
-          dots.push({
-            x: px,
-            y: py,
-            z,
-            r: ((o.rBase ?? 0.6) + (o.rDepth ?? 1.7) * depth) * (1 + 0.4 * crest) * rs,
-            white: 0.66 - 0.56 * depth - 0.1 * crest
-          });
-        }
-      }
-      return finalizeFrame(dots, [], o.rMin);
-    };
-    function smoothE(x) {
-      return x * x * (3 - 2 * x);
-    }
-    function polyPath(verts) {
-      const V = verts.length;
-      const L = [];
-      let total = 0;
-      for (let i = 0; i < V; i++) {
-        const a = verts[i];
-        const b = verts[(i + 1) % V];
-        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        L.push(l);
-        total += l;
-      }
-      return (f) => {
-        let target = f * total;
-        let i = 0;
-        while (target > L[i] && i < V - 1) {
-          target -= L[i];
-          i++;
-        }
-        const a = verts[i];
-        const b = verts[(i + 1) % V];
-        const ff = L[i] ? Math.min(1, target / L[i]) : 0;
-        return [a[0] + (b[0] - a[0]) * ff, a[1] + (b[1] - a[1]) * ff];
-      };
-    }
-    const CIRCLE = (f) => {
-      const a = -Math.PI / 2 + f * 2 * Math.PI;
-      return [Math.cos(a) * 0.24, Math.sin(a) * 0.24];
-    };
-    const TRIANGLE = polyPath([
-      [0, -0.26],
-      [0.24, 0.16],
-      [-0.24, 0.16]
-    ]);
-    const SQUARE = polyPath([
-      [0, -0.2],
-      [0.2, -0.2],
-      [0.2, 0.2],
-      [-0.2, 0.2],
-      [-0.2, -0.2]
-    ]);
-    const CYCLE = [CIRCLE, TRIANGLE, SQUARE];
-    function morphN(d) {
-      return Math.max(6, Math.round(34 * d));
-    }
-    const HOLD = 1.4;
-    const MORPH = 0.9;
-    const SEG = HOLD + MORPH;
-    const frameMorph = (size, t, o) => {
-      const K = CYCLE.length;
-      const tc = t % (SEG * K);
-      const held = o.shape != null && o.shape >= 0 && o.shape < K ? Math.floor(o.shape) : -1;
-      const k = held >= 0 ? held : Math.floor(tc / SEG);
-      const local = held >= 0 ? t % SEG : tc - k * SEG;
-      const m = held >= 0 ? 0 : local > HOLD ? smoothE((local - HOLD) / MORPH) : 0;
-      const sprd = o.spread ?? 1;
-      const pA = CYCLE[k];
-      const pB = held >= 0 ? pA : CYCLE[(k + 1) % K];
-      const M = 160;
-      const pts = [];
-      for (let i = 0; i < M; i++) {
-        const f = i / M;
-        const a = pA(f);
-        const b = pB(f);
-        pts.push([(a[0] + (b[0] - a[0]) * m) * sprd, (a[1] + (b[1] - a[1]) * m) * sprd]);
-      }
-      const L = [];
-      let total = 0;
-      for (let i = 0; i < M; i++) {
-        const a = pts[i];
-        const b = pts[(i + 1) % M];
-        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        L.push(l);
-        total += l;
-      }
-      const n = morphN(o.iconD ?? 1);
-      const re = (o.rDot ?? 0.021) * 1.35 * sprd;
-      const pulse = 1 + 0.02 * Math.sin(local * 3.1);
-      const dots = [];
-      const c2 = size / 2;
-      let seg = 0;
-      let acc = 0;
-      for (let k2 = 0; k2 < n; k2++) {
-        const target = k2 / n * total;
-        while (acc + L[seg] < target && seg < M - 1) {
-          acc += L[seg];
-          seg++;
-        }
-        const a = pts[seg];
-        const b = pts[(seg + 1) % M];
-        const f = L[seg] ? Math.min(1, (target - acc) / L[seg]) : 0;
-        const x = (a[0] + (b[0] - a[0]) * f) * pulse;
-        const y = (a[1] + (b[1] - a[1]) * f) * pulse;
-        dots.push({
-          x: c2 + x * size,
-          y: c2 + y * size,
-          z: 0,
-          r: Math.max(0.35, re * size),
-          white: 0.1
-        });
-      }
-      return finalizeFrame(dots, [], o.rMin);
-    };
-    const frameOrbits = (size, t, o) => {
-      const cx = size / 2;
-      const cy = size / 2;
-      const R = size / 2 * 0.82;
-      const pt = makeProj(t * 0.12, 0.3, cx, cy, 1);
-      const rs = radiusScale(size, o.rsPow ?? 0.6);
-      const dots = [];
-      const orbitN = o.orbitN ?? 12;
-      const ghostN = o.ghostN ?? 40;
-      const particles = o.particles ?? 3;
-      for (let orb = 0; orb < orbitN; orb++) {
-        const h1 = hashD(orb, 1.7);
-        const h2 = hashD(orb, 5.2);
-        const h3 = hashD(orb, 8.9);
-        const ro = R * (0.45 + 0.52 * h1);
-        const th = h1 * 2 * Math.PI;
-        const phi = Math.acos(2 * h2 - 1);
-        const nx = Math.sin(phi) * Math.cos(th);
-        const ny = Math.cos(phi);
-        const nz = Math.sin(phi) * Math.sin(th);
-        let ux = -ny;
-        let uy = nx;
-        const uz = 0;
-        const ul = Math.max(1e-6, Math.sqrt(ux * ux + uy * uy));
-        ux /= ul;
-        uy /= ul;
-        const vx = ny * uz - nz * uy;
-        const vy = nz * ux - nx * uz;
-        const vz = nx * uy - ny * ux;
-        const speed = (0.25 + 0.55 * h3) * (h3 > 0.5 ? 1 : -1);
-        for (let k = 0; k < ghostN; k++) {
-          const a = k / ghostN * 2 * Math.PI;
-          const [px, py, z] = pt(
-            (ux * Math.cos(a) + vx * Math.sin(a)) * ro,
-            (uy * Math.cos(a) + vy * Math.sin(a)) * ro,
-            (uz * Math.cos(a) + vz * Math.sin(a)) * ro
-          );
-          const depth = (z / ro + 1) / 2;
-          dots.push({
-            x: px,
-            y: py,
-            z,
-            r: (o.ghostR ?? 0.9) * rs,
-            white: 0.72,
-            a: (o.ghostA ?? 0.5) * (0.4 + 0.6 * depth)
-          });
-        }
-        for (let m = 0; m < particles; m++) {
-          const a = t * speed + m / particles * 2 * Math.PI + h2 * 6;
-          const [px, py, z] = pt(
-            (ux * Math.cos(a) + vx * Math.sin(a)) * ro,
-            (uy * Math.cos(a) + vy * Math.sin(a)) * ro,
-            (uz * Math.cos(a) + vz * Math.sin(a)) * ro
-          );
-          const depth = (z / ro + 1) / 2;
-          dots.push({
-            x: px,
-            y: py,
-            z,
-            r: ((o.partR ?? 1.2) + (o.partRDepth ?? 1.6) * depth) * rs,
-            white: 0.3 - 0.22 * depth
-          });
-        }
-      }
-      return finalizeFrame(dots, [], o.rMin);
-    };
-    const frameRibbon = (size, t, o) => {
-      const cx = size / 2;
-      const cy = size / 2;
-      const R = size / 2 * 0.78;
-      const spin = o.spin ?? 1;
-      const camTilt = 0.3;
-      const pt = makeProj(t * 0.1 * spin, camTilt, cx, cy, 1);
-      const rs = radiusScale(size, o.rsPow ?? 0.6);
-      const dots = [];
-      const ghostN = o.ghostN ?? 150;
-      for (let i = 0; i < ghostN; i++) {
-        const d = fibDir(i, ghostN);
-        const [px, py, z] = pt(d[0] * R, d[1] * R, d[2] * R);
-        const depth = (z / R + 1) / 2;
-        dots.push({ x: px, y: py, z, r: 0.8 * rs, white: 0.78, a: 0.1 + 0.22 * depth });
-      }
-      const ya = t * 0.24 * spin;
-      const ta = o.faceOn ? -camTilt : 0.55 + 0.3 * Math.sin(t * 0.18) * spin;
-      const ux = Math.cos(ya);
-      const uy = 0;
-      const uz = Math.sin(ya);
-      const vx = -uz * Math.sin(ta);
-      const vy = Math.cos(ta);
-      const vz = ux * Math.sin(ta);
-      const nx = uy * vz - uz * vy;
-      const ny = uz * vx - ux * vz;
-      const nz = ux * vy - uy * vx;
-      const wobAmp = 0.23 * (o.wobMul ?? 1);
-      const baseR = o.faceOn ? R / (1 + 0.85 * wobAmp) : R;
-      const baseLanes = o.lanes ?? 5;
-      const segs = o.segs ?? 88;
-      const lanes = Math.max(1, Math.round(baseLanes * (o.bandMul ?? 1)));
-      for (let w = 0; w < lanes; w++) {
-        const laneOff = (w - (lanes - 1) / 2) * 0.075;
-        const edge = Math.abs(w - (lanes - 1) / 2) / Math.max(1, (lanes - 1) / 2);
-        for (let k = 0; k < segs; k++) {
-          const a = k / segs * 2 * Math.PI;
-          const wob = (0.16 * Math.sin(a * 3 - t * 1.7 + w * 0.22) + 0.07 * Math.sin(a * 5 + t * 1.1)) * (o.wobMul ?? 1);
-          const radial = o.faceOn ? 1 + wob : 1;
-          const off = o.faceOn ? laneOff : laneOff + wob;
-          const x = ux * Math.cos(a) + vx * Math.sin(a) + nx * off;
-          const y = uy * Math.cos(a) + vy * Math.sin(a) + ny * off;
-          const z = uz * Math.cos(a) + vz * Math.sin(a) + nz * off;
-          const l = Math.sqrt(x * x + y * y + z * z);
-          const rr = baseR * radial;
-          const [px, py, zr] = pt(x / l * rr, y / l * rr, z / l * rr);
-          const depth = (zr / R + 1) / 2;
-          dots.push({
-            x: px,
-            y: py,
-            z: zr,
-            r: ((o.rBase ?? 1.1) + (o.rDepth ?? 1.7) * depth) * (1 - 0.25 * edge) * rs,
-            white: 0.52 - 0.44 * depth + 0.18 * edge,
-            a: 0.4 + 0.6 * depth
-          });
-        }
-      }
-      return finalizeFrame(dots, [], o.rMin);
-    };
-    const frameWeb = (size, t, o) => {
-      const cx = size / 2;
-      const cy = size / 2;
-      const R = size / 2 * 0.8 * (o.spread ?? 1);
-      const pt = makeProj(t * 0.12, 0.32, cx, cy, R);
-      const rs = radiusScale(size, o.rsPow ?? 0.6);
-      const nodeN = o.nodeN ?? 30;
-      const thr = o.thr ?? 0.72;
-      const nodeR = o.nodeR ?? 1.4;
-      const nodeRDepth = o.nodeRDepth ?? 1.8;
-      const nodes = [];
-      for (let i = 0; i < nodeN; i++) {
-        const d = fibDir(i, nodeN);
-        const x = d[0] + 0.3 * (vnoise(i * 0.31 + 9, t * 0.24) - 0.5) * 2;
-        const y = d[1] + 0.3 * (vnoise(i * 0.53 + 27, t * 0.21) - 0.5) * 2;
-        const z = d[2] + 0.3 * (vnoise(i * 0.77 + 55, t * 0.27) - 0.5) * 2;
-        const l = Math.sqrt(x * x + y * y + z * z);
-        nodes.push([x / l, y / l, z / l]);
-      }
-      const lines = [];
-      const dots = [];
-      for (let i = 0; i < nodeN; i++) {
-        for (let j = i + 1; j < nodeN; j++) {
-          const dx = nodes[i][0] - nodes[j][0];
-          const dy = nodes[i][1] - nodes[j][1];
-          const dz = nodes[i][2] - nodes[j][2];
-          const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-          if (dist >= thr) continue;
-          const [x1, y1, z1] = pt(nodes[i][0], nodes[i][1], nodes[i][2]);
-          const [x2, y2, z2] = pt(nodes[j][0], nodes[j][1], nodes[j][2]);
-          const depth = ((z1 + z2) / 2 + 1) / 2;
-          lines.push({
-            x1,
-            y1,
-            x2,
-            y2,
-            white: 0.42,
-            a: (1 - dist / thr) * (0.3 + 0.55 * depth),
-            w: Math.max(0.6, (o.lineW ?? 0.8) * rs)
-          });
-        }
-      }
-      for (let i = 0; i < nodeN; i++) {
-        const [px, py, z] = pt(nodes[i][0], nodes[i][1], nodes[i][2]);
-        const depth = (z + 1) / 2;
-        const pulse = 1 + 0.25 * Math.sin(t * 1.4 + i * 2.7);
-        dots.push({
-          x: px,
-          y: py,
-          z,
-          r: (nodeR + nodeRDepth * depth) * pulse * rs,
-          white: 0.55 - 0.45 * depth
-        });
-      }
-      const signals = o.signals ?? 5;
-      for (let s = 0; s < signals; s++) {
-        const seg = Math.floor(t * 0.55 + s * 7.31);
-        const a = Math.floor(hashD(seg, s * 3.1 + 1.7) * nodeN);
-        const b = Math.floor(hashD(seg, s * 5.7 + 4.2) * nodeN);
-        if (a === b) continue;
-        const f = frac(t * 0.55 + s * 7.31);
-        const x = lerp(nodes[a][0], nodes[b][0], f);
-        const y = lerp(nodes[a][1], nodes[b][1], f);
-        const z = lerp(nodes[a][2], nodes[b][2], f);
-        const l = Math.max(1e-6, Math.sqrt(x * x + y * y + z * z));
-        const [px, py, zr] = pt(x / l, y / l, z / l);
-        const depth = (zr + 1) / 2;
-        dots.push({
-          x: px,
-          y: py,
-          z: zr,
-          r: (nodeR * 1.5 + nodeRDepth * depth) * rs,
-          white: 0.05,
-          a: 0.5 + 0.5 * depth
-        });
-      }
-      return finalizeFrame(dots, lines, o.rMin);
-    };
-    const MODE_FRAMES = {
-      orbits: frameOrbits,
-      globe: frameGlobe,
-      rubik: frameRubik,
-      wave: frameWave,
-      web: frameWeb,
-      braid: frameBraid,
-      ribbon: frameRibbon,
-      // ring shares ribbon's geometry — the `faceOn` profile flag switches it
-      ring: frameRibbon,
-      morph: frameMorph
-    };
-    const MODE_DRAWS = Object.fromEntries(
-      Object.entries(MODE_FRAMES).map(([key, frame]) => [
-        key,
-        (ctx, size, t, dark, opts) => paintFrame(ctx, frame(size, t, opts), dark)
-      ])
-    );
-    const STATE_TO_MODE = {
-      working: "orbits",
-      searching: "globe",
-      solving: "rubik",
-      listening: "wave",
-      connecting: "web",
-      weaving: "braid",
-      composing: "ribbon",
-      breathing: "ring",
-      shaping: "morph"
-    };
-    const PRESETS = {
-      orbits: {
-        64: { speed: 1.885, count: 1, size: 1 },
-        32: { speed: 2.9072, count: 0.4251, size: 1.6849 },
-        20: { speed: 3.9, count: 0.238, size: 2.4 }
-      },
-      globe: {
-        64: { speed: 2.015, count: 0.42, size: 1.15, extra: { scanMul: 4.08, dimBase: 0.45 } },
-        32: { speed: 2.3803, count: 0.1839, size: 1.4769, extra: { scanMul: 4.2301, dimBase: 0.45 } },
-        20: { speed: 2.665, count: 0.105, size: 1.75, extra: { scanMul: 4.335, dimBase: 0.45 } }
-      },
-      rubik: {
-        64: { speed: 1.82, count: 0.35, size: 1.05 },
-        32: { speed: 1.8964, count: 0.1537, size: 1.4951 },
-        20: { speed: 1.95, count: 0.088, size: 1.9 }
-      },
-      wave: {
-        64: { speed: 4.388, count: 0.341, size: 1 },
-        32: { speed: 4.1512, count: 0.169, size: 1.3232 },
-        20: { speed: 3.998, count: 0.105, size: 1.6 }
-      },
-      web: {
-        64: { speed: 3.315, count: 1.35, size: 0.95 },
-        32: { speed: 5.0104, count: 0.4942, size: 1.2571 },
-        20: { speed: 6.63, count: 0.25, size: 1.52 }
-      },
-      braid: {
-        64: { speed: 1.625, count: 0.5, size: 1 },
-        32: { speed: 2.2234, count: 0.2056, size: 1.2011 },
-        20: { speed: 2.75, count: 0.1125, size: 1.36 }
-      },
-      ribbon: {
-        64: { speed: 2.34, count: 0.25, size: 0.85, extra: { spin: 0, bandMul: 3.9, wobMul: 1 } },
-        32: { speed: 2.7776, count: 0.0969, size: 0.9766, extra: { spin: 0, bandMul: 4.49, wobMul: 1 } },
-        20: { speed: 3.12, count: 0.051, size: 1.073, extra: { spin: 0, bandMul: 4.94, wobMul: 1 } }
-      },
-      ring: {
-        64: { speed: 3.24, count: 0.25, size: 0.956, extra: { spin: 0, bandMul: 3.627, wobMul: 0.368 } },
-        32: { speed: 3.5517, count: 0.0678, size: 1.31, extra: { spin: 0, bandMul: 3.8265, wobMul: 0.4751 } },
-        20: { speed: 3.78, count: 0.028, size: 1.622, extra: { spin: 0, bandMul: 3.968, wobMul: 0.565 } }
-      },
-      morph: {
-        64: { speed: 2.405, count: 0.702, size: 0.395, extra: { spread: 1.45 } },
-        32: { speed: 2.2057, count: 0.5937, size: 0.6916, extra: { spread: 1.45 } },
-        20: { speed: 2.08, count: 0.53, size: 1.011, extra: { spread: 1.45 } }
-      }
-    };
-    const cache = new Map();
-    function resolvePreset(state, size) {
-      const key = `${state}-${size}`;
-      const hit = cache.get(key);
-      if (hit) return hit;
-      const mode = STATE_TO_MODE[state];
-      const preset = PRESETS[mode][size];
-      let opts = { ...BASE_PROFILES[mode] };
-      if (preset.count !== 1) opts = scaleCounts(opts, preset.count);
-      if (preset.size !== 1) opts = scaleRadii(opts, preset.size);
-      if (preset.extra) opts = { ...opts, ...preset.extra };
-      const resolved = { mode, speed: preset.speed, opts };
-      cache.set(key, resolved);
-      return resolved;
-    }
-    return { resolvePreset, MODE_FRAMES, paintFrame, scaleCounts, scaleRadii, BASE_PROFILES, STATE_TO_MODE, PRESETS };
-  })();
+  // ---- Indicador de espera (v1.167.0): tres puntos como el indicador de ocupado de SAP Fiori, en el color de acento del tema ----
   const ORBE_ROTULOS = { working: 'Trabajando…', searching: 'Buscando…', solving: 'Analizando…', listening: 'Esperando…', connecting: 'Conectando con SAP…', composing: 'Generando…', breathing: 'En espera…', weaving: 'Escribiendo en SAP…', shaping: 'Armando…' };
   const ORBES = { vivos: new Set(), raf: 0, io: null, reducido: window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false } };
   const temaOscuro = () => html.classList.contains('sapUiTheme-sap_fiori_3_dark');
-  // Orbe: 20 px junto a texto o 64 px para la espera principal (diseños distintos).
-  function opcionesGrande(estado, tam) {
-    const M = MOTOR_ORBES, modo = M.STATE_TO_MODE[estado], pr = M.PRESETS[modo][64], k = Math.min(1.3, 0.18 * Math.pow(tam / 64, 2));
-    let o = M.scaleCounts({ ...M.BASE_PROFILES[modo] }, k); if (pr.size !== 1) o = M.scaleRadii(o, pr.size * 0.9);
-    return pr.extra ? { ...o, ...pr.extra } : o;
-  }
+  // Indicador: 20 px junto a texto o 64 px para la espera principal; se dibuja en un canvas para seguir el reloj compartido (ORBES).
+  const COLOR_ESPERA = () => (temaOscuro() ? '#1b8dec' : '#0a6ed1');
   function orbe(estado, tam, rotulo) {
     if (!ORBE_ROTULOS[estado]) estado = 'working'; const grande = tam > 64; tam = grande ? Math.round(tam) : tam === 64 ? 64 : 20;
-    const c = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1); let p = MOTOR_ORBES.resolvePreset(estado, grande ? 64 : tam);
-    if (grande) { p = { ...p, opts: opcionesGrande(estado, tam) }; c.style.width = c.style.height = tam + 'px'; }
+    const c = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (grande) c.style.width = c.style.height = tam + 'px';
     c.className = `rmd-orbe rmd-orbe-${grande ? 'g' : tam}`; c.width = c.height = Math.round(tam * dpr); c.setAttribute('role', 'img'); c.setAttribute('aria-label', rotulo || ORBE_ROTULOS[estado]);
-    c.__orbe = { estado, tam, dpr, ctx: c.getContext('2d'), geometria: MOTOR_ORBES.MODE_FRAMES[p.mode], velocidad: p.speed, opts: p.opts, visible: true };
-    pintarOrbe(c, ORBES.reducido.matches ? 0.6 : (performance.now() / 1000) * p.speed);
+    c.__orbe = { estado, tam, dpr, ctx: c.getContext('2d'), color: COLOR_ESPERA(), velocidad: 1, visible: true };
+    pintarOrbe(c, ORBES.reducido.matches ? 0.5 : performance.now() / 1000);
     if (!ORBES.reducido.matches) activarOrbe(c);
     return c;
   }
+  // Cada punto crece y se aclara por turno (ciclo de 1,2 s, 0,16 s entre puntos), como sapUiLocalBusyIndicatorAnimation.
   function pintarOrbe(c, t) {
-    const o = c.__orbe; if (!o || !o.ctx) return;
-    o.ctx.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); o.ctx.clearRect(0, 0, o.tam, o.tam);
-    MOTOR_ORBES.paintFrame(o.ctx, o.geometria(o.tam, t, o.opts), temaOscuro());
+    const o = c.__orbe; if (!o || !o.ctx) return; const g = o.ctx, T = o.tam;
+    g.setTransform(o.dpr, 0, 0, o.dpr, 0, 0); g.clearRect(0, 0, T, T);
+    const r = T >= 64 ? T * 0.075 : T * 0.11, paso = r * 2.9; g.fillStyle = o.color;
+    for (let i = 0; i < 3; i++) {
+      const k = ((((t - i * 0.16) / 1.2) % 1) + 1) % 1, e = k < 0.4 ? k / 0.4 : k < 0.8 ? 1 - (k - 0.4) / 0.4 : 0;
+      g.globalAlpha = 0.35 + 0.65 * e; g.beginPath(); g.arc(T / 2 + (i - 1) * paso, T / 2, r * (0.55 + 0.45 * e), 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
   }
   function activarOrbe(c) {
     if (!c.__orbe || ORBES.vivos.has(c)) return;
@@ -5008,7 +3749,7 @@
             : /\bsap\b|consultando|enviando|conectando|tus rmd|página \d+ de/i.test(t) ? 'connecting'
               : /busc|leyendo|cargando|contando/i.test(t) ? 'searching' : 'searching');
   const ESPERAS = '.rmd-progreso, .rmd-vivo-estado, .rmd-espera-mini, .rmd-paleta-estado';
-  // Orbes y brillo solo en «Ver todas las OP» y en los Excel de reporte.
+  // Indicador de espera solo en «Ver todas las OP» y en los Excel de reporte.
   const CON_ORBES = '.rmd-op-caja, .rmd-modal.rmd-v-reporte';
   // Al repintar, un orbe igual no se reinicia (reloj compartido).
   const ORBE_MEMORIA = new WeakMap();
@@ -5016,14 +3757,13 @@
   function ponerOrbeEn(el, estado, tam) {
     let s = el.querySelector(':scope > .rmd-orbe-txt');
     if (!s) { s = document.createElement('span'); s.className = 'rmd-orbe-txt'; while (el.firstChild) s.appendChild(el.firstChild); el.appendChild(s); }
-    if (!s.children.length) { s.dataset.texto = s.textContent; s.style.setProperty('--rmd-fase', `-${Math.round(performance.now() % 2000)}ms`); }
     const viejo = el.querySelector(':scope > canvas.rmd-orbe'), nuevo = orbe(estado, tam), r = raizDeOrbe(el), m = ORBE_MEMORIA.get(r);
     if (!viejo && m && m.estado === estado && m.tam === tam && Date.now() - m.t < 2500) nuevo.classList.add('rmd-sin-entrada');
     ORBE_MEMORIA.set(r, { estado, tam, t: Date.now() });
     if (viejo) viejo.replaceWith(nuevo); else el.insertBefore(nuevo, s);
     el.classList.remove('rmd-orbe-saliendo'); el.classList.add('rmd-con-orbe'); el.classList.toggle('rmd-espera-on', tam === 64);
   }
-  // salida: el orbe se encoge y el mensaje final entra con desenfoque
+  // salida: el indicador se desvanece y el mensaje final queda en su lugar
   function quitarOrbeDe(el, suave) {
     const o = el.querySelector(':scope > canvas.rmd-orbe'), s = el.querySelector(':scope > .rmd-orbe-txt');
     if (s) { delete s.dataset.texto; s.style.removeProperty('--rmd-fase'); }
@@ -5037,12 +3777,6 @@
     if (s) { s.classList.remove('rmd-texto-entra'); void s.offsetWidth; s.classList.add('rmd-texto-entra'); }
     setTimeout(fin, 270);
   }
-  // Brillo del borde (border-beam: https://libraries.dev/beam, MIT © 2026 Jakub Antalik)
-  function brillo() {
-    const b = document.createElement('div'); b.className = 'rmd-beam'; b.dataset.beam = temaOscuro() ? 'rmd' : 'rmdc';
-    b.setAttribute('data-active', ''); b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<div class="rmd-bloom" data-beam-bloom></div>'; return b;
-  }
-  function apagarBrillo(b) { if (!b || b.hasAttribute('data-fading')) return; b.removeAttribute('data-active'); b.setAttribute('data-fading', ''); setTimeout(() => b.remove(), 650); }
   function quitarOrbes() {
     html.classList.remove('rmd-orbes');
     document.querySelectorAll('.rmd-ind').forEach((e) => e.remove()); document.querySelectorAll('.rmd-con-ind').forEach((g) => { g.classList.remove('rmd-con-ind'); delete g.__rmdInd; });
@@ -5063,19 +3797,6 @@
       const estado = el.dataset.orbe || estadoDeEspera(t), tam = el.classList.contains('rmd-espera') ? 64 : 20, o = el.querySelector(':scope > canvas.rmd-orbe');
       if (!o || o.__orbe.estado !== estado || o.__orbe.tam !== tam || el.classList.contains('rmd-orbe-saliendo')) ponerOrbeEn(el, estado, tam);
       else ORBE_MEMORIA.set(raizDeOrbe(el), { estado, tam, t: Date.now() });
-    });
-    // 4) brillo en el borde tras 1,2 s de espera
-    document.querySelectorAll(CON_ORBES).forEach((v) => {
-      const ocupada = !ORBES.reducido.matches && !!v.querySelector('canvas.rmd-orbe:not(.rmd-orbe-sale)'), b = v.querySelector(':scope > .rmd-beam');
-      if (!ocupada) {
-        v.__rmdOcupada = 0; if (!b || b.dataset.fin) return;
-        if (!b.hasAttribute('data-active')) { apagarBrillo(b); return; }
-        b.dataset.fin = v.querySelector('.rmd-progreso.error') ? 'mal' : 'ok'; setTimeout(() => apagarBrillo(b), 1300);
-        return;
-      }
-      if (b && b.dataset.fin && !b.hasAttribute('data-fading')) delete b.dataset.fin;
-      if (!v.__rmdOcupada) { v.__rmdOcupada = Date.now(); setTimeout(() => { try { gestionarOrbes(); } catch (e) { /* se reintenta en el próximo ajuste */ } }, 1250); return; }
-      if (Date.now() - v.__rmdOcupada >= 1200 && (!b || b.hasAttribute('data-fading'))) { if (b) b.remove(); v.appendChild(brillo()); }
     });
   }
   // ---- Pestañas y filtros ----
@@ -5245,7 +3966,7 @@
   }
   if (MQ_MOVIL && MQ_MOVIL.addEventListener) MQ_MOVIL.addEventListener('change', () => setTimeout(() => { try { gestionarVistaMovil(); } catch (e) { /* se reintenta en el siguiente ajuste */ } }, 50));
   try { if (movilActivo()) html.classList.add('rmd-movil'); } catch (e) { /* sin matchMedia */ }   // antes del primer render
-  window.__rmdStats.orbes = { orbe, estadoDeEspera, faseDe, setTxt, confirmarCopia, colocarIndicador, vivos: () => ORBES.vivos.size, ciclo: () => !!ORBES.raf, motor: MOTOR_ORBES,
+  window.__rmdStats.orbes = { orbe, estadoDeEspera, faseDe, setTxt, confirmarCopia, colocarIndicador, vivos: () => ORBES.vivos.size, ciclo: () => !!ORBES.raf,
   };
   const resumenCasillas = (c) => Object.entries(c || {}).filter(([, v]) => v).map(([k]) => NOMBRE_CASILLA[k] || k).join(' + ') || 'sin casillas';
   const resumenPaso = (p) => `${p.tipo || '(sin tipo)'}${p.clave ? ' · ' + p.clave : ''}${p.puesto ? ' · ' + p.puesto : ''}${p.dec !== '' && p.dec != null ? ' · dec ' + p.dec : ''} · ${resumenCasillas(p.chk)}`;
@@ -13326,7 +12047,7 @@
     d.querySelectorAll('.rmd-ep-aviso, .rmd-ep-dup, .rmd-ep-etq').forEach((x) => x.remove());
     if (!d.querySelector('.rmd-ep-autorizado')) {
       const a = document.createElement('div'); a.className = 'rmd-ep-autorizado'; a.setAttribute('role', 'status');
-      a.innerHTML = '🔒 <b>RMD Autorizado:</b> no se puede cambiar ninguna palabra de este paso (tampoco de los procesos menores). Haz el cambio en una versión nueva.';
+      a.innerHTML = '<b>RMD Autorizado:</b> no se puede cambiar ninguna palabra de este paso (tampoco de los procesos menores). Haz el cambio en una versión nueva.';
       const sec = d.querySelector('.sapMDialogSection'); if (sec) sec.prepend(a);
     }
     return true;
@@ -19535,7 +18256,7 @@
       let ver = false; try { ver = localStorage.getItem(CLAVE_AYUDA) === '1'; } catch (e) { ver = false; }
       if (OBS) { partes.push(htmlObs()); ver = true; }                     // en la vista del portal: Observaciones en lugar de «Cómo se usa» (que queda en «Ayuda»)
       if (EMB && ayudaAbierta) partes.push(`<div class="pp-ayuda"><b>Cómo se usa la Edición rápida</b><ol><li><b>Haz clic en una fila</b>: a su derecha aparecen <b>Editar</b>, <b>⚙ Configuración</b> (tipo de dato, decimales, Depende, casillas, rango y color), <b>Paso debajo</b>, <b>Mover a…</b>, <b>Subir</b>/<b>Bajar</b>, <b>Duplicar</b>, <b>Copiar</b> y <b>Quitar</b>. Doble clic edita el texto.</li><li><b>Varios pasos a la vez</b>: <b>Ctrl+clic</b> marca pasos y <b>Shift+clic</b> un tramo; abajo aparece la barra para duplicarlos, copiarlos, moverlos o quitarlos juntos.</li><li>Al escribir aparecen los pasos que ya existen en SAP: elige uno para no duplicar. Si no existe queda <b>★</b> y se crea en el catálogo al guardar.</li><li><b>✕ por corregir</b> frena el guardado: son errores de lo que cambiaste. Lo que ya venía así de SAP sale aparte y no frena.</li><li><b>Guardar en SAP…</b> (o <b>Ctrl+Enter</b>) muestra cada escritura y pide confirmación; al terminar puedes volver a la vista o <b>Deshacer ingreso</b>. Hasta entonces lo editado se guarda solo en este navegador.</li><li><b>Teclado</b>, con un paso seleccionado: <b>↑/↓</b> el anterior o el siguiente, <b>Alt+↑/↓</b> subirlo o bajarlo, <b>Enter</b> editar el texto, <b>T</b> tipo de dato y valores, <b>D</b> Depende, <b>Supr</b> quitar, <b>Ctrl+Z</b> deshacer.</li></ol><button type="button" data-a="ayuda-ok">Entendido</button></div>`);
-      else if (!EMB && (!ver || ayudaAbierta)) partes.push(`<div class="pp-ayuda"><b>Cómo se usa</b><ol><li><b>Toca una fila</b> para ver sus botones: <b>✎ Editar</b>, <b>＋ Paso debajo</b>, <b>✕ Quitar</b>, <b>💬 Comentar</b> y más (subir, bajar, mover, duplicar, copiar). Doble clic edita el texto. Al final de cada lista está <b>＋ Agregar paso al final</b>.</li><li><b>Al escribir un paso</b> aparecen los que ya existen en SAP: elige uno si dice lo mismo. Si es nuevo (<b>★</b>), <b>indica qué se anota</b>: nada, una firma, un check, fecha y hora, un número… Así sabemos qué casilla lleva en el RMD.</li><li><b>⚠ por revisar</b> te lleva a lo que conviene mirar: pasos homologados de Calidad en Operaciones, documentos vencidos o pasos que ya existen. <b>✕ por corregir</b> es lo que falta completar.</li><li>Para terminar: <b>Solicitud</b> (quién pide el cambio y por qué) y <b>Generar PDF</b>; el PDF se ingresa por solicitud o se envía a <b>Documentación Técnica</b> y lleva todo para importar tus cambios. <b>Guardar borrador</b> es opcional, para seguir otro día.</li><li>Tus cambios se guardan solos en este navegador: si se cierra la página, al abrir el archivo otra vez puedes recuperarlos.</li></ol><button type="button" data-a="ayuda-ok">Entendido</button></div>`);
+      else if (!EMB && (!ver || ayudaAbierta)) partes.push(`<div class="pp-ayuda"><b>Cómo se usa</b><ol><li><b>Toca una fila</b> para ver sus botones: <b>✎ Editar</b>, <b>＋ Paso debajo</b>, <b>✕ Quitar</b>, <b>Comentar</b> y más (subir, bajar, mover, duplicar, copiar). Doble clic edita el texto. Al final de cada lista está <b>＋ Agregar paso al final</b>.</li><li><b>Al escribir un paso</b> aparecen los que ya existen en SAP: elige uno si dice lo mismo. Si es nuevo (<b>★</b>), <b>indica qué se anota</b>: nada, una firma, un check, fecha y hora, un número… Así sabemos qué casilla lleva en el RMD.</li><li><b>⚠ por revisar</b> te lleva a lo que conviene mirar: pasos homologados de Calidad en Operaciones, documentos vencidos o pasos que ya existen. <b>✕ por corregir</b> es lo que falta completar.</li><li>Para terminar: <b>Solicitud</b> (quién pide el cambio y por qué) y <b>Generar PDF</b>; el PDF se ingresa por solicitud o se envía a <b>Documentación Técnica</b> y lleva todo para importar tus cambios. <b>Guardar borrador</b> es opcional, para seguir otro día.</li><li>Tus cambios se guardan solos en este navegador: si se cierra la página, al abrir el archivo otra vez puedes recuperarlos.</li></ol><button type="button" data-a="ayuda-ok">Entendido</button></div>`);
       return partes.join('');
     }
     let ayudaAbierta = false;
@@ -19585,13 +18306,13 @@
     // un insumo de la receta va dentro del paso como un proceso menor más: se puede poner debajo de cualquier fila del paso
     const btInsDebajo = () => (insumosReceta().length ? bt('agregar-ins', '＋ Insumo debajo', 'Agregar debajo de esta fila un insumo de la receta (va como un proceso menor del paso), con su cantidad', 'w') : '');
     const bt = (a, tx, tit, cl) => `<button type="button" data-a="${a}"${cl ? ` class="${cl}"` : ''} title="${tit}">${tx}</button>`;
-    const acciones = (clase, quitado, soloComentario, conPm, id) => `<span class="pp-acc">${quitado ? bt('restaurar', '↺ Volver a poner', 'Deshace el quitado', 'w') : soloComentario === 'insumo' ? bt('editar-ins', '✎ Cantidad', 'Cambiar la cantidad del insumo en este paso', 'w') + bt('agregar', '＋ Proceso menor debajo', 'Agregar un proceso menor debajo de este insumo', 'w') + btInsDebajo() + bt('subir', '↑ Subir', 'Subir una posición') + bt('bajar', '↓ Bajar', 'Bajar una posición') + bt('quitar', '✕ Quitar', 'Quitar este insumo del paso', 'qui') + bt('comentar', '💬 Comentar', 'Comentario para el equipo RMD') : soloComentario ? bt('comentar', '💬 Comentar', 'Comentario para el equipo RMD', 'w') :
+    const acciones = (clase, quitado, soloComentario, conPm, id) => `<span class="pp-acc">${quitado ? bt('restaurar', '↺ Volver a poner', 'Deshace el quitado', 'w') : soloComentario === 'insumo' ? bt('editar-ins', '✎ Cantidad', 'Cambiar la cantidad del insumo en este paso', 'w') + bt('agregar', '＋ Proceso menor debajo', 'Agregar un proceso menor debajo de este insumo', 'w') + btInsDebajo() + bt('subir', '↑ Subir', 'Subir una posición') + bt('bajar', '↓ Bajar', 'Bajar una posición') + bt('quitar', '✕ Quitar', 'Quitar este insumo del paso', 'qui') + bt('comentar', 'Comentar', 'Comentario para el equipo RMD') : soloComentario ? bt('comentar', 'Comentar', 'Comentario para el equipo RMD', 'w') :
       bt('editar', '✎ Editar', 'Cambiar el texto', 'w') + (DT && (clase === 'paso' || clase === 'pm') ? bt('config', '⚙ Configuración', 'Tipo de dato, decimales, Depende, casillas, Clave Modelo, Puesto de trabajo y color', 'w') : '') + (clase === 'paso' || clase === 'pm' ? bt('agregar', clase === 'pm' ? '＋ Proceso menor debajo' : '＋ Paso debajo', `Agregar ${clase === 'pm' ? 'un proceso menor' : 'un paso'} debajo de esta fila`, 'w') + (clase === 'pm' ? btInsDebajo() : '')
         + (conPm ? bt('agregar-pm', '＋ Proceso menor', 'Agregar un proceso menor dentro de este paso', 'w') + (insumosReceta().length ? bt('agregar-ins', '＋ Insumo', 'Agregar dentro de este paso un insumo de la receta, con su cantidad', 'w') : '') : '') + bt('mover-a', '⇅ Mover a…', 'Elegir en qué posición de la lista va', 'w') + bt('subir', '↑ Subir', 'Subir una posición') + bt('bajar', '↓ Bajar', 'Bajar una posición') : '')
-      + (clase === 'paso' ? bt('duplicar', '⧉ Duplicar', 'Copia este paso, con sus procesos menores e insumos, justo debajo') + bt('copiar', '📋 Copiar', 'Copiar este paso para pegarlo en otra parte')
+      + (clase === 'paso' ? bt('duplicar', '⧉ Duplicar', 'Copia este paso, con sus procesos menores e insumos, justo debajo') + bt('copiar', 'Copiar', 'Copiar este paso para pegarlo en otra parte')
         + bt('marcar', MARCADOS.has(id) ? '☐ Desmarcar' : '☑ Seleccionar', MARCADOS.has(id) ? 'Quitarlo de los pasos marcados' : 'Marcar varios pasos para moverlos, copiarlos o quitarlos juntos (también Ctrl+clic)', 'w')
-        + (PORTA ? bt('pegar', `📋 Pegar debajo (${PORTA.length})`, 'Pegar debajo de esta fila los pasos copiados', 'w') : '') : '')
-      + bt('quitar', '✕ Quitar', 'Quitar esta fila', 'qui') + bt('comentar', '💬 Comentar', 'Comentario para el equipo RMD')}</span>`;
+        + (PORTA ? bt('pegar', `Pegar debajo (${PORTA.length})`, 'Pegar debajo de esta fila los pasos copiados', 'w') : '') : '')
+      + bt('quitar', '✕ Quitar', 'Quitar esta fila', 'qui') + bt('comentar', 'Comentar', 'Comentario para el equipo RMD')}</span>`;
     function marcasDe(x, b) {
       const out = [];
       if (!b) out.push('<span class="pp-tag agr">Nuevo</span>'); else if (x.quitado) out.push('<span class="pp-tag qui">Quitado</span>');
@@ -19625,7 +18346,7 @@
       return `<div class="pp-opciones"><div class="pp-op-nota">Parecidos, con texto distinto: compáralo antes de usarlo.</div>${orden.map((c) => fila(c, true, false)).join('')}</div>`;
     };
     const htmlAvisos = (id) => (AV.get(id) || []).map((a) => `<div class="pp-aviso ${a.nivel}${a.k ? ' k-' + a.k : ''}">${a.nivel === 'error' ? '✕' : a.nivel === 'aviso' ? '⚠' : 'ℹ'} ${esc(a.texto)}${htmlOpciones(id, a) || ''}${a.usar && BUS.porCodigo(a.usar) && !htmlOpciones(id, a) ? ` <button type="button" class="pp-usar" data-a="usar-paso" data-id="${esc(id)}" data-codigo="${esc(a.usar)}" title="Reemplaza el texto por el del paso ${esc(a.usar)} del catálogo de SAP">${a.k === 'ceo' ? 'Usar paso homologado' : 'Usar el paso'} ${esc(a.usar)}</button>` : ''}${a.agregar && BUS.porCodigo(a.agregar) ? ` <button type="button" class="pp-usar" data-a="agregar-nota" data-id="${esc(id)}" data-codigo="${esc(a.agregar)}" title="Agrega el proceso menor ${esc(a.agregar)} del catálogo de SAP al final del paso">Agregar la nota al final</button>` : ''}${a.alFinal ? ` <button type="button" class="pp-usar" data-a="nota-al-final" data-id="${esc(id)}">Mover al final</button>` : ''}${a.sugerido ? ` <button type="button" class="pp-usar" data-a="usar-texto" data-id="${esc(id)}" title="${esc(a.sugerido)}">Usar el texto sugerido</button>` : ''}${a.k === 'retirar' ? ` <button type="button" class="pp-usar" data-a="quitar" data-id="${esc(id)}">Quitar</button>` : ''}${a.k === 'ceoca' && a.ca ? ` <button type="button" class="pp-usar" data-a="dep-ca" data-id="${esc(id)}" data-ca="${esc(a.ca)}">Depender de CONDICIONES AMBIENTALES</button>` : ''}</div>`).join('');
-    const htmlComentario = (x) => (x.comentario ? `<div class="pp-coment">💬 ${esc(x.comentario)}</div>` : '');
+    const htmlComentario = (x) => (x.comentario ? `<div class="pp-coment"><b>Comentario:</b> ${esc(x.comentario)}</div>` : '');
     const htmlAntes = (x, b) => (b && !x.quitado && cambiado(x, b) ? `<div class="pp-antes">Antes: ${esc(b.texto)}${b.codigo ? ` (paso ${esc(b.codigo)})` : ''}</div>` : '');
     function htmlRango(x) {
       if (x.vi == null && x.vf == null && x.margen == null) return '';
@@ -19679,7 +18400,7 @@
       const conf = !!t.conforme, nt = num.get(t.id), pasos = t.pasos || [];
       const filas = pasos.map((p) => filaPaso(p, num.get(p.id), conf, true) + (p.quitado ? '' : (p.pm || []).map((m) => filaPm(m, conf)).join(''))).join('');
       const ver = conf && pasos.length ? '<tr class="pp-ver"><td colspan="3">VERIFICADO POR:</td><td colspan="4">FECHA:</td></tr>' : '';
-      return `<div class="pp-etq" data-id="${esc(t.id)}"><table class="pp-etq-cab"><tr><td class="pp-etq-tit">${nt ? esc(nt) + '.-' : ''}${esc(t.nombre)} <button type="button" class="pp-com-tit" data-a="comentar" data-id="${esc(t.id)}" title="Comentario sobre esta etiqueta">💬</button>${htmlDtEtiqueta(t)}</td>${conf ? '<td class="pp-nota-der">(Colocar check en caso de conformidad)</td>' : ''}</tr></table>
+      return `<div class="pp-etq" data-id="${esc(t.id)}"><table class="pp-etq-cab"><tr><td class="pp-etq-tit">${nt ? esc(nt) + '.-' : ''}${esc(t.nombre)} <button type="button" class="pp-com-tit" data-a="comentar" data-id="${esc(t.id)}" title="Comentario sobre esta etiqueta" aria-label="Comentario sobre esta etiqueta"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z"/></svg></button>${htmlDtEtiqueta(t)}</td>${conf ? '<td class="pp-nota-der">(Colocar check en caso de conformidad)</td>' : ''}</tr></table>
         ${htmlAvisos(t.id)}${htmlComentario(t)}<table class="pp-t pp-proc${conf ? ' conf' : ''}">${cols(conf ? [40, 243, 35, 50, 35, 50, 25] : [40, 233, 55, 50, 50, 60])}${filas}${ver}</table>
         <button type="button" class="pp-mas" data-a="agregar-final" data-lista="etq:${esc(t.id)}">＋ Agregar paso al final de «${esc(t.nombre)}»</button>${htmlPegarFinal(`etq:${t.id}`)}</div>`;
     }
@@ -19698,7 +18419,7 @@
       return `<div class="pp-miembros" title="${esc(ms.map(([c, d]) => `${c} · ${d}`).join('\n'))}"><b>Contiene ${ms.length} utensilio${ms.length === 1 ? '' : 's'}:</b> ${vis.map(([c, d]) => `<span>${esc(c)}${d ? ' · ' + esc(d) : ''}</span>`).join('')}${resto ? `<span>y ${resto} más</span>` : ''}</div>`;
     }
     function htmlEquipos(e) {
-      const fila = (k, x) => { const b = BI.get(x.id), acc = x.quitado ? `<span class="pp-acc">${bt('restaurar', '↺ Volver a poner', 'Deshace el quitado', 'w')}</span>` : `<span class="pp-acc">${bt('mover-a', 'Mover a…', 'Elegir en qué posición del listado va', 'w')}${bt('subir', 'Subir', 'Subir una posición')}${bt('bajar', 'Bajar', 'Bajar una posición')}${bt('quitar', '✕ Quitar', 'Quitar esta fila', 'qui')}${bt('comentar', '💬 Comentar', 'Comentario para el equipo RMD')}</span>`;
+      const fila = (k, x) => { const b = BI.get(x.id), acc = x.quitado ? `<span class="pp-acc">${bt('restaurar', '↺ Volver a poner', 'Deshace el quitado', 'w')}</span>` : `<span class="pp-acc">${bt('mover-a', 'Mover a…', 'Elegir en qué posición del listado va', 'w')}${bt('subir', 'Subir', 'Subir una posición')}${bt('bajar', 'Bajar', 'Bajar una posición')}${bt('quitar', '✕ Quitar', 'Quitar esta fila', 'qui')}${bt('comentar', 'Comentar', 'Comentario para el equipo RMD')}</span>`;
         const codigo = x.nuevo ? (x.codigo || '—') : k === 'utensilios' && !x.utensilioId ? 'AGRUPADOR' : x.codigo;
         return `<tr class="${estadoCl(x, b)}" data-id="${esc(x.id)}" tabindex="0"><td class="pp-c-tx"><span class="pp-tx">${esc(x.desc)}</span>${htmlMiembros(x)}${marcasDe(x, b)}${htmlAvisos(x.id)}${htmlComentario(x)}</td><td class="c">${esc(codigo)}</td><td class="c">${esc(k === 'equipos' ? (x.ref || '-') : '-')}</td><td class="ult">${acc}</td></tr>`; };
       const filas = PPN.eqSecuencia(e).map((y) => fila(y.k, y.x)).join('');   // v1.139.0: en el orden de SAP (se puede mover)
@@ -19713,7 +18434,7 @@
         return `<tr class="${cam ? 'cam' : ''}" data-id="${esc(k)}"><td>${esc(x.desc)}${x.txtadic ? ' ' + esc(x.txtadic) : ''}${cam ? '<span class="pp-tags"><span class="pp-tag cam">Cantidad</span></span>' : ''}${htmlAvisos(k)}${htmlComentario(x)}</td><td class="c">${esc(x.comp)}</td><td class="d">${cant}${btCant('cant-receta', k)}</td><td class="c">${esc(x.um)}</td><td></td><td></td><td></td><td></td></tr>`; }).join('');
       const ver = e.verificadoPor ? '<tr class="pp-ver"><td colspan="4">VERIFICADO POR:</td><td colspan="4">FECHA:</td></tr>' : '';
       return `<div class="pp-nota-der fila">(Colocar check en caso de conformidad)</div><table class="pp-t pp-grid pp-ins">${cols([172, 55, 68, 28, 68, 34, 30, 22])}<tr class="pp-th"><th>Descripción</th><th>Código</th><th>Cantidad</th><th>UM</th><th>Cant. Recib.</th><th>UM (CP)</th><th>Bulto</th><th>${ICO_CHECK}</th></tr>${filas}${ver}</table>
-        <p class="pp-nota pp-pantalla">Los insumos vienen de la receta en SAP: para cambiar esta lista se actualiza la receta. Para cambiar la cantidad de la receta pulsa <b>✎</b> junto a ella: queda en el pedido, pero <b>ese cambio se realiza en la Lista de Materiales</b>. La cantidad de un insumo dentro de un paso sí se cambia en el RMD (✎ junto al insumo en el paso). Para poner un insumo en un paso de la fabricación usa <b>＋ Insumo</b> en ese paso. Puedes dejar un comentario en la sección (💬 junto al título).</p>`;
+        <p class="pp-nota pp-pantalla">Los insumos vienen de la receta en SAP: para cambiar esta lista se actualiza la receta. Para cambiar la cantidad de la receta pulsa <b>✎</b> junto a ella: queda en el pedido, pero <b>ese cambio se realiza en la Lista de Materiales</b>. La cantidad de un insumo dentro de un paso sí se cambia en el RMD (✎ junto al insumo en el paso). Para poner un insumo en un paso de la fabricación usa <b>＋ Insumo</b> en ese paso. Puedes dejar un comentario en la sección (el globo junto al título).</p>`;
     }
     function htmlEspec(e) {
       const grupos = []; (e.espec || []).forEach((x) => { const k = x.grupoId == null ? x.grupo || '' : x.grupoId; let g = grupos.find((y) => y.k === k); if (!g) grupos.push((g = { k, nombre: x.grupo || '', filas: [] })); g.filas.push(x); });
@@ -19722,7 +18443,7 @@
       const fila = (x) => { const b = BI.get(x.id), cam = b && PPN.ESPEC_CAMPOS.some(([k]) => PPN.txtEsp(x[k]) !== PPN.txtEsp(b[k])), mov = MOV.has(x.id);
         const tags = (cam ? '<span class="pp-tag cam">Cambiado</span>' : '') + (mov ? '<span class="pp-tag mov">Movido</span>' : '');
         const antes = cam ? PPN.ESPEC_CAMPOS.filter(([k]) => PPN.txtEsp(x[k]) !== PPN.txtEsp(b[k])).map(([k, n]) => `<div class="pp-antes">${esc(n)} antes: ${esc(PPN.txtEsp(b[k]) || '(vacío)')}</div>`).join('') : '';
-        const acc = `<span class="pp-acc">${bt('editar-esp', 'Editar', 'Cambiar la descripción del ensayo y su especificación', 'w')}${mueve && enGrupo(x) ? bt('mover-a', 'Mover a…', 'Elegir en qué posición del grupo va', 'w') + bt('subir', 'Subir', 'Subir una posición dentro de su grupo') + bt('bajar', 'Bajar', 'Bajar una posición dentro de su grupo') : ''}${bt('comentar', '💬 Comentar', 'Comentario para el equipo RMD')}</span>`;
+        const acc = `<span class="pp-acc">${bt('editar-esp', 'Editar', 'Cambiar la descripción del ensayo y su especificación', 'w')}${mueve && enGrupo(x) ? bt('mover-a', 'Mover a…', 'Elegir en qué posición del grupo va', 'w') + bt('subir', 'Subir', 'Subir una posición dentro de su grupo') + bt('bajar', 'Bajar', 'Bajar una posición dentro de su grupo') : ''}${bt('comentar', 'Comentar', 'Comentario para el equipo RMD')}</span>`;
         return `<tr class="${[cam ? 'cam' : '', mov ? 'mov' : ''].filter(Boolean).join(' ')}" data-id="${esc(x.id)}" tabindex="0"><td class="pp-c-tx"><span class="pp-tx">${esc(x.ensayo)}</span>${tags ? `<span class="pp-tags">${tags}</span>` : ''}${antes}${htmlComentario(x)}</td><td>${esc(x.especificacion || [x.vi, x.vf].filter((v) => v != null && v !== '').join(' - '))}</td><td class="ult">${acc}</td></tr>`; };
       const filas = grupos.map((g) => `<tr class="pp-grupo"><td>${esc(g.nombre)}</td><td></td><td></td></tr>` + g.filas.map(fila).join('')).join('');
       const nota = (e.espec || []).length > 1 && !mueve ? '<p class="pp-nota pp-pantalla">Estas especificaciones vienen de SAP y el portal las ordena por su número de característica: se pueden editar, pero no cambiar de posición.</p>' : '';
@@ -19733,7 +18454,7 @@
       return `<div class="pp-nota-der fila">(Colocar check, según corresponda)</div><div class="pp-firmas2">${t}${t}</div><table class="pp-t pp-val"><tr><td>R: Realizado por, S: Supervisado por</td></tr></table>`;
     }
     function htmlEstructura(e, num) {
-      const n = num.get(e.id), com = `<button type="button" class="pp-com-tit" data-a="comentar" data-id="${esc(e.id)}" title="Comentario sobre esta sección">💬</button>`;
+      const n = num.get(e.id), com = `<button type="button" class="pp-com-tit" data-a="comentar" data-id="${esc(e.id)}" title="Comentario sobre esta sección" aria-label="Comentario sobre esta sección"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" style="vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z"/></svg></button>`;
       let cuerpo = '';
       if (e.tipo === TIPO.EQUIPOS) cuerpo = htmlEquipos(e);
       else if (e.tipo === TIPO.FORMULA) cuerpo = htmlInsumos(e);
@@ -19960,15 +18681,15 @@
       if (filtro === 'todos' && obsCambiada()) cuerpo = `<button type="button" class="pp-cmb cambiar" data-a="ir-obs"><b>Observaciones</b><br><span>Cambiadas: se guardan con «Guardar en SAP»</span></button>` + (lista.length ? cuerpo : '');   // v1.129.0: cuentan en «Cambios»
       return `${htmlRef()}<div id="pp-sel-cfg">${htmlSelCfg()}</div><div class="pp-panel-cab"><b>${EMB ? 'Cambios por guardar' : 'Cambios del borrador'}</b><div class="pp-chips">${chips}</div></div><div class="pp-panel-lista">${cuerpo}</div>`;
     }
-    const htmlPegarFinal = (ref) => (PORTA ? `<button type="button" class="pp-mas pp-pegar" data-a="pegar-final" data-lista="${esc(ref)}">📋 Pegar aquí al final ${PORTA.length === 1 ? 'el paso copiado' : `los ${PORTA.length} pasos copiados`}</button>` : '');
+    const htmlPegarFinal = (ref) => (PORTA ? `<button type="button" class="pp-mas pp-pegar" data-a="pegar-final" data-lista="${esc(ref)}">Pegar aquí al final ${PORTA.length === 1 ? 'el paso copiado' : `los ${PORTA.length} pasos copiados`}</button>` : '');
     // Barra de varios pasos: aparece con pasos marcados o copiados
     function htmlMulti() {
       const n = MARCADOS.size, gr = n ? gruposDe([...MARCADOS]).length : 0;
       if (!n && !PORTA) return '';
-      const porta = PORTA ? `<span class="pp-multi-porta">📋 ${PORTA.length} paso${PORTA.length === 1 ? '' : 's'} copiado${PORTA.length === 1 ? '' : 's'}: usa «Pegar debajo» en un paso o «Pegar aquí al final» en una lista <button type="button" data-a="porta-vaciar" title="Olvidar los pasos copiados">Vaciar</button></span>` : '';
+      const porta = PORTA ? `<span class="pp-multi-porta">${PORTA.length} paso${PORTA.length === 1 ? '' : 's'} copiado${PORTA.length === 1 ? '' : 's'}: usa «Pegar debajo» en un paso o «Pegar aquí al final» en una lista <button type="button" data-a="porta-vaciar" title="Olvidar los pasos copiados">Vaciar</button></span>` : '';
       if (!n) return `<div class="pp-multi" role="toolbar" aria-label="Pasos copiados">${porta}</div>`;
       return `<div class="pp-multi" role="toolbar" aria-label="Pasos marcados"><b>${n} paso${n === 1 ? '' : 's'} marcado${n === 1 ? '' : 's'}</b>
-        ${bt('m-duplicar', '⧉ Duplicar', 'Copia los pasos marcados, con sus procesos menores e insumos, debajo del último (p. ej. para otro lote)')}${bt('m-copiar', '📋 Copiar', 'Copiar los pasos marcados para pegarlos en otra parte')}
+        ${bt('m-duplicar', '⧉ Duplicar', 'Copia los pasos marcados, con sus procesos menores e insumos, debajo del último (p. ej. para otro lote)')}${bt('m-copiar', 'Copiar', 'Copiar los pasos marcados para pegarlos en otra parte')}
         ${bt('m-subir', '↑ Subir', 'Subir los pasos marcados una posición')}${bt('m-bajar', '↓ Bajar', 'Bajar los pasos marcados una posición')}${bt('m-mover', '⇅ Mover a…', 'Elegir a qué lista y en qué posición van')}
         ${bt('m-quitar', '✕ Quitar', 'Quitar los pasos marcados', 'qui')}${bt('m-limpiar', 'Desmarcar', 'Desmarcar todos (Esc)')}
         <span class="pp-nota">${gr > 1 ? `En ${gr} listas · ` : ''}Arrástralos para moverlos; con Ctrl al soltar se copian.</span>${porta}</div>`;
@@ -20839,7 +19560,7 @@
       aviso(`${puestos.length === 1 ? 'Se duplicó 1 paso' : `Se duplicaron ${puestos.length} pasos`} con sus procesos menores e insumos: ${puestos.length === 1 ? 'la copia queda marcada' : 'las copias quedan marcadas'}, para moverlas o cambiarlas.`);
       if (puestos.length) setTimeout(() => irA(puestos[0]), 30);
     }
-    function copiar(ids) { const l = gruposDe(ids).flatMap((g) => g.items.map((p) => clon(p))); if (!l.length) return; PORTA = l; pintarTodo(); aviso(`${cuantos(l.length)} copiado${l.length === 1 ? '' : 's'}: usa «📋 Pegar debajo» en un paso o «Pegar aquí al final» en una lista.`); }
+    function copiar(ids) { const l = gruposDe(ids).flatMap((g) => g.items.map((p) => clon(p))); if (!l.length) return; PORTA = l; pintarTodo(); aviso(`${cuantos(l.length)} copiado${l.length === 1 ? '' : 's'}: usa «Pegar debajo» en un paso o «Pegar aquí al final» en una lista.`); }
     function pegar(trasId, refLista) {
       if (!PORTA) return; const puestos = [];
       cambio(() => { let lista, i; if (trasId) { const f = encontrar(trasId); lista = f.lista; i = lista.indexOf(f.item) + 1; } else { lista = listaDe(refLista).lista; i = lista.length; }
@@ -21055,7 +19776,7 @@
 .pp-reg-g{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:3px 0}
 .pp-reg-gt{flex:0 0 100%;font-size:12px;color:#6b6b6b;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
 .pp-reg-op{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #cfcfcf;border-radius:14px;background:#fff;cursor:pointer;font:inherit;font-size:12.5px}
-.pp-reg-op:hover{border-color:#7c5cc4}.pp-reg-op.activo{background:#5b3fa0;border-color:#5b3fa0;color:#fff}.pp-reg-op.activo i{color:#fff}
+.pp-reg-op:hover{border-color:var(--acento)}.pp-reg-op.activo{background:var(--acento);border-color:var(--acento);color:#fff}.pp-reg-op.activo i{color:#fff}
 .pp-reg-det{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px;font-size:12.5px}
 .pp-reg-ayuda{color:#444}.pp-reg-prev{display:inline-flex;align-items:center;gap:6px;color:#6b6b6b}
 .pp-reg-prev .pp-mini{width:auto;min-width:90px}.pp-prev-caja{display:inline-block;min-width:70px;padding:1px 6px;border:1px solid #888;background:#fff;color:#999;font-size:11px}
@@ -21070,14 +19791,16 @@
 .pp-opciones{margin:4px 0 0 0;display:flex;flex-direction:column;gap:3px}.pp-opcion{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.pp-opcion .pp-usar{margin-left:0}.pp-op-tx{opacity:.85}.pp-op-uso{font-size:11px;opacity:.75;white-space:nowrap}.pp-rec .pp-usar{font-weight:600}.pp-mas>summary{cursor:pointer;font-size:12px;opacity:.85}.pp-mas .pp-opcion{margin:3px 0 0 12px}.pp-op-nota{font-size:12px;opacity:.85}
 .pp-aviso-gen button{margin-left:6px;font:inherit;font-size:12px;cursor:pointer}
 @media print{.pp-usar,.pp-opciones,.pp-tag.falta{display:none}}
-:root { --fuente: "72", "72full", "Segoe UI", Arial, sans-serif; --tx: #1f2328; --ap: #4f5862; --bd: #c9ced4; --bd2: #e3e6ea; --fondo: #e9ebee; --hoja: #fff; --linea: #444; --acento: #0a66c2; --agr: #1a7f37; --agr-f: #e6f4ea; --qui: #b42318; --qui-f: #fdecea;
-  --cam: #9a6700; --cam-f: #fff4d6; --mov: #2f5fb3; --mov-f: #e8effb; --crea: #7a3fbf; --crea-f: #f3ebfc; color-scheme: light; }
+:root { --fuente: "72", "72full", "Segoe UI", Arial, sans-serif; --tx: #32363a; --ap: #5b5e61; --bd: #c9ced4; --bd2: #e3e6ea; --fondo: #edeff0; --hoja: #fff; --linea: #444; --acento: #0a6ed1; --agr: #1a7f37; --agr-f: #e6f4ea; --qui: #b42318; --qui-f: #fdecea;
+  --cam: #9a6700; --cam-f: #fff4d6; --mov: #2f5fb3; --mov-f: #e8effb; --crea: #0f828f; --crea-f: #e3f3f4; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .pp-vista [data-a="comentar"], .pp-vista .pp-com-campo { display: none !important; }
 html, body { margin: 0; background: var(--fondo); color: var(--tx); font: 13px/1.45 var(--fuente); }
 button { font: inherit; cursor: pointer; } button:disabled { cursor: default; opacity: .45; }
-.pp-cargando { margin: 80px auto; max-width: 520px; padding: 24px; background: var(--hoja); border: 1px solid var(--bd); border-radius: 8px; text-align: center; font-size: 15px; } .pp-cargando.error { color: var(--qui); }
+.pp-cargando { margin: 80px auto; max-width: 520px; padding: 24px; background: var(--hoja); border: 1px solid var(--bd); border-radius: 8px; text-align: center; font-size: 15px; }
+.pp-cargando:not(.error)::before { content: ""; display: block; width: 8px; height: 8px; margin: 4px auto 18px; border-radius: 50%; background: var(--acento); box-shadow: -14px 0 0 var(--acento), 14px 0 0 var(--acento); animation: pp-ocupado 1.2s ease-in-out infinite; }
+@keyframes pp-ocupado { 0%, 100% { opacity: .35; } 50% { opacity: 1; } } @media (prefers-reduced-motion: reduce) { .pp-cargando::before { animation: none; } } .pp-cargando.error { color: var(--qui); }
 /* barra y panel */
 .pp-barra { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--bd); box-shadow: 0 1px 4px rgba(0,0,0,.06); }
 .pp-titulo b { display: block; font-size: 15px; } .pp-titulo span { color: var(--ap); }
@@ -21132,7 +19855,7 @@ tr.pp-ref-dist > td:first-child { box-shadow: inset 4px 0 0 var(--cam); } tr.pp-
 .pp-mini { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: 10.5px; } .pp-mini th, .pp-mini td { border: 1px solid var(--linea); text-align: center; padding: 1px 2px; height: 15px; font-weight: 700; }
 .pp-esp .pp-grupo td { font-weight: 700; border-bottom: 0; } .pp-esp tr:not(.pp-grupo):not(.pp-th):not(.pp-ver) td { border-top: 0; border-bottom: 0; }
 .pp-firmas2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .pp-firma td { height: 22px; } .pp-vacio { color: var(--ap); font-style: italic; }
-.pp-com-tit { border: 0; background: none; opacity: .2; padding: 0 4px; font-size: 12px; } .pp-sub:hover .pp-com-tit, .pp-etq-tit:hover .pp-com-tit, .pp-com-tit:focus-visible { opacity: 1; }
+.pp-com-tit { border: 0; background: none; color: var(--acento); opacity: .2; padding: 0 4px; font-size: 12px; } .pp-sub:hover .pp-com-tit, .pp-etq-tit:hover .pp-com-tit, .pp-com-tit:focus-visible { opacity: 1; }
 /* marcas del borrador */
 .pp-tx { white-space: pre-wrap; } .pp-quitar-tildes { color: #a00000; border-color: #d99 !important; } .pp-tilde-av { margin: 4px 0; padding: 5px 8px; border-radius: 6px; background: #fff0f0; color: #8a0000; font-size: 12px; } .pp-tilde-av button { margin-left: 6px; } mark.pp-tilde { background: #ffd6d6; color: #a00000; border-bottom: 2px solid #d00000; padding: 0 1px; border-radius: 2px; } .pp-rango { color: var(--ap); font-size: 11px; white-space: nowrap; }
 .pp-tags { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 6px; vertical-align: 1px; }
@@ -21165,7 +19888,7 @@ td.ult { position: relative; }
 .pp-doc.multi tr.pp-paso.marc > td:first-child::before { content: '☑'; } .pp-doc tr.marc > td { background: #e3eefc !important; } .pp-doc tr.marc > td:first-child { box-shadow: inset 4px 0 0 var(--acento); }
 .pp-doc.multi tr.pp-paso:not(.qui) { cursor: pointer; } .pp-doc tr.pp-paso[draggable="true"] { cursor: grab; } tr.pp-arrastrando > td { opacity: .45; }
 tr.pp-soltar-antes > td { box-shadow: inset 0 3px 0 var(--acento) !important; } tr.pp-soltar-despues > td { box-shadow: inset 0 -3px 0 var(--acento) !important; } .pp-mas.pp-soltar { border-style: solid; background: rgba(10,102,194,.16); }
-.pp-mas.pp-pegar { border-color: rgba(122,63,191,.5); background: var(--crea-f); color: var(--crea); } .pp-mas.pp-pegar:hover { background: #ead9fb; }
+.pp-mas.pp-pegar { border-color: color-mix(in srgb, var(--crea) 50%, transparent); background: var(--crea-f); color: var(--crea); } .pp-mas.pp-pegar:hover { background: #ead9fb; }
 .pp-multi { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 35; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: min(980px, calc(100vw - 32px)); padding: 8px 12px; background: #fff; border: 1px solid var(--acento); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 12.5px; }
 .pp-multi > b { margin-right: 4px; } .pp-multi button { height: 28px; padding: 0 10px; border: 1px solid var(--bd); border-radius: 6px; background: #fff; color: var(--tx); font-size: 12.5px; }
 .pp-multi button:hover { border-color: var(--acento); color: var(--acento); background: #eef5fc; } .pp-multi button.qui:hover { border-color: var(--qui); color: var(--qui); background: var(--qui-f); }
@@ -22689,7 +21412,7 @@ button.pp-dt-c { font: inherit; line-height: 16px; } .pp-dt-c.pp-dt-btn { cursor
     const marcasF = (c) => { const l = avDe(c), f = []; if (c.nuevo || (c.pm || []).some((m) => m.nuevo)) f.push('f-nuevo'); if (l.length) f.push('f-aviso'); if (c.comentario) f.push('f-com');
       if (l.some((a) => a.k === 'ceo')) f.push('f-ceo'); if (l.some((a) => a.k === 'doc')) f.push('f-doc'); if (l.some((a) => a.k === 'homolog' || a.k === 'terminos' || a.k === 'retirar')) f.push('f-homolog'); return f; };
     const cuentaF = (f) => an.cambios.filter((c) => marcasF(c).includes(f)).length;
-    const filtros = an.cambios.length > 4 ? `<div class="rmd-pp-filtros" role="toolbar" aria-label="Ver por partes">${[['', `Todos (${an.cambios.length})`], ['nuevo', `★ Pasos nuevos (${cuentaF('f-nuevo')})`], ['aviso', `⚠ Con avisos (${cuentaF('f-aviso')})`], ['ceo', `Calidad en Operaciones (${cuentaF('f-ceo')})`], ['doc', `Documentos vencidos (${cuentaF('f-doc')})`], ['homolog', `Por homologar (${cuentaF('f-homolog')})`], ['com', `💬 Comentarios de Producción (${cuentaF('f-com')})`]]
+    const filtros = an.cambios.length > 4 ? `<div class="rmd-pp-filtros" role="toolbar" aria-label="Ver por partes">${[['', `Todos (${an.cambios.length})`], ['nuevo', `★ Pasos nuevos (${cuentaF('f-nuevo')})`], ['aviso', `⚠ Con avisos (${cuentaF('f-aviso')})`], ['ceo', `Calidad en Operaciones (${cuentaF('f-ceo')})`], ['doc', `Documentos vencidos (${cuentaF('f-doc')})`], ['homolog', `Por homologar (${cuentaF('f-homolog')})`], ['com', `Comentarios de Producción (${cuentaF('f-com')})`]]
       .map(([k, t]) => `<button type="button" data-pf="${k}"${k ? (cuentaF('f-' + k) ? '' : ' disabled') : ' class="activo"'}>${t}</button>`).join('')}</div>` : '';
     const anota = (c) => { const r = c.registro && PPN.registroDe(c.registro), f = r && ppItemDe(prop.trabajo, c.id), x = f && f.item;
       return r ? `<span class="rmd-pp-anota" title="Lo indicó Producción en la plantilla">Producción anota: ${esc(r[1])} → ${esc((datos.tipos || {})[r[2]] || r[2])}${x && x.decN != null && x.decN !== '' ? ` · ${esc(x.decN)} dec.` : ''}${x && r[0] === 'rango' ? ` · ${esc(x.vi == null ? '—' : x.vi)} a ${esc(x.vf == null ? '—' : x.vf)}${x.margen != null && x.margen !== '' ? ' ± ' + esc(x.margen) : ''}` : ''}</span>` : c.registro ? `<span class="rmd-pp-anota">Producción anota: ${esc(PP_REGISTRO[c.registro] || c.registro)}</span>` : ''; };

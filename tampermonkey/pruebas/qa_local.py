@@ -1439,7 +1439,7 @@ with sync_playwright() as p:
     def _():
         r = pg.evaluate("() => { const f = window.__rmdStats.bajas.equipoDeBaja; return ['MONT-Montado', 'AEQS-Asignado al equipo superior', 'PTBO-Petición de borrado', 'NOAC-Objeto no activo', '', undefined].map((x) => f(x)); }")
         return r == [False, False, True, True, False, False], json.dumps(r)
-    @prueba("LN35 Animaciones (v1.53): el orbe y el brillo del borde solo acompañan «Ver todas las OP» y las esperas de los Excel de reporte (ventanas marcadas como reporte); en cualquier otra ventana del script el mensaje de espera queda en texto, los tres puntos de SAP y su capa de espera se dejan como los dibuja el portal (sin capa propia ni esfera), y copiar no anima el icono")
+    @prueba("LN35 Animaciones (v1.53, v1.167): el indicador de espera (tres puntos de Fiori, sin brillo del borde desde la v1.167) solo acompaña «Ver todas las OP» y las esperas de los Excel de reporte (ventanas marcadas como reporte); en cualquier otra ventana del script el mensaje de espera queda en texto, los tres puntos de SAP y su capa de espera se dejan como los dibuja el portal (sin capa propia ni esfera), y copiar no anima el icono")
     def _():
         r = pg.evaluate("""async () => {
           const O = window.__rmdStats.orbes, esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -1460,7 +1460,7 @@ with sync_playwright() as p:
           await esperar(300);
           return { pinta, a, b, c, esperaGlobal: 'esperaGlobal' in O, vivos: O.vivos() };
         }""")
-        ok = (r["pinta"] and r["a"] == {"normal": 0, "brilloNormal": False, "reporte": True, "brilloReporte": True} and not r["b"]["orbeEnPuntos"] and r["b"]["puntos"] != "none" and not r["b"]["capaPropia"]
+        ok = (r["pinta"] and r["a"] == {"normal": 0, "brilloNormal": False, "reporte": True, "brilloReporte": False} and not r["b"]["orbeEnPuntos"] and r["b"]["puntos"] != "none" and not r["b"]["capaPropia"]
               and r["b"]["puntosCapa"] == "1" and not r["c"]["swap"] and "rmd-copiado" not in r["c"]["clase"] and not r["esperaGlobal"])
         return ok, json.dumps(r, ensure_ascii=False)[:1500]
 
