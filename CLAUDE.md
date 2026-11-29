@@ -550,7 +550,13 @@ cuenta). Escribir y responder siempre en **español**.
 - 2026-11-28, v1.166.0 (encima de la 1.165.0): **pedido de Carlos: «Comparar dos RMD» no se limita a homologar, se edita tal cual en la Edición rápida.**
   Con otro RMD de referencia ya no se recortan los avisos ni las guías; cada línea ofrece también Copiar y Marcar; Observaciones también al homologar desde
   la Edición rápida; botón «Más opciones…» en la barra de la comparación = los botones de la barra de la Edición rápida (`EMB.homol.barra()`/`barraAccion(a)`:
-  Vista completa (DOC), Quitar tildes, Copiar resumen, pendientes…; `abrirMenuBarraEd`). Prueba `qa_local.py` LN71. **La siguiente versión debe ser > 1.166.0.**
+  Vista completa (DOC), Quitar tildes, Copiar resumen, pendientes…; `abrirMenuBarraEd`). Prueba `qa_local.py` LN71. 
+- 2026-11-29, v1.167.0 (encima de la 1.166.0): **pedido de CINTIA: aspecto empresarial, coherente con SAP Fiori 3 y con la página Status RMD**
+  (misma paleta acordada entre los dos trabajos). Solo estilos y la animación de espera: flujos, atajos y lógica sin cambios. Panel de mejoras sólido
+  (sin vidrio ni `backdrop-filter`), ventanas y tablas con líneas de Fiori, `--rmd-teal` para Solicitado y lo creado (antes morado), orbes
+  (thinking-orbs) y brillo del borde (border-beam) reemplazados por los tres puntos de SAP en el mismo canvas `rmd-orbe` (`pintarOrbe`), sin emoji en
+  botones. Correcciones: `.rmd-pp-obs` ilegible en tema oscuro, Solicitado de poco contraste en tema claro, `.rmd-ep-op em` verde oscuro en tema oscuro.
+  Prueba `qa_local.py` LN35 actualizada (sin brillo del borde). **La siguiente versión debe ser > 1.167.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
