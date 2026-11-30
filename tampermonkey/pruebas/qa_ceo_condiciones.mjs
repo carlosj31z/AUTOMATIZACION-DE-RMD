@@ -39,4 +39,10 @@ ok('Cambia el paso CEO con tipo de dato que depende de otro', cs.length === 1 &&
 ok('No toca el que ya depende de CONDICIONES AMBIENTALES', PPN.ceoSinCondiciones(sap('ca1')).length === 0);
 ok('Solo para CJESUSZ (portal y editor)', /const CEO_CA_USUARIOS = \['CJESUSZ'\]/.test(fuente) && /\['CJESUSZ'\]\.includes\(String\(EMB\.usuario/.test(fuente));
 ok('Se aplica al abrir «Configurar el RMD» y tras el ingreso', /aislar\('menuConfigurarCeo'/.test(fuente) && /if \(ceoCaAplica\(\)\) \{ setTxt\(prog/.test(fuente));
+// v1.168.0 (Carlos, CC 26-468): en los oftálmicos no se aplica
+ok('Oftálmico por sección', PPN.esOftalmico('SOLUCIONES OFTALMICAS', 'MEDICORTIL 10mg+1mg SOF'));
+ok('Oftálmico por descripción (SOF / SUS OFT)', PPN.esOftalmico('', 'AKWA R 0.3% SOF ') && PPN.esOftalmico('', 'TOBRAXONA 0.3%+0.1% SUS OFT'));
+ok('No oftálmico', !PPN.esOftalmico('LIQUIDOS', 'MACRODANTINA 25 mg/5 mL SUS') && !PPN.esOftalmico('SEMISOLIDOS', 'ZINPIOX PLUS 5% CRM TUB60 g CJA x 25') && !PPN.esOftalmico('CEFALOSPORINICOS', 'CEFACROL IM 500 INY CJA x1(V+S)'));
+ok('ceoDependerCa no escribe en oftálmicos', /if \(PPN\.esOftalmico\(cab\.areaRmdTxt, cab\.descripcion\)\) return \{ n: 0, oftalmico: true/.test(fuente));
+ok('El editor no sugiere CONDICIONES AMBIENTALES en oftálmicos', /PPN\.esPasoCeo\(r\.p\) && !\(PPN\.esOftalmico/.test(fuente));
 console.log(fallas ? `\n${fallas} falla(s)` : '\nTodo pasa'); process.exit(fallas ? 1 : 0);

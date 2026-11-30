@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.167.0
+// @version      1.168.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.167.0';                                                       // mantener igual a @version
+  const VERSION = '1.168.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -17787,6 +17787,8 @@
     // v1.158.0 (pedido de Carlos): los pasos de Calidad en Operaciones dependen del primer paso de CONDICIONES AMBIENTALES de su estructura
     // (suele estar al comienzo del PROCEDIMIENTO): así se habilitan desde el inicio y Producción no tiene que pedir que los habiliten.
     const esPasoCeo = (x) => !!x && RX_PASO_CEO.test(normalizar(x.texto));
+    // v1.168.0 (Carlos, CC 26-468): en los oftálmicos NO se aplica: su Calidad en Operaciones depende del paso anterior (p. ej. el ENRASE MEDIANTE METODO POR PESO)
+    const esOftalmico = (area, descripcion) => /OFTALM/.test(planoNom(area)) || /\b(SOF|OFT|OFTALMIC[OA]S?)\b/.test(planoNom(descripcion));
     // Pasos de Calidad en Operaciones (con tipo de dato) de cada PROCEDIMIENTO que no dependen de su paso CONDICIONES AMBIENTALES: [{ id, ca, caCodigo }]
     function ceoSinCondiciones(estructuras) {
       const out = [];
@@ -18051,7 +18053,7 @@
       const partes = [`${prefijo} RMD ${rmd.codigo} v${rmd.version}`, String(rmd.etapa || '').trim(), cortar(String(rmd.descripcion || '').trim(), 90)].filter(Boolean);
       return `${partes.join(' - ')} ${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}${ext ? '.' + ext : ''}`.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ');
     }
-    return { TIPO, RANGO, homologacionPaso, homologarTexto, pasosCeo, esPasoCeo, pasoCondicionesDe, ceoSinCondiciones, REGISTROS, REGISTRO_TXT, registroDe, registroDeTipo, codigosDoc, mapaDocs, docVencido, listaSinPredecesor, normalizar, palabrasRepetidas, tildes, detectarTildes, conTildes, igualTexto, tildesEn, quitarTildes, palabrasConTilde, similitud, crearBuscador, resaltar, buscarEn, pesoPalabra, rebase, imponer, corregirTrabajo, sinSaltos, vigentePorTexto, numerar, cambios, avisos, huella, desempacarPasos, porOrden, num, nombreArchivo, textoInsumo, AVISO_CANT_LM, insClave, cantRecetaCambiada, claveNueva, nuevosIguales, DT_CAMPOS, dtCampos, dtValor, dtCambios, DT_TIPOS_CON_EDIT, DT_RANGO, DT_NOTIF, DT_SIN_TIPO, enOrden, eqSecuencia, ESPEC_CAMPOS, ESPEC_MAX, txtEsp, textoEsp, grupoEsp, especReordenable };
+    return { TIPO, RANGO, homologacionPaso, homologarTexto, pasosCeo, esPasoCeo, esOftalmico, pasoCondicionesDe, ceoSinCondiciones, REGISTROS, REGISTRO_TXT, registroDe, registroDeTipo, codigosDoc, mapaDocs, docVencido, listaSinPredecesor, normalizar, palabrasRepetidas, tildes, detectarTildes, conTildes, igualTexto, tildesEn, quitarTildes, palabrasConTilde, similitud, crearBuscador, resaltar, buscarEn, pesoPalabra, rebase, imponer, corregirTrabajo, sinSaltos, vigentePorTexto, numerar, cambios, avisos, huella, desempacarPasos, porOrden, num, nombreArchivo, textoInsumo, AVISO_CANT_LM, insClave, cantRecetaCambiada, claveNueva, nuevosIguales, DT_CAMPOS, dtCampos, dtValor, dtCambios, DT_TIPOS_CON_EDIT, DT_RANGO, DT_NOTIF, DT_SIN_TIPO, enOrden, eqSecuencia, ESPEC_CAMPOS, ESPEC_MAX, txtEsp, textoEsp, grupoEsp, especReordenable };
   }
   // Editor del borrador (.html, sin SAP). Se serializa con toString(). La hoja replica el PDF del portal (controller/table.js).
   function ppEditorApp(PPN) {
@@ -18799,7 +18801,7 @@
     // el paso anterior (en su lista) con tipo de dato: el predecesor habitual
     function depSugerido(x) {
       const r = IDXP.get(x.id); if (!r || PPN.listaSinPredecesor(r.e, r.t)) return ''; const i = r.lista.indexOf(r.p);   // RENDIMIENTO / CONDICIONES AMBIENTALES: sin predecesor
-      if (EMB && ['CJESUSZ'].includes(String(EMB.usuario || '').toUpperCase()) && PPN.esPasoCeo && PPN.esPasoCeo(r.p)) { const ca = PPN.pasoCondicionesDe(r.e); if (ca && ca.id !== r.p.id) return ca.id; }   // v1.158.0: Calidad en Operaciones
+      if (EMB && ['CJESUSZ'].includes(String(EMB.usuario || '').toUpperCase()) && PPN.esPasoCeo && PPN.esPasoCeo(r.p) && !(PPN.esOftalmico && PPN.esOftalmico(PQ && PQ.rmd && PQ.rmd.area, PQ && PQ.rmd && PQ.rmd.descripcion))) { const ca = PPN.pasoCondicionesDe(r.e); if (ca && ca.id !== r.p.id) return ca.id; }   // v1.158.0: Calidad en Operaciones
       for (let j = i - 1; j >= 0; j--) { const y = r.lista[j]; if (y.quitado) continue; const t = +(y.dt ? y.dt.tipo : y.tipo); if (t && t !== PPN.DT_SIN_TIPO) return y.id; }
       return '';
     }
@@ -21081,9 +21083,13 @@ button.pp-dt-c { font: inherit; line-height: 16px; } .pp-dt-c.pp-dt-btn { cursor
   window.__rmdStats.homologar = abrirHomologar;   // pruebas
   // v1.158.0 (pedido de Carlos): solo para CJESUSZ, los pasos de Calidad en Operaciones (con tipo de dato) del PROCEDIMIENTO pasan a depender del primer
   // paso «CONDICIONES AMBIENTALES» al abrir «Configurar el RMD» de un RMD Ingresado y al terminar un ingreso (Edición rápida o borrador). Nada para los demás.
+  // v1.168.0: nunca en los oftálmicos (sección SOLUCIONES OFTALMICAS o «SOF»/«OFT» en la descripción).
   const ceoCaAplica = (ctrl) => CEO_CA_USUARIOS.includes(codigoUsuario(ctrl || controladorPrincipal()));
   async function ceoDependerCa(modelo, mdId, simular) {
     const F = sap.ui.require('sap/ui/model/Filter') || sap.ui.model.Filter, f = [new F('mdId_mdId', 'EQ', mdId)], act = (x) => x && x.activo !== false;
+    // v1.168.0 (Carlos): en los oftálmicos no se aplica (su Calidad en Operaciones depende del ENRASE / paso anterior)
+    const cab = (await leerTodoDe(modelo, 'MD', [new F('mdId', 'EQ', mdId)], { $select: 'mdId,areaRmdTxt,descripcion' }))[0] || {};
+    if (PPN.esOftalmico(cab.areaRmdTxt, cab.descripcion)) return { n: 0, oftalmico: true, cambios: [] };
     const [estr, etqs, pasos] = await Promise.all([leerTodoDe(modelo, 'MD_ESTRUCTURA', f, { $expand: 'estructuraId' }), leerTodoDe(modelo, 'MD_ES_ETIQUETA', f, { $expand: 'etiquetaId' }),
       leerTodoDe(modelo, 'MD_ES_PASO', f, { $expand: 'pasoId', $select: 'mdEstructuraPasoId,mdEstructuraId_mdEstructuraId,mdEsEtiquetaId_mdEsEtiquetaId,orden,tipoDatoId_iMaestraId,depende,dependeMdEstructuraPasoId,activo,pasoId/codigo,pasoId/descripcion' })]);
     const E = new Map(estr.filter(act).map((e) => [e.mdEstructuraId, { nombre: ppLimpio(e.estructuraId && e.estructuraId.descripcion), orden: e.orden, pasos: [], etiquetas: [] }])), T = new Map();
