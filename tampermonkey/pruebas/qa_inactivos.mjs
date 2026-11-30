@@ -21,9 +21,9 @@ const csv = fs.readFileSync(path.join(aqui, '..', '..', 'docs', 'rmd_a_inactivo_
 const cab = csv[0], iL = cab.indexOf('listo'), iId = cab.indexOf('md_id'), filas = csv.slice(1);
 const si = filas.filter((c) => /^S[IÍ]$/.test(c[iL])), idsNuevos = new Set(si.map((c) => c[iId]));
 // del CSV del 07/11, los listo = NO que la decisión final no pasa a INACTIVO (Cancelado, el MD Autorizado duplicado de MEJORAL MIGRAÑA)
-const no = viejo.slice(1).filter((c) => !/^S[IÍ]$/.test(c[0]) && c[4] && !idsNuevos.has(c[4])).map((c) => { const r = []; r[iId] = c[4]; return r; });
+const no = viejo.slice(1).filter((c) => !/^S[IÍ]$/.test(c[0]) && c[4] && !idsNuevos.has(c[4]) && !filas.some((f) => f[iId] === c[4])).map((c) => { const r = []; r[iId] = c[4]; return r; });
 
-ok('I1 La lista embebida tiene los 1 328 md_id del análisis (ATE 892, LIMA 436), con la fecha del listado', I.INACTIVO_IDS.size === si.length && si.length === 1328 && si.filter((c) => c[1] === 'ATE').length === 892 && I.INACTIVO_FECHA === '2026-11-11', `${I.INACTIVO_IDS.size} / ${si.length} ${I.INACTIVO_FECHA}`);
+ok('I1 La lista embebida tiene los 1 324 md_id (ATE 888, LIMA 436; v1.168.0 sin los 4 con versión Autorizada más nueva), con la fecha del listado', I.INACTIVO_IDS.size === si.length && si.length === 1324 && si.filter((c) => c[1] === 'ATE').length === 888 && I.INACTIVO_FECHA === '2026-11-11', `${I.INACTIVO_IDS.size} / ${si.length} ${I.INACTIVO_FECHA}`);
 ok('I2 Cada md_id listo = SÍ se ve INACTIVO si sigue Suspendido (con o sin guiones, mayúsculas)', si.every((c) => I.esInactivo(c[iId], 'Suspendido') && I.esInactivo(c[iId].toUpperCase(), ' Suspendido ') && I.esInactivo(c[iId].replace(/-/g, ''), 'suspendido')));
 ok('I3 Los 2 del CSV del 07/11 que no están en la decisión final (Cancelado y MD Autorizado duplicado) no se marcan', no.length === 2 && no.every((c) => !I.esInactivo(c[iId], 'Suspendido')), String(no.length));
 const id = si[0][iId];
@@ -36,6 +36,20 @@ ok('I8 La lista del userscript no trae nombres de producto (solo hexadecimal)', 
 ok('I9 v1.161.0: los 193 códigos de Carlos (27/11) se ven INACTIVO por código exacto si siguen Suspendidos', I.esInactivo(null, 'Suspendido', '1072') && I.esInactivo('', 'Suspendido', 12104) && I.estadoConInactivo(null, 'Suspendido', '2202402803') === 'INACTIVO', String(I.INACTIVO_CODIGOS.size));
 ok('I11 v1.162.0: 15 códigos más (2.ª lista del 27/11): 208 en total; 13033 y 2202300447 Suspendidos se ven INACTIVO', I.INACTIVO_CODIGOS.size === 208 && I.esInactivo(null, 'Suspendido', '13033') && I.esInactivo(null, 'Suspendido', '2202300447') && !I.esInactivo(null, 'Ingresado', '2202608376'));
 ok('I10 Por código no atrapa prefijos ni otros estados (10720, 107, 2202507417 Ingresado)', !I.esInactivo(null, 'Suspendido', '10720') && !I.esInactivo(null, 'Suspendido', '107') && !I.esInactivo(null, 'Ingresado', '2202507417') && !I.esInactivo(null, 'Suspendido', ''));
+
+// v1.168.0: estado real «Inactivo» (996) en SAP: es una última versión (no deja ver la anterior Suspendida) y sale como INACTIVO
+{
+  const ini = fuente.indexOf("  const estadoUV = (m) =>"), fin = fuente.indexOf('  // v1.127.0: la última versión de los master de la lista del equipo');
+  const norm = (t) => String(t || '').replace(/\s+/g, ' ').trim(), SIN_ACENTOS = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const ESTADOS_UV = ['Autorizado', 'Ingresado', 'Suspendido', 'Inactivo'], ESTADOS_SOLIC_UV = ['Solicitado', 'Solicitud Aprobada'];
+  ok('I12 ESTADOS_UV del userscript incluye Inactivo', /const ESTADOS_UV = \['Autorizado', 'Ingresado', 'Suspendido', 'Inactivo'\]/.test(fuente));
+  const U = new Function('norm', 'SIN_ACENTOS', 'ESTADOS_UV', 'ESTADOS_SOLIC_UV', 'ESTADO_INACTIVO', fuente.slice(ini, fin) + '\nreturn ultimasVersiones;')(norm, SIN_ACENTOS, ESTADOS_UV, ESTADOS_SOLIC_UV, 'INACTIVO');
+  const md = (codigo, version, estado, extra = {}) => ({ mdId: 'id' + codigo, codigo, version, estadoIdRmd: { contenido: estado }, descripcion: 'PRODUCTO ' + codigo, sucursalId_iMaestraId: 67, nivelTxt: 'FABRICACION', ...extra });
+  const r = U([md('1', 1, 'Suspendido'), md('2', 2, 'Inactivo', { codigoversionprincipal: '1' }), md('3', 1, 'Autorizado', { codDefectoReceta: 'X' }), md('4', 1, 'Inactivo', { codDefectoReceta: 'X' })]);
+  const de = (c) => r.find((x) => x.md.codigo === c);
+  ok('I13 Inactivo real = última versión de su master (la v1 Suspendida no reaparece) y sale como INACTIVO', r.length === 3 && de('2') && de('2').estado === 'INACTIVO' && de('2').inactivoSap && !de('1'), JSON.stringify(r.map((x) => [x.md.codigo, x.estado])));
+  ok('I14 Un master Inactivo no reemplaza a otro (no es «vivo»): el Autorizado del mismo material sigue siendo el vivo', de('3').estado === 'Autorizado' && !de('3').reemplazo && !de('4').reemplazo);
+}
 
 console.log(fallas ? `\n${fallas} falla(s)` : '\nTodo pasa');
 process.exit(fallas ? 1 : 0);

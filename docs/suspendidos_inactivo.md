@@ -272,3 +272,17 @@ Mientras TI no crea el status, el userscript muestra como **INACTIVO** (solo a l
 los Excel del script (Exportado original, Última versión de cada master, Mis movimientos). No escribe nada en el portal ni
 en SAP. Si el equipo cambia el listado, se regenera la lista del script con
 `node analisis/suspendidos_inactivo/generar_inactivos_js.mjs <csv>`.
+
+## 30/11/2026: estado real «Inactivo» (996) en SAP
+
+TI pasó a productivo el estado 996 «Inactivo» (MAESTRA tipo 49, código IN). Con la autorización escrita de Carlos se pasó a ese estado
+la lista vigente de INACTIVO (1 324 md_id de `rmd_a_inactivo_2026-11-11.csv` + 208 códigos de `INACTIVO_CODIGOS`, incluidos los 3 Ingresados
+SUEROVIT 2202507417 / 2202507423 y MEDIXOL 2202608376), con la línea «20261130CJ Se pasa a INACTIVO» en Observaciones y su trazabilidad.
+A pedido de Carlos se sacaron de la lista 4 suspendidos que ya tienen una versión Autorizada más nueva (2202507481, 2202506755,
+2202507332, 2202402481: `listo = NO` en el CSV). Registro de lo aplicado: `/mnt/project-files/inactivos-996/` del proyecto.
+
+Cómo lo hace el portal: en «Asociar fórmulas» el campo Estado (solo rol Jefe DT) ofrece «Inactivo»; para un RMD que no va a Autorizado
+el Guardar solo actualiza el MD (estado, Observaciones, usuario y fecha de actualización) y crea una fila en MD_TRAZABILIDAD; no toca DMS.
+
+Userscript v1.168.0: «Inactivo» cuenta como última versión de su master en «Última versión de cada master» (sale como INACTIVO; ya no
+deja reaparecer la versión anterior Suspendida) y no cuenta como master «vivo» que reemplace a otro.
