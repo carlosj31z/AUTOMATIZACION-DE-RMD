@@ -567,6 +567,11 @@ cuenta). Escribir y responder siempre en **español**.
   (thinking-orbs) y brillo del borde (border-beam) reemplazados por los tres puntos de SAP en el mismo canvas `rmd-orbe` (`pintarOrbe`), sin emoji en
   botones. Correcciones: `.rmd-pp-obs` ilegible en tema oscuro, Solicitado de poco contraste en tema claro, `.rmd-ep-op em` verde oscuro en tema oscuro.
   Prueba `qa_local.py` LN35 actualizada (sin brillo del borde). **La siguiente versión debe ser > 1.167.0.**
+- 2026-11-30, v1.168.0 (encima de la 1.167.0, PR #153): **pedido de Carlos (CC 26-468): la regla 1.158.0 de CONDICIONES AMBIENTALES no se aplica a los
+  oftálmicos** (`PPN.esOftalmico`: sección SOLUCIONES OFTALMICAS o SOF/OFT en la descripción): ni al abrir «Configurar el RMD», ni tras el ingreso, ni como
+  predecesor sugerido en la Edición rápida. En los oftálmicos el muestreo de Calidad en Operaciones depende del ENRASE MEDIANTE METODO POR PESO. Probado en el
+  portal en solo lectura (`__rmdStats.ceoCa`: 2202609552 oftálmico 0 cambios; 2202609551 LIQUIDOS sigue). Prueba `qa_ceo_condiciones.mjs`. Publicada en
+  `publicado` el 2026-11-30 (commit 45faf2a, incluye la 1.167.0). **La siguiente versión debe ser > 1.168.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
