@@ -154,6 +154,8 @@ arbitrarios en SAP.
 - Pasos de **RENDIMIENTO y CONDICIONES AMBIENTALES no llevan predecesor.**
 - Solo para el usuario CJESUSZ (`CEO_CA_USUARIOS`): los pasos de Calidad en Operaciones con tipo de dato
   pasan solos a depender del 1.er paso «CONDICIONES AMBIENTALES» (sin avisos; no es para todos).
+  **Excepción (Carlos, 2026-11-30, v1.168.0): no se aplica a los oftálmicos** (sección SOLUCIONES OFTALMICAS o SOF/OFT
+  en la descripción): ahí el muestreo de Calidad en Operaciones depende del ENRASE MEDIANTE METODO POR PESO (paso anterior).
 - Clave Modelo: solo Setup Pre Proceso / Proceso / Setup Post Proceso (sin nombres de personas).
 - En la plantilla, un documento que está en la lista de vigentes **es vigente** (no mirar fecha ni estado).
 
