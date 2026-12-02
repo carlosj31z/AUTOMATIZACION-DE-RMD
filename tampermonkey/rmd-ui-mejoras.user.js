@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.171.0
+// @version      1.173.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.171.0';                                                       // mantener igual a @version
+  const VERSION = '1.173.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -875,6 +875,13 @@
   .rmd-sgm-bk tr.t-sub td { color: var(--rmd-verde); font-style: italic; } .rmd-sgm-bk tr.t-sub td.que { padding-left: 20px; }
   .rmd-sgm-bk tr.t-tot td { font-weight: 700; background: var(--sgm-tot); } .rmd-sgm-bk tr.t-tot.gran td { background: var(--sgm-gran); }
   .rmd-sgm-bk tr.t-meta > *, .rmd-sgm-bk tr.t-dif > * { color: var(--sgm-meta); } .rmd-sgm-bk tr.t-meta > * { border-top: 2px solid #7c3aed; }
+  .rmd-sgm-bk2 th.que { position: sticky; left: 0; z-index: 1; text-align: left; min-width: 200px; font-weight: 600; background: var(--rmd-superficie); }
+  .rmd-sgm-bk2 thead th.que { z-index: 2; background: var(--sgm-cab); }
+  .rmd-sgm-bk2 tr.t-bk th.que { box-shadow: inset 4px 0 0 #e0a800; } .rmd-sgm-bk2 tr.t-sol th.que { box-shadow: inset 4px 0 0 #f07c2a; }
+  .rmd-sgm-bk2 tr.t-dif + tr.t-sol > *, .rmd-sgm-bk2 tr.t-acu > * { border-top: 2px solid var(--sgm-cab); }
+  .rmd-sgm-bk2 tr.t-tot > * { font-weight: 700; background: var(--sgm-tot); } .rmd-sgm-bk2 tr.t-acu > * { font-weight: 700; background: var(--sgm-gran); }
+  .rmd-sgm-bk2 tr.t-meta > * { color: var(--sgm-meta); border-top: 0; } .rmd-sgm-bk2 tr.t-dif th.que { font-style: italic; font-weight: 400; }
+  .rmd-sgm-bk2 tr.t-cx > * { color: var(--rmd-verde); font-style: italic; } .rmd-sgm-bk2 tr.t-cx th.que { font-weight: 400; }
   .rmd-sgm-bk td.pend { color: var(--rmd-rojo); font-weight: 700; } .rmd-sgm-bk td.neg { color: var(--rmd-rojo); font-weight: 700; } .rmd-sgm-bk td.pos { color: var(--rmd-verde); font-weight: 700; }
   .rmd-sgm-vacio { padding: 22px 12px; text-align: center; color: var(--rmd-apagado); border: 1px dashed var(--rmd-borde); border-radius: 6px; margin: 0; }
   /* Mis movimientos */
@@ -1649,7 +1656,7 @@
   // v1.147.1 (Carlos): el jefe o supervisor de la seccion (y el operario) son de Produccion: aunque el paso sea de Calidad en Operaciones
   // y el texto hable de muestreo o calidad, ese proceso menor no lleva Estado CC (caso 180904 en el paso 182861)
   const RX_RESP_PRODUCCION = /\b(JEFE|SUPERVISOR|OPERARIO|OPERADOR)\b|\bPERSONAL DE PRODUCCION\b/;
-  // v1.171.0 (regla de Carlos, 02/12): el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS QUE LLEVARAN A CABO
+  // v1.173.0 (regla de Carlos, 02/12): el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS QUE LLEVARAN A CABO
   // EL PROCESO.» (109204, al final de DOCUMENTACION) NO va en los RMD: si está, se quita
   const RX_ASIGNA_PERSONAL = /\bASIGNEN?\s+(LOS\s+)?NOMBRES?\s+DE\s+(LAS\s+)?PERSONAS?\b/;
   const MSG_ASIGNA_PERSONAL = 'El paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS…» no va en los RMD: quítalo (regla de Carlos)';
@@ -1689,7 +1696,7 @@
     if (f.desc != null && on('detectartildes')) { const ct = [...new Set(String(f.desc).normalize('NFC').match(/\p{L}*[áéíóúàèìòùäëïöüÁÉÍÓÚÀÈÌÒÙÄËÏÖÜ]\p{L}*/gu) || [])];
       if (ct.length) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: `Lleva tilde (${ct.slice(0, 6).join(', ')}): en los pasos ninguna palabra lleva tilde` }); }
     if (f.desc != null) { const pr = palabrasRepetidas(f.desc); if (pr.length) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: `Palabra repetida seguida (${pr.map((w) => w + ' ' + w).join(', ')}): borra una` }); }
-    if (f.desc != null && !(norm(f.cant) || norm(f.um)) && RX_ASIGNA_PERSONAL.test(desc)) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: MSG_ASIGNA_PERSONAL });   // v1.171.0
+    if (f.desc != null && !(norm(f.cant) || norm(f.um)) && RX_ASIGNA_PERSONAL.test(desc)) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: MSG_ASIGNA_PERSONAL });   // v1.173.0
     // v1.149.0 (pedido de Carlos): CC «MODIFICACION RMD ACO PLANTA 2»: en Acondicionado de LIMA se retira «Y REGISTRAR EN LA SOLAPA CORRESPONDIENTE»
     if (f.desc != null && f.etapa && f.planta && /SOLAPA/i.test(f.desc)) { try { const h = PPN.homologarTexto(f.desc, { etapa: f.etapa, planta: f.planta, solo: /^solapa/ });
       if (h.claves.length) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: h.texto ? `CC ACO Planta 2: retirar «Y REGISTRAR EN LA SOLAPA CORRESPONDIENTE». Debe decir «${h.texto}»` : `CC ACO Planta 2: retirar este ${f.esPM ? 'proceso menor' : 'paso'} («REGISTRAR EN LA SOLAPA CORRESPONDIENTE»)` }); } catch (e) { /* núcleo no disponible */ } }
@@ -9901,7 +9908,16 @@
       if (!c) { secBk.innerHTML = cab + (errBk ? `<p class="rmd-progreso error">${esc(errBk)}</p>` : `<p class="rmd-sgm-vacio">${bkEn ? 'Status RMD aún no publica el cuadro. Usa «Actualizar con SAP» o abre la pestaña Backlog de Status RMD con las dos plantas.' : 'Leyendo Status RMD…'}</p>`); return; }
       const fila = (f) => `<tr class="t-${f.t}${f.gran ? ' gran' : ''}${f.t === 'cab' && f.pl ? ' corte' : ''}"><th scope="row" class="pl">${esc(f.pl)}</th><td class="que">${esc(f.nom)}</td><td class="n cant">${n(f.cant)}</td>
         ${f.vals.map((x, k) => `<td class="n${claseDia(c.dias[k], hoy)}${signo(f, x)}">${n(x)}</td>`).join('')}<td class="n aut${signo(f, f.aut)}">${n(f.aut)}</td><td class="n pend">${n(f.pend)}</td><td class="n">${pct(f.pct)}</td></tr>`;
-      secBk.innerHTML = cab + (errBk ? `<p class="rmd-progreso error">${esc(errBk)}</p>` : '') + (c.mes !== mes() ? `<p class="rmd-nota">Status RMD publica el cuadro del mes en curso (${esc(nomMes(c.mes))}).</p>` : '')
+      const avisoMes = (errBk ? `<p class="rmd-progreso error">${esc(errBk)}</p>` : '') + (c.mes !== mes() ? `<p class="rmd-nota">Status RMD publica el cuadro del mes en curso (${esc(nomMes(c.mes))}).</p>` : '');
+      // v1.172.0 (Carlos, 02/12/2026): cuadro nuevo de días hábiles (copia v 2): Pendientes · un día hábil por columna · Total mes · % Avance del mes
+      if (c.v >= 2) {
+        const fila2 = (f) => `<tr class="t-${f.t}"><th scope="row" class="que">${esc(f.nom)}</th>${f.vals.map((x, k) => `<td class="n${c.dias[k] === hoy ? ' hoy' : ''}${signo(f, x)}">${n(x)}</td>`).join('')}<td class="n aut${signo(f, f.tot)}">${n(f.tot)}</td><td class="n">${pct(f.pct)}</td></tr>`;
+        const cols = c.cols || {};
+        secBk.innerHTML = cab + avisoMes + `<div class="rmd-sgm-scroll"><table class="rmd-sgm-t rmd-sgm-bk rmd-sgm-bk2"><thead><tr><th scope="col" class="que">${esc(cols.que || 'Pendientes')}</th>${cabDias(c.dias, hoy)}<th scope="col">${esc(cols.tot || 'Total mes')}</th><th scope="col">${esc(cols.pct || '% Avance del mes')}</th></tr></thead>
+          <tbody>${c.filas.map(fila2).join('')}</tbody></table></div>${c.nota ? `<p class="rmd-nota">${esc(c.nota)}</p>` : ''}`;
+        return;
+      }
+      secBk.innerHTML = cab + avisoMes
         + `<div class="rmd-sgm-scroll"><table class="rmd-sgm-t rmd-sgm-bk"><thead><tr><th scope="col" class="pl">Planta</th><th scope="col" class="que">Pendientes</th><th scope="col">Cantidad</th>${cabDias(c.dias, hoy)}<th scope="col">Autorizados</th><th scope="col">Pendiente</th><th scope="col">% Avance</th></tr></thead>
           <tbody>${c.filas.map(fila).join('')}</tbody></table></div>`;
     };
@@ -18004,7 +18020,7 @@
     // Avisos: id -> [{ nivel, texto, k?, usar? }]. ctx.buscador, ctx.etiquetas, ctx.docs (Map de mapaDocs), ctx.modo ('produccion': solo lo que sirve a Producción).
     // k = tipo de aviso; usar = código de un paso del catálogo que lo resuelve («Usar paso homologado»)
     const AVISOS_PRODUCCION = new Set(['existe', 'dup', 'ceo', 'doc', 'registro', 'cant', 'rango', 'asignapersonal']);
-    // v1.171.0 (regla de Carlos): el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS…» no va en los RMD
+    // v1.173.0 (regla de Carlos): el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS…» no va en los RMD
     const RX_ASIGNA_PERSONAL_N = /\bASIGNEN? (LOS )?NOMBRES? DE (LAS )?PERSONAS?\b/;
     function avisos(trabajo, ctx = {}) {
       const out = new Map(), prod = ctx.modo === 'produccion', add = (id, nivel, texto, k, usar, extra) => { let l = out.get(id); if (!l) out.set(id, (l = [])); l.push({ nivel, texto, ...(k ? { k } : {}), ...(usar ? { usar: String(usar) } : {}), ...(extra || {}) }); };
