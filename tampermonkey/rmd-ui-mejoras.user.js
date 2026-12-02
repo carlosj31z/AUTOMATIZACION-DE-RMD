@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.169.0
+// @version      1.170.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.169.0';                                                       // mantener igual a @version
+  const VERSION = '1.170.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -835,15 +835,47 @@
   .rmd-obs-editor .rmd-obs-ed-txt { box-sizing: border-box; width: 100%; min-height: 200px; padding: 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: var(--rmd-cabecera); color: var(--rmd-texto); font: 13px/1.45 var(--rmd-fuente); resize: vertical; }
   .rmd-obs-editor .rmd-obs-ed-prod { margin: 0 0 8px; }
   /* Seguimiento (reporte diario) */
-  .rmd-seg-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 10px; } .rmd-seg-dia label { display: inline-flex; align-items: center; gap: 6px; }
-  .rmd-seg-frente { border: 1px solid var(--rmd-borde); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
-  .rmd-seg-frente-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-  .rmd-seg-frente-cab h4 { margin: 0; font: 700 14px var(--rmd-fuente); }
-  .rmd-seg-num { border-collapse: collapse; font-size: 13px; } .rmd-seg-num th, .rmd-seg-num td { padding: 3px 10px; border-bottom: 1px solid var(--rmd-borde); text-align: left; }
-  .rmd-seg-num td.n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 48px; } .rmd-seg-num tr.sep td, .rmd-seg-num tr.sep th { border-top: 2px solid var(--rmd-borde); }
-  .rmd-seg-num input { width: 56px; padding: 2px 4px; text-align: right; border: 1px solid var(--rmd-borde-campo); border-radius: 3px; background: var(--rmd-cabecera); color: var(--rmd-texto); font: inherit; font-weight: 700; }
-  .rmd-seg-det { margin-top: 8px; } .rmd-seg-det summary { cursor: pointer; color: var(--rmd-acento-texto); font-size: 13px; }
-  .rmd-seg-det table { margin-top: 6px; font-size: 12.5px; }
+  /* Seguimiento (v1.170.0): mes completo, encabezado azul como el Excel y Status RMD, domingos en gris, hoy resaltado */
+  .rmd-modal.rmd-seguimiento { width: min(1560px, 97vw); max-height: 92vh; }
+  .rmd-seguimiento { --sgm-cab: #1f4e78; --sgm-dom: #5b6470; --sgm-hoy: color-mix(in srgb, var(--rmd-acento) 16%, transparent); --sgm-tot: color-mix(in srgb, var(--rmd-acento) 10%, transparent); --sgm-gran: color-mix(in srgb, var(--rmd-acento) 20%, transparent); --sgm-meta: #5b2c83; --sgm-raya: color-mix(in srgb, var(--rmd-borde) 70%, transparent); }
+  html.sapUiTheme-sap_fiori_3_dark .rmd-seguimiento { --sgm-cab: #24557f; --sgm-dom: #4b5563; --sgm-meta: #c4b5fd; }
+  .rmd-sgm-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; } .rmd-sgm-barra label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .rmd-sgm-barra input { height: 30px; padding: 0 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: var(--rmd-superficie); color: var(--rmd-texto); font: 14px var(--rmd-fuente); }
+  .rmd-sgm-barra .rmd-progreso { margin: 0; flex: 1 1 18rem; }
+  .rmd-sgm-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--rmd-verde); } .rmd-sgm-vivo[hidden] { display: none; }
+  .rmd-sgm-vivo i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: rmd-sgm-pulso 2s ease-in-out infinite; }
+  @keyframes rmd-sgm-pulso { 50% { opacity: .35; } } @media (prefers-reduced-motion: reduce) { .rmd-sgm-vivo i { animation: none; } }
+  .rmd-sgm-sec { margin: 0 0 16px; padding: 12px 14px 14px; border: 1px solid var(--rmd-borde); border-top: 3px solid var(--sgm-cab); border-radius: 8px; background: var(--rmd-superficie); }
+  .rmd-sgm-cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; margin: 0 0 10px; }
+  .rmd-sgm-cab h4 { margin: 0; font: 700 15px var(--rmd-fuente); } .rmd-sgm-cab p { margin: 2px 0 0; font-size: 12.5px; color: var(--rmd-apagado); }
+  .rmd-sgm-acc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .rmd-sgm-hora { font-size: 12.5px; color: var(--rmd-apagado); white-space: nowrap; }
+  .rmd-sgm-scroll { overflow-x: auto; border: 1px solid var(--rmd-borde); border-radius: 6px; }
+  .rmd-sgm-t { border-collapse: separate; border-spacing: 0; font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; user-select: text; }
+  .rmd-sgm-t th, .rmd-sgm-t td { padding: 4px 6px; border-right: 1px solid var(--sgm-raya); border-bottom: 1px solid var(--sgm-raya); }
+  .rmd-sgm-t thead th { background: var(--sgm-cab); color: #fff; font-weight: 600; text-align: center; position: sticky; top: 0; }
+  .rmd-sgm-t thead th.d { min-width: 26px; line-height: 1.15; } .rmd-sgm-t thead th small { display: block; font-size: 10.5px; font-weight: 400; opacity: .8; }
+  .rmd-sgm-t thead th.dom { background: var(--sgm-dom); } .rmd-sgm-t thead th.hoy { box-shadow: inset 0 -3px 0 #f0b45a; }
+  .rmd-sgm-t td.n { text-align: center; } .rmd-sgm-t td.dom { background: color-mix(in srgb, var(--rmd-apagado) 10%, transparent); } .rmd-sgm-t td.hoy { background: var(--sgm-hoy); }
+  .rmd-sgm-t th.rot, .rmd-sgm-t th.pl { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--rmd-superficie); }
+  .rmd-sgm-t thead th.rot, .rmd-sgm-t thead th.pl { z-index: 2; background: var(--sgm-cab); }
+  .rmd-sgm-rmd th.rot { min-width: 150px; font-weight: 600; } .rmd-sgm-rmd th.rot .pl { display: inline-block; min-width: 72px; color: var(--rmd-apagado); font-weight: 700; }
+  .rmd-sgm-rmd tr.corte > * { border-top: 2px solid var(--sgm-cab); } .rmd-sgm-rmd tr.aut td.n:not(.cero):not(.fut) { font-weight: 700; }
+  .rmd-sgm-rmd td.cero { color: color-mix(in srgb, var(--rmd-apagado) 55%, transparent); }
+  .rmd-sgm-rmd td.n button { min-width: 22px; padding: 0 3px; border: 0; border-radius: 3px; background: none; color: var(--rmd-acento-texto); font: inherit; font-weight: 700; cursor: pointer; }
+  .rmd-sgm-rmd td.n button:hover, .rmd-sgm-rmd td.n button:focus-visible { background: color-mix(in srgb, var(--rmd-acento) 18%, transparent); text-decoration: underline; outline: none; }
+  .rmd-sgm-rmd td.sel { outline: 2px solid var(--rmd-acento); outline-offset: -2px; }
+  .rmd-sgm-t td.tot { font-weight: 700; background: var(--sgm-tot); } .rmd-sgm-t thead th.tot { min-width: 48px; }
+  .rmd-sgm-det { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--rmd-borde); border-left: 3px solid var(--rmd-acento); border-radius: 6px; background: var(--rmd-barra); }
+  .rmd-sgm-det-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 6px; } .rmd-sgm-det table { font-size: 12.5px; }
+  .rmd-sgm-x { margin-left: auto; width: 26px; height: 26px; border: 0; border-radius: 4px; background: none; color: var(--rmd-apagado); font-size: 18px; line-height: 1; cursor: pointer; } .rmd-sgm-x:hover { background: color-mix(in srgb, var(--rmd-apagado) 16%, transparent); color: var(--rmd-texto); }
+  .rmd-sgm-bk th.pl { min-width: 54px; font-weight: 700; } .rmd-sgm-bk td.que { text-align: left; min-width: 150px; }
+  .rmd-sgm-bk tr.corte > * { border-top: 2px solid var(--sgm-cab); }
+  .rmd-sgm-bk tr.t-cab td.que, .rmd-sgm-bk tr.t-cab td.cant, .rmd-sgm-bk td.aut { font-weight: 700; }
+  .rmd-sgm-bk tr.t-sub td { color: var(--rmd-verde); font-style: italic; } .rmd-sgm-bk tr.t-sub td.que { padding-left: 20px; }
+  .rmd-sgm-bk tr.t-tot td { font-weight: 700; background: var(--sgm-tot); } .rmd-sgm-bk tr.t-tot.gran td { background: var(--sgm-gran); }
+  .rmd-sgm-bk tr.t-meta > *, .rmd-sgm-bk tr.t-dif > * { color: var(--sgm-meta); } .rmd-sgm-bk tr.t-meta > * { border-top: 2px solid #7c3aed; }
+  .rmd-sgm-bk td.pend { color: var(--rmd-rojo); font-weight: 700; } .rmd-sgm-bk td.neg { color: var(--rmd-rojo); font-weight: 700; } .rmd-sgm-bk td.pos { color: var(--rmd-verde); font-weight: 700; }
+  .rmd-sgm-vacio { padding: 22px 12px; text-align: center; color: var(--rmd-apagado); border: 1px dashed var(--rmd-borde); border-radius: 6px; margin: 0; }
   /* Mis movimientos */
   .rmd-mismov-fechas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 0; } .rmd-mismov-fechas label { display: inline-flex; align-items: center; gap: 6px; }
   .rmd-mismov-atajos { font-size: 13px; color: var(--rmd-apagado); }
@@ -9755,127 +9787,152 @@
     const p = (n) => String(n).padStart(2, '0'), soloDia = d.getUTCHours() + d.getUTCMinutes() + d.getUTCSeconds() === 0;
     return soloDia ? `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}` : `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   }
-  // Día de una fecha de Status RMD (como dayjs: «AAAA-MM-DD» es ese día; con hora, el día local).
-  function segDiaStatus(v) {
-    const t = String(v || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-    const d = new Date(t); if (isNaN(d)) return ''; const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  // Días de un mes «AAAA-MM» → ['AAAA-MM-01', …, último día]
+  function segDiasMes(mes) {
+    const [a, m] = String(mes).split('-').map(Number), n = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    return Array.from({ length: n }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
   }
-  // mds: MD leídos (registro o autorización cerca del día) → { P1: { ing, aut }, P2: {...} } con las listas de cada número
-  function segArmarDiario(mds, dia) {
-    const out = { P1: { ing: [], aut: [] }, P2: { ing: [], aut: [] } }, vistos = { ing: new Set(), aut: new Set() };
+  // mds: MD leídos (registro o autorización en el mes) → { P1: { ing: { día: [md] }, aut: { día: [md] } }, P2: {...} }
+  // Ingresados = fecha de registro ese día (cualquier estado). Autorizados = estado Autorizado y fecha de autorización ese día.
+  function segArmarMes(mds, mes) {
+    const out = { P1: { ing: {}, aut: {} }, P2: { ing: {}, aut: {} } }, vistos = { ing: new Set(), aut: new Set() };
+    const poner = (k, q, dia, m, estado) => { if (vistos[q].has(m.mdId)) return; vistos[q].add(m.mdId); (out[k][q][dia] = out[k][q][dia] || []).push(Object.assign({}, m, { _estado: estado })); };
     (mds || []).forEach((m) => {
       const pl = plantaDe((m.sucursalId && m.sucursalId.contenido) || m.planta || ''), k = pl === 'ATE' ? 'P1' : pl === 'LIMA' ? 'P2' : ''; if (!k) return;
       const estado = String((m.estadoIdRmd && m.estadoIdRmd.contenido) || m.estado || '').trim();
-      if (segDiaDe(m.fechaRegistro) === dia && !vistos.ing.has(m.mdId)) { vistos.ing.add(m.mdId); out[k].ing.push(Object.assign({}, m, { _estado: estado })); }
-      if (/^autoriz/i.test(estado) && segDiaDe(m.fechaAutorizacion) === dia && !vistos.aut.has(m.mdId)) { vistos.aut.add(m.mdId); out[k].aut.push(Object.assign({}, m, { _estado: estado })); }
+      const dr = segDiaDe(m.fechaRegistro), da = segDiaDe(m.fechaAutorizacion);
+      if (dr.slice(0, 7) === mes) poner(k, 'ing', dr, m, estado);
+      if (/^autoriz/i.test(estado) && da.slice(0, 7) === mes) poner(k, 'aut', da, m, estado);
     });
     return out;
   }
-  // autAcum (Status RMD) → { P1: { bk: [], mes: [] }, P2: {...} } de los autorizados de ese día
-  function segArmarBacklog(autAcum, dia) {
-    const out = { P1: { bk: [], mes: [] }, P2: { bk: [], mes: [] } };
-    Object.entries(autAcum || {}).forEach(([k, a]) => {
-      if (!a || !out[a.p] || segDiaStatus(a.fa) !== dia) return;
-      out[a.p][a.org === 'SOLICITUD DEL MES' ? 'mes' : 'bk'].push(Object.assign({ k }, a));
-    });
-    return out;
+  // Un solo día (lo que va en la columna de ese día del Excel)
+  function segArmarDiario(mds, dia) {
+    const x = segArmarMes(mds, dia.slice(0, 7)), d = (k) => ({ ing: x[k].ing[dia] || [], aut: x[k].aut[dia] || [] });
+    return { P1: d('P1'), P2: d('P2') };
   }
-  // Copias (solo números, uno por línea): filas 5 a 10 del Excel y, del backlog, ATE (backlog, solicitudes) y LIMA (backlog, solicitudes)
-  const segCopiaDiario = (d, rev) => [d.P1.ing.length, d.P1.aut.length, rev.P1, d.P2.ing.length, d.P2.aut.length, rev.P2].map((x) => (x === '' || x == null ? '' : String(x))).join('\r\n');
-  const segCopiaBacklog = (b) => [b.P1.bk.length, b.P1.mes.length, b.P2.bk.length, b.P2.mes.length].join('\r\n');
+  // Valor de Supabase: los grandes llegan comprimidos como { __gz: base64 de gzip }
+  async function segValorKv(v) {
+    if (!v || typeof v !== 'object' || typeof v.__gz !== 'string') return v;
+    const bin = atob(v.__gz), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
   // ==SEGDIA-FIN==
-  async function segLeerAutorizadosStatus() {
-    const r = await fetch(`${ACU_SUPABASE}?key=eq.val_backlog_autorizados&select=value,updated_at`, { headers: acuCabeceras() });
+  // Cuadro «Seguimiento del mes» que publica Status RMD cada vez que calcula el backlog (mismos valores y mismo texto de «Copiar valores»).
+  async function segLeerCuadroStatus() {
+    const r = await fetch(`${ACU_SUPABASE}?key=eq.val_seguimiento_cuadro&select=value,updated_at`, { headers: acuCabeceras() });
     if (!r.ok) throw new Error('Status RMD respondió ' + r.status);
-    const fila = (await r.json())[0]; if (!fila) return { aut: {}, en: null };
-    let v = fila.value;
-    if (v && typeof v === 'object' && typeof v.__gz === 'string') {
-      const bin = atob(v.__gz), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      v = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-    }
-    return { aut: v && typeof v === 'object' && !Array.isArray(v) ? v : {}, en: fila.updated_at ? new Date(fila.updated_at) : null };
+    const fila = (await r.json())[0]; if (!fila) return null;
+    const v = await segValorKv(fila.value);
+    return v && Array.isArray(v.filas) && Array.isArray(v.dias) ? v : null;
   }
-  async function segLeerDia(modelo, dia) {
-    const F = sap.ui.require('sap/ui/model/Filter') || sap.ui.model.Filter, [a, m, d] = dia.split('-').map(Number);
+  async function segLeerMes(modelo, mes) {
+    const F = sap.ui.require('sap/ui/model/Filter') || sap.ui.model.Filter, [a, m] = mes.split('-').map(Number);
     // un día antes y uno después: las fechas sin hora vienen en UTC; el día exacto se decide con segDiaDe
-    const d0 = new Date(a, m - 1, d - 1), d1 = new Date(a, m - 1, d + 2);
+    const d0 = new Date(a, m - 1, 0), d1 = new Date(a, m, 2);
     const rango = (c) => new F({ filters: [new F(c, 'GE', d0), new F(c, 'LT', d1)], and: true });
     const params = { $expand: 'estadoIdRmd,sucursalId', $select: 'mdId,codigo,codigoSolicitud,version,descripcion,nivelTxt,fechaRegistro,usuarioRegistro,fechaAutorizacion,usuarioAutorizacion,estadoIdRmd/contenido,sucursalId/contenido' };
     const [reg, aut] = await Promise.all([leerTodoDe(modelo, 'MD', [rango('fechaRegistro')], params), leerTodoDe(modelo, 'MD', [rango('fechaAutorizacion')], params)]);
-    return segArmarDiario(reg.concat(aut), dia);
+    return segArmarMes(reg.concat(aut), mes);
   }
+  // v1.170.0 (pedido de CINTIA, 02/12/2026): el mes completo. Arriba lo del Excel Doc. Técnica (ingresados y autorizados por planta,
+  // los revisados los escribe ella), abajo el cuadro «Seguimiento del mes» de Status RMD con todas sus filas y su mismo «Copiar».
+  // Se actualiza solo: SAP cada 2 minutos y el cuadro de Status RMD cada 30 segundos (cada 5 tras «Actualizar con SAP»).
   async function abrirSeguimiento() {
     const modelo = modeloListaPrincipal(); if (!modelo) { toast('Abre la lista "Configuración Manufactura Digital" para ver el seguimiento.', true); return; }
     if (document.querySelector('.rmd-seguimiento')) return;
-    const CLAVE_REV = 'rmdSeguimientoRevisados', leerRev = () => { try { return JSON.parse(localStorage.getItem(CLAVE_REV)) || {}; } catch (e) { return {}; } };
-    const dd2 = (n) => String(n).padStart(2, '0'), iso = (x) => `${x.getFullYear()}-${dd2(x.getMonth() + 1)}-${dd2(x.getDate())}`, hoy = new Date();
-    const txtDia = (t) => `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)}`;
-    let trabajando = false, diario = null, backlog = null, statusEn = null, errDiario = '', errBacklog = '';
-    const v = ventana('Seguimiento', { reporte: true, cancelar: () => { if (!trabajando) v.cerrar(); } });
-    v.fondo.querySelector('.rmd-modal').classList.add('rmd-seguimiento');
-    v.cuerpo.innerHTML = `<div class="rmd-seg-dia"><label>Día a reportar <input type="date" class="rmd-seg-fecha" value="${iso(hoy)}"></label>
-        <span class="rmd-mismov-atajos"><button type="button" class="rmd-link" data-r="hoy">Hoy</button> · <button type="button" class="rmd-link" data-r="ayer">Ayer</button></span></div>
-      <p class="rmd-progreso"></p><div class="rmd-seg-res"></div>`;
-    const $ = (sel) => v.cuerpo.querySelector(sel), prog = $('.rmd-progreso'), caja = $('.rmd-seg-res');
+    const dd2 = (n) => String(n).padStart(2, '0'), isoDe = (x) => `${x.getFullYear()}-${dd2(x.getMonth() + 1)}-${dd2(x.getDate())}`;
+    const hoyIso = () => isoDe(new Date()), mesHoy = () => hoyIso().slice(0, 7);
+    const txtDia = (t) => `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)}`, hora = (d) => (d ? `${dd2(d.getHours())}:${dd2(d.getMinutes())}` : '');
+    const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], LETRA = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+    const nomMes = (m) => `${MESES[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`, diaSem = (t) => new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)).getDay();
+    let leyendoSap = false, datos = null, datosMes = '', sapEn = null, errSap = '', cuadro = null, bkEn = null, errBk = '', sel = null, rapidoHasta = 0, ultSap = 0, ultBk = 0;
+    const v = ventana('Seguimiento', { reporte: true, cancelar: () => v.cerrar() });
+    const modal = v.fondo.querySelector('.rmd-modal'); modal.classList.add('rmd-seguimiento');
+    v.cuerpo.innerHTML = `<div class="rmd-sgm-barra"><label>Mes <input type="month" class="rmd-sgm-mes" value="${mesHoy()}"></label><span class="rmd-sgm-vivo" hidden><i aria-hidden="true"></i>Se actualiza solo</span><p class="rmd-progreso"></p></div>
+      <section class="rmd-sgm-sec" data-sec="rmd"></section><section class="rmd-sgm-sec" data-sec="bk"></section>`;
+    const $ = (s) => v.cuerpo.querySelector(s), prog = $('.rmd-progreso'), secRmd = $('[data-sec="rmd"]'), secBk = $('[data-sec="bk"]'), inMes = $('.rmd-sgm-mes');
     const avance = (t, error) => { setTxt(prog, t); prog.classList.toggle('error', !!error); };
-    const dia = () => $('.rmd-seg-fecha').value;
-    const rev = () => { const r = leerRev()[dia()] || {}; return { P1: r.P1 != null ? r.P1 : '', P2: r.P2 != null ? r.P2 : '' }; };
-    const guardarRev = (k, val) => { const t = leerRev(), d = dia(); t[d] = Object.assign({}, t[d], { [k]: val }); Object.keys(t).sort().slice(0, -60).forEach((x) => delete t[x]); try { localStorage.setItem(CLAVE_REV, JSON.stringify(t)); } catch (e) { /* sin almacenamiento */ } };
-    const rmd = (x) => `<button type="button" class="rmd-link" data-cod="${esc(x.codigo || x.cod || '')}" data-ver="${esc(x.version != null ? x.version : x.ver || '')}">${esc(x.codigo || x.cod || x.codigoSolicitud || x.sol || '—')}</button>`;
-    const tablaSap = (lista, quien, fecha) => !lista.length ? '<p class="rmd-nota">Ninguno.</p>' : `<table class="rmd-tabla"><thead><tr><th>RMD</th><th>Versión</th><th>Producto</th><th>Etapa</th><th>Status de hoy</th><th>${quien}</th></tr></thead><tbody>${lista.map((x) =>
-      `<tr><td class="rmd-nowrap">${rmd(x)}</td><td>${esc(x.version)}</td><td>${esc(String(x.descripcion || '').trim())}</td><td>${esc(x.nivelTxt || '')}</td><td class="rmd-nowrap">${esc(x._estado)}</td><td class="rmd-nowrap" title="${esc(x[fecha + 'U'] || '')}">${esc(usuarioVisible(x[fecha] || ''))}</td></tr>`).join('')}</tbody></table>`;
-    const tablaBk = (lista) => !lista.length ? '<p class="rmd-nota">Ninguno.</p>' : `<table class="rmd-tabla"><thead><tr><th>RMD</th><th>Versión</th><th>Producto</th><th>Etapa</th><th>Autorizado</th></tr></thead><tbody>${lista.map((x) =>
-      `<tr><td class="rmd-nowrap">${rmd(x)}</td><td>${esc(x.ver != null ? x.ver : '')}</td><td>${esc(x.d || '')}</td><td>${esc(x.et || '')}</td><td class="rmd-nowrap">${esc(x.como === 'A mano' ? 'A mano' : 'En SAP')}${x.q ? ' · ' + esc(usuarioVisible(x.q)) : ''}</td></tr>`).join('')}</tbody></table>`;
-    const pintar = () => {
-      const r = rev(), ok = (x) => x && !trabajando;
-      const ing = (k) => (diario ? diario[k].ing.map((x) => Object.assign(x, { usuarioRegistroU: x.usuarioRegistro })) : []);
-      const filaN = (t, n, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${t}</th><td class="n">${n}</td></tr>`;
-      const n = (k, q) => (diario ? diario[k][q].length : '…');
-      const det = (k, pl) => !diario ? '' : `<details class="rmd-seg-det"><summary>Detalle ${pl}: ${diario[k].ing.length} ingresados, ${diario[k].aut.length} autorizados</summary>
-          <p><b>Ingresados</b> (Fecha de registro ${txtDia(dia())})</p>${tablaSap(ing(k), 'Registró', 'usuarioRegistro')}
-          <p><b>Autorizados</b> (Estado Autorizado y Fecha de autorización ${txtDia(dia())})</p>${tablaSap(diario[k].aut, 'Autorizó', 'usuarioAutorizacion')}</details>`;
-      const bn = (k, q) => (backlog ? backlog[k][q].length : '…');
-      caja.innerHTML = `<section class="rmd-seg-frente"><div class="rmd-seg-frente-cab"><h4>Seguimiento diario (Excel Doc. Técnica, filas 5 a 10)</h4><button type="button" class="rmd-btn" data-copiar="diario"${ok(diario) ? '' : ' disabled'} title="Copia solo los 6 números, uno debajo del otro: pégalos en la fila 5 de la columna del día">Copiar</button></div>
-          ${errDiario ? `<p class="rmd-progreso error">${esc(errDiario)}</p>` : ''}
-          <table class="rmd-seg-num"><tbody>${filaN('RMD ingresados P1', n('P1', 'ing'))}${filaN('RMD autorizados P1', n('P1', 'aut'))}<tr><th scope="row">RMD revisados P1</th><td class="n"><input type="number" min="0" step="1" data-rev="P1" value="${esc(r.P1)}" aria-label="RMD revisados P1"></td></tr>
-            ${filaN('RMD ingresados P2', n('P2', 'ing'), 'sep')}${filaN('RMD autorizados P2', n('P2', 'aut'))}<tr><th scope="row">RMD revisados P2</th><td class="n"><input type="number" min="0" step="1" data-rev="P2" value="${esc(r.P2)}" aria-label="RMD revisados P2"></td></tr></tbody></table>
-          <p class="rmd-nota">P1 = ATE, P2 = LIMA. Los revisados se escriben a mano.</p>${det('P1', 'ATE (P1)')}${det('P2', 'LIMA (P2)')}</section>
-        <section class="rmd-seg-frente"><div class="rmd-seg-frente-cab"><h4>Seguimiento del backlog (Status RMD)</h4><button type="button" class="rmd-btn" data-copiar="backlog"${ok(backlog) ? '' : ' disabled'} title="Copia solo los 4 números, uno debajo del otro">Copiar</button></div>
-          ${errBacklog ? `<p class="rmd-progreso error">${esc(errBacklog)}</p>` : ''}
-          <table class="rmd-seg-num"><tbody>${filaN('ATE · Autorizados del backlog', bn('P1', 'bk'))}${filaN('ATE · Autorizados de solicitudes del mes', bn('P1', 'mes'))}
-            ${filaN('LIMA · Autorizados del backlog', bn('P2', 'bk'), 'sep')}${filaN('LIMA · Autorizados de solicitudes del mes', bn('P2', 'mes'))}</tbody></table>
-          <p class="rmd-nota">Los mismos de la columna ${txtDia(dia()).slice(0, 5)} de «Seguimiento del mes» en Status RMD${statusEn ? ` (actualizado el ${fechaHoraCorta(statusEn)})` : ''}. Si falta alguno de hoy, abre Status RMD para que se actualice.</p>
-          ${backlog ? ['P1', 'P2'].map((k) => `<details class="rmd-seg-det"><summary>Detalle ${k === 'P1' ? 'ATE' : 'LIMA'}: ${backlog[k].bk.length} del backlog, ${backlog[k].mes.length} de solicitudes del mes</summary>
-            <p><b>Del backlog</b></p>${tablaBk(backlog[k].bk)}<p><b>De solicitudes del mes</b></p>${tablaBk(backlog[k].mes)}</details>`).join('') : ''}</section>`;
-    };
-    const buscar = async () => {
-      if (!dia()) { avance('Elige el día.', true); return; }
-      trabajando = true; diario = null; backlog = null; errDiario = ''; errBacklog = ''; statusEn = null; pintar(); avance(`Leyendo SAP y Status RMD del ${txtDia(dia())}…`);
-      const d = dia();
-      await Promise.all([
-        segLeerDia(modelo, d).then((x) => { if (dia() === d) diario = x; }).catch((e) => { errDiario = 'No se pudo leer SAP: ' + (e.message || e); }),
-        segLeerAutorizadosStatus().then((x) => { if (dia() === d) { backlog = segArmarBacklog(x.aut, d); statusEn = x.en; } }).catch((e) => { errBacklog = 'No se pudo leer Status RMD: ' + (e.message || e); }),
-      ]);
-      trabajando = false; avance(''); pintar();
-    };
-    $('.rmd-seg-fecha').addEventListener('change', buscar);
-    v.cuerpo.querySelector('.rmd-mismov-atajos').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-r]'); if (!b || trabajando) return;
-      const h = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (b.dataset.r === 'ayer' ? 1 : 0)); $('.rmd-seg-fecha').value = iso(h); buscar();
-    });
-    caja.addEventListener('input', (e) => { const i = e.target.closest('input[data-rev]'); if (i) guardarRev(i.dataset.rev, i.value === '' ? '' : Math.max(0, Math.round(+i.value) || 0)); });
-    caja.addEventListener('click', async (e) => {
-      const c = e.target.closest('button[data-copiar]');
-      if (c) {
-        const txt = c.dataset.copiar === 'diario' ? segCopiaDiario(diario, rev()) : segCopiaBacklog(backlog);
-        avance((await copiarAlPortapapeles(txt)) ? `Copiado: ${txt.split('\r\n').map((x) => x || '(vacío)').join(' · ')}. Pégalo en Excel (Ctrl+V).` : 'No se pudo copiar.', false); return;
+    const mes = () => (/^\d{4}-\d{2}$/.test(inMes.value) ? inMes.value : mesHoy());
+    const enVivo = () => mes() === mesHoy();
+    const cabDias = (dias, hoy) => dias.map((d) => `<th scope="col" class="d${diaSem(d) === 0 ? ' dom' : ''}${d === hoy ? ' hoy' : ''}"><small>${LETRA[diaSem(d)]}</small>${d.slice(8, 10)}</th>`).join('');
+    const claseDia = (d, hoy) => `${diaSem(d) === 0 ? ' dom' : ''}${d === hoy ? ' hoy' : ''}`;
+    // --- Seguimiento RMD (Excel Doc. Técnica) ---
+    const FILAS_RMD = [['P1', 'ing', 'Ingresados', 'ATE'], ['P1', 'aut', 'Autorizados', 'ATE'], ['P2', 'ing', 'Ingresados', 'LIMA'], ['P2', 'aut', 'Autorizados', 'LIMA']];
+    const rmd = (x) => `<button type="button" class="rmd-link" data-cod="${esc(x.codigo || '')}" data-ver="${esc(x.version != null ? x.version : '')}">${esc(x.codigo || x.codigoSolicitud || '—')}</button>`;
+    const tablaSap = (lista, quien, campo) => `<table class="rmd-tabla"><thead><tr><th>RMD</th><th>Versión</th><th>Producto</th><th>Etapa</th><th>Status de hoy</th><th>${quien}</th></tr></thead><tbody>${lista.map((x) =>
+      `<tr><td class="rmd-nowrap">${rmd(x)}</td><td>${esc(x.version)}</td><td>${esc(String(x.descripcion || '').trim())}</td><td>${esc(x.nivelTxt || '')}</td><td class="rmd-nowrap">${esc(x._estado)}</td><td class="rmd-nowrap" title="${esc(x[campo] || '')}">${esc(usuarioVisible(x[campo] || ''))}</td></tr>`).join('')}</tbody></table>`;
+    const pintarRmd = () => {
+      const m = mes(), dias = segDiasMes(m), hoy = hoyIso(), d = datosMes === m ? datos : null;
+      const celda = (k, q, dia) => {
+        if (dia > hoy) return `<td class="n${claseDia(dia, hoy)} fut"></td>`;
+        if (!d) return `<td class="n${claseDia(dia, hoy)}">…</td>`;
+        const n = (d[k][q][dia] || []).length, on = sel && sel.k === k && sel.q === q && sel.dia === dia;
+        return `<td class="n${claseDia(dia, hoy)}${n ? '' : ' cero'}${on ? ' sel' : ''}">${n ? `<button type="button" data-k="${k}" data-q="${q}" data-dia="${dia}" title="Ver los ${n} RMD">${n}</button>` : '0'}</td>`;
+      };
+      const total = (k, q) => (d ? Object.values(d[k][q]).reduce((s, l) => s + l.length, 0) : '…');
+      const filas = FILAS_RMD.map(([k, q, nom, pl], i) => `<tr class="${q}${i === 2 ? ' corte' : ''}"><th scope="row" class="rot">${i % 2 ? '' : `<span class="pl">${pl} · ${k}</span>`}${nom}</th>${dias.map((x) => celda(k, q, x)).join('')}<td class="n tot">${total(k, q)}</td></tr>`).join('');
+      let det = '';
+      if (sel && d && datosMes === m) {
+        const l = d[sel.k][sel.q][sel.dia] || [], aut = sel.q === 'aut';
+        det = `<div class="rmd-sgm-det"><div class="rmd-sgm-det-cab"><b>${aut ? 'Autorizados' : 'Ingresados'} ${sel.k === 'P1' ? 'ATE (P1)' : 'LIMA (P2)'} · ${txtDia(sel.dia)}</b><span class="rmd-nota">${aut ? 'Estado Autorizado y fecha de autorización del día' : 'Fecha de registro del día'}</span><button type="button" class="rmd-sgm-x" data-cerrar-det aria-label="Cerrar detalle">×</button></div>
+          ${l.length ? tablaSap(l, aut ? 'Autorizó' : 'Registró', aut ? 'usuarioAutorizacion' : 'usuarioRegistro') : '<p class="rmd-nota">Ninguno.</p>'}</div>`;
       }
-      const b = e.target.closest('button[data-cod]'); if (!b || trabajando || !b.dataset.cod) return; v.cerrar(); abrirRmdPorCodigo(b.dataset.cod, 'configurar', b.dataset.ver || undefined);
+      secRmd.innerHTML = `<header class="rmd-sgm-cab"><div><h4>Seguimiento RMD</h4><p>Excel Doc. Técnica · ${esc(nomMes(m))} · P1 = ATE, P2 = LIMA. Haz clic en un número para ver sus RMD.</p></div>
+          <span class="rmd-sgm-hora">${leyendoSap ? 'Leyendo SAP…' : sapEn && datosMes === m ? `SAP a las ${hora(sapEn)}` : ''}</span></header>
+        ${errSap ? `<p class="rmd-progreso error">${esc(errSap)}</p>` : ''}
+        <div class="rmd-sgm-scroll"><table class="rmd-sgm-t rmd-sgm-rmd"><thead><tr><th scope="col" class="rot">RMD</th>${cabDias(dias, hoy)}<th scope="col" class="tot">Total</th></tr></thead><tbody>${filas}</tbody></table></div>${det}`;
+    };
+    // --- Seguimiento del backlog (cuadro de Status RMD) ---
+    const pintarBk = () => {
+      const c = cuadro, hoy = hoyIso(), n = (x) => (x === null || x === undefined ? '' : x), pct = (x) => (x === null || x === undefined ? '' : `${Math.round(x * 100)}%`);
+      const signo = (f, x) => (f.t === 'dif' && typeof x === 'number' ? (x < 0 ? ' neg' : ' pos') : '');
+      const cab = `<header class="rmd-sgm-cab"><div><h4>Seguimiento del backlog</h4><p>Status RMD · Seguimiento del mes${c ? ` · ${esc(nomMes(c.mes))}, del ${txtDia(c.desde)} al ${txtDia(c.hasta)}` : ''}</p></div>
+          <div class="rmd-sgm-acc"><span class="rmd-sgm-hora">${c && c.generado ? `Status RMD a las ${hora(new Date(c.generado))}` : ''}</span>
+          <button type="button" class="rmd-btn" data-enviar${window.__rmdEnviandoStatus ? ' disabled' : ''} title="Lee SAP y lo envía a Status RMD (se abre en otra pestaña); al terminar, el cuadro se actualiza aquí"><span>Actualizar con SAP</span></button>
+          <button type="button" class="rmd-btn primario" data-copiar${c && c.tsv ? '' : ' disabled'} title="Copia todo el cuadro, igual que «Copiar valores» de Status RMD">Copiar</button></div></header>`;
+      if (!c) { secBk.innerHTML = cab + (errBk ? `<p class="rmd-progreso error">${esc(errBk)}</p>` : `<p class="rmd-sgm-vacio">${bkEn ? 'Status RMD aún no publica el cuadro. Usa «Actualizar con SAP» o abre la pestaña Backlog de Status RMD con las dos plantas.' : 'Leyendo Status RMD…'}</p>`); return; }
+      const fila = (f) => `<tr class="t-${f.t}${f.gran ? ' gran' : ''}${f.t === 'cab' && f.pl ? ' corte' : ''}"><th scope="row" class="pl">${esc(f.pl)}</th><td class="que">${esc(f.nom)}</td><td class="n cant">${n(f.cant)}</td>
+        ${f.vals.map((x, k) => `<td class="n${claseDia(c.dias[k], hoy)}${signo(f, x)}">${n(x)}</td>`).join('')}<td class="n aut${signo(f, f.aut)}">${n(f.aut)}</td><td class="n pend">${n(f.pend)}</td><td class="n">${pct(f.pct)}</td></tr>`;
+      secBk.innerHTML = cab + (errBk ? `<p class="rmd-progreso error">${esc(errBk)}</p>` : '') + (c.mes !== mes() ? `<p class="rmd-nota">Status RMD publica el cuadro del mes en curso (${esc(nomMes(c.mes))}).</p>` : '')
+        + `<div class="rmd-sgm-scroll"><table class="rmd-sgm-t rmd-sgm-bk"><thead><tr><th scope="col" class="pl">Planta</th><th scope="col" class="que">Pendientes</th><th scope="col">Cantidad</th>${cabDias(c.dias, hoy)}<th scope="col">Autorizados</th><th scope="col">Pendiente</th><th scope="col">% Avance</th></tr></thead>
+          <tbody>${c.filas.map(fila).join('')}</tbody></table></div>`;
+    };
+    const leerSap = async () => {
+      if (leyendoSap) return; const m = mes(); leyendoSap = true; errSap = ''; ultSap = Date.now(); pintarRmd();
+      try { const x = await segLeerMes(modelo, m); if (mes() === m) { datos = x; datosMes = m; sapEn = new Date(); } }
+      catch (e) { errSap = 'No se pudo leer SAP: ' + (e.message || e); }
+      leyendoSap = false; if (document.body.contains(v.fondo)) pintarRmd();
+    };
+    const leerBk = async () => {
+      ultBk = Date.now();
+      try { const x = await segLeerCuadroStatus(); errBk = ''; bkEn = new Date(); if (JSON.stringify(x) !== JSON.stringify(cuadro)) { cuadro = x; if (document.body.contains(v.fondo)) pintarBk(); } }
+      catch (e) { if (!cuadro) { errBk = 'No se pudo leer Status RMD: ' + (e.message || e); pintarBk(); } }
+    };
+    // Actualización automática mientras la ventana está abierta (solo el mes en curso cambia)
+    const reloj = setInterval(() => {
+      if (!document.body.contains(v.fondo)) { clearInterval(reloj); return; }
+      const t = Date.now();
+      if (t - ultBk >= (t < rapidoHasta ? 5000 : 30000)) leerBk();
+      if (enVivo() && !leyendoSap && t - ultSap >= 120000) leerSap();
+    }, 5000);
+    const cerrar0 = v.cerrar; v.cerrar = () => { clearInterval(reloj); cerrar0(); };
+    const marcarVivo = () => { $('.rmd-sgm-vivo').hidden = !enVivo(); };
+    inMes.addEventListener('change', () => { sel = null; datos = null; marcarVivo(); leerSap(); pintarBk(); });
+    secRmd.addEventListener('click', (e) => {
+      if (e.target.closest('[data-cerrar-det]')) { sel = null; pintarRmd(); return; }
+      const c = e.target.closest('button[data-k]');
+      if (c) { const n = { k: c.dataset.k, q: c.dataset.q, dia: c.dataset.dia }; sel = sel && sel.k === n.k && sel.q === n.q && sel.dia === n.dia ? null : n; pintarRmd(); return; }
+      const b = e.target.closest('button[data-cod]'); if (!b || !b.dataset.cod) return; v.cerrar(); abrirRmdPorCodigo(b.dataset.cod, 'configurar', b.dataset.ver || undefined);
     });
-    v.pie.append(botonModal('Cerrar', '', () => { if (!trabajando) v.cerrar(); }), botonModal('Actualizar', 'primario', () => { if (!trabajando) buscar(); }));
-    window.__rmdStats.seguimiento = { armarDiario: segArmarDiario, armarBacklog: segArmarBacklog, copiaDiario: segCopiaDiario, copiaBacklog: segCopiaBacklog, buscar };
-    buscar();
+    secBk.addEventListener('click', async (e) => {
+      const env = e.target.closest('button[data-enviar]');
+      if (env) { rapidoHasta = Date.now() + 15 * 60000; enviarAStatusRmd(env); avance('Leyendo SAP para Status RMD (se abrió en otra pestaña). El cuadro se actualiza aquí cuando termine.'); return; }
+      if (e.target.closest('button[data-copiar]') && cuadro && cuadro.tsv) avance((await copiarAlPortapapeles(cuadro.tsv)) ? 'Cuadro copiado: pégalo en Excel (Ctrl+V).' : 'No se pudo copiar.', false);
+    });
+    v.pie.append(botonModal('Cerrar', '', () => v.cerrar()), botonModal('Actualizar', 'primario', () => { leerSap(); leerBk(); }));
+    window.__rmdStats.seguimiento = { armarMes: segArmarMes, armarDiario: segArmarDiario, leerSap, leerBk, estado: () => ({ datos, datosMes, cuadro, sel }) };
+    marcarVivo(); pintarRmd(); pintarBk(); leerSap(); leerBk();
   }
   window.__rmdStats.abrirSeguimiento = abrirSeguimiento;   // pruebas
   async function abrirUltimaVersion() {
