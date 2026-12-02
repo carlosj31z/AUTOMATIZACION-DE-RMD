@@ -827,6 +827,7 @@
   .rmd-obs-globo-x { flex: 0 0 26px; width: 26px; height: 26px; border: 0; border-radius: 5px; background: transparent; color: var(--rmd-apagado); font: 600 17px/1 var(--rmd-fuente); cursor: pointer; }
   .rmd-obs-globo-x:hover, .rmd-obs-globo-x:focus-visible { background: color-mix(in srgb, var(--rmd-texto) 10%, transparent); color: var(--rmd-texto); outline: none; }
   .rmd-obs-globo-cuerpo { padding: 10px 12px 10px; }
+  .rmd-obs-globo [hidden] { display: none !important; }
   .rmd-obs-globo-txt { white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; padding: 8px 10px; border-left: 3px solid #FFC83D; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--rmd-texto) 4%, transparent); }
   .rmd-obs-globo-ed { box-sizing: border-box; width: 100%; min-height: 170px; padding: 8px; border: 1px solid var(--rmd-acento); border-radius: 4px; background: var(--rmd-cabecera); color: var(--rmd-texto); font: 13px/1.45 var(--rmd-fuente); resize: vertical; }
   .rmd-obs-globo .rmd-progreso:empty { display: none; } .rmd-obs-globo .rmd-progreso { margin: 6px 0 0; }
@@ -12768,12 +12769,12 @@
   // ---- Lista principal: columna «Fase» y anchos ----
   // Fase desde la 1.ª línea de Observaciones. Se agrega al final (celdas del portal sin mover) y se ordena con Column.setOrder.
   // «Columnas ordenadas»: orden propio y anchos según pantalla; la Descripción toma el resto.
-  // v1.169.0 (pedido de CINTIA): «A/F» se oculta y en su lugar va «Observaciones» (carpeta amarilla), después de Planta.
-  const ORDEN_LISTA = ['Código', 'Versión', 'Descripción', 'Producción Estado', 'Producción Enviar', 'Producción Estatus', 'Etapa', 'Estado', 'Fase', 'Fecha Autorización', 'Usuario Autorización', 'A/F', 'Planta', 'Observaciones', 'Accion'];
+  // v1.169.0 (pedido de CINTIA): «A/F» se oculta y en su lugar va «Obs.» (Observaciones, carpeta amarilla), después de Planta.
+  const ORDEN_LISTA = ['Código', 'Versión', 'Descripción', 'Producción Estado', 'Producción Enviar', 'Producción Estatus', 'Etapa', 'Estado', 'Fase', 'Fecha Autorización', 'Usuario Autorización', 'A/F', 'Planta', 'Obs.', 'Accion'];
   // ancho preferido (px); el mínimo se mide
   const ANCHOS_LISTA = { 'Código': 110, 'Versión': 70, 'Etapa': 130, 'Estado': 100, 'Fase': 80, 'Producción Estado': 120, 'Producción Enviar': 96,
-    'Producción Estatus': 200, 'Fecha Autorización': 150, 'Usuario Autorización': 124, 'A/F': 50, 'Planta': 110, 'Observaciones': 104 };
-  const CENTRADAS_LISTA = ['Versión', 'Fase', 'Producción Enviar', 'A/F', 'Observaciones'], MIN_DESCRIPCION = 240, ANCHO_COMPACTO = 1750;
+    'Producción Estatus': 200, 'Fecha Autorización': 150, 'Usuario Autorización': 124, 'A/F': 50, 'Planta': 110, 'Obs.': 52 };
+  const CENTRADAS_LISTA = ['Versión', 'Fase', 'Producción Enviar', 'A/F', 'Obs.'], MIN_DESCRIPCION = 240, ANCHO_COMPACTO = 1750;
   const esCeldaFase = (c) => !!(c && c.data && c.data('rmdFase'));
   function celdaFase() {
     const T = sap.ui.require('sap/m/Text') || sap.m.Text;
@@ -12818,7 +12819,11 @@
     obsGlobo.el.remove(); obsGlobo = null; return true;
   }
   function ubicarGloboObs() {
-    if (!obsGlobo || !obsGlobo.ancla.isConnected) return;
+    if (!obsGlobo) return;
+    if (!obsGlobo.ancla.isConnected) {   // la lista se volvió a dibujar: la carpeta del mismo RMD
+      const nueva = [...document.querySelectorAll('.rmd-obs-carpeta')].find((c) => { const f = filaDeCarpeta(c); return f && f.o.mdId === obsGlobo.mdId; });
+      if (!nueva) return; obsGlobo.ancla = nueva;
+    }
     const g = obsGlobo.el, r = obsGlobo.ancla.getBoundingClientRect(), w = g.offsetWidth, h = g.offsetHeight;
     const abajo = r.bottom + h + 14 <= window.innerHeight || r.top - h - 14 < 0;
     const x = Math.max(8, Math.min(r.left + r.width / 2 - w + 34, window.innerWidth - w - 8));
@@ -12827,7 +12832,7 @@
   }
   function abrirCarpetaObs(el) {
     const f = filaDeCarpeta(el); if (!f) return; ocultarObsFlotante();
-    if (obsGlobo && obsGlobo.ancla === el) { cerrarGloboObs(); return; }
+    if (obsGlobo && (obsGlobo.ancla === el || obsGlobo.mdId === f.o.mdId)) { cerrarGloboObs(); return; }
     if (!cerrarGloboObs()) return;
     const o = f.o, codigo = o.codigo ? String(o.codigo) : '', estado = String((o.estadoIdRmd && o.estadoIdRmd.contenido) || '').trim();
     const limpiar = (t) => String(t == null ? '' : t).replace(/\r\n?/g, '\n').replace(/\s+$/, '');
@@ -12839,14 +12844,14 @@
         <span class="rmd-obs-globo-sub">${esc(String(o.descripcion || '').trim())}${o.nivelTxt ? ` · ${esc(o.nivelTxt)}` : ''}</span></div>${estado ? `<span class="rmd-mismov-estado ${est}">${esc(estado)}</span>` : ''}
         <button type="button" class="rmd-obs-globo-x" data-a="min" title="Minimizar" aria-label="Minimizar">–</button><button type="button" class="rmd-obs-globo-x" data-a="cerrar" title="Cerrar (Esc)" aria-label="Cerrar">×</button></div>
       <div class="rmd-obs-globo-cuerpo"><div class="rmd-obs-globo-txt"></div><textarea class="rmd-obs-globo-ed" rows="8" spellcheck="false" aria-label="Observaciones" hidden></textarea><p class="rmd-progreso"></p>
-        <div class="rmd-obs-globo-pie"><span class="rmd-nota">${esc(bloqueo || 'Carpeta amarilla del RMD')}</span><span class="rmd-obs-globo-acc">
+        <div class="rmd-obs-globo-pie"><span class="rmd-nota">${esc(bloqueo)}</span><span class="rmd-obs-globo-acc">
           <button type="button" class="rmd-btn" data-a="editar"${bloqueo ? ' disabled' : ''}>Editar</button><button type="button" class="rmd-btn" data-a="cancelar" hidden>Cancelar</button><button type="button" class="rmd-btn primario" data-a="guardar" hidden>Guardar</button></span></div></div>`;
     document.body.appendChild(g);
     const txt = g.querySelector('.rmd-obs-globo-txt'), ta = g.querySelector('textarea'), prog = g.querySelector('.rmd-progreso'), btn = (a) => g.querySelector(`[data-a="${a}"]`);
     const pintarTxt = () => { txt.innerHTML = antes ? esc(antes) : '<span class="rmd-nota">Sin Observaciones.</span>'; };
     const modo = (editar) => { txt.hidden = editar; ta.hidden = !editar; btn('editar').hidden = editar; btn('cancelar').hidden = !editar; btn('guardar').hidden = !editar; if (editar) { ta.value = antes; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } ubicarGloboObs(); };
     const avance = (t, error) => { setTxt(prog, t); prog.classList.toggle('error', !!error); ubicarGloboObs(); };
-    obsGlobo = { el: g, ancla: el, guardando: false, cambiado: () => !ta.hidden && limpiar(ta.value) !== antes };
+    obsGlobo = { el: g, ancla: el, mdId: o.mdId, guardando: false, cambiado: () => !ta.hidden && limpiar(ta.value) !== antes };
     pintarTxt();
     g.addEventListener('click', async (e) => {
       const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a;
@@ -12881,7 +12886,7 @@
     document.addEventListener('mouseout', (e) => { const c = carpeta(e); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) ocultarObsFlotante(); }, true);
     document.addEventListener('click', (e) => { const c = carpeta(e); if (!c) return; e.preventDefault(); e.stopPropagation(); abrirCarpetaObs(c); }, true);
     document.addEventListener('keydown', (e) => { const c = carpeta(e); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); abrirCarpetaObs(c); } }, true);
-    window.addEventListener('scroll', (e) => { ocultarObsFlotante(); if (obsGlobo && !obsGlobo.el.contains(e.target)) { if (!obsGlobo.ancla.isConnected) cerrarGloboObs(true); else ubicarGloboObs(); } }, true);
+    window.addEventListener('scroll', (e) => { ocultarObsFlotante(); if (obsGlobo && !obsGlobo.el.contains(e.target)) ubicarGloboObs(); }, true);
   }
   window.__rmdStats.carpetaObs = { abrir: abrirCarpetaObs, mostrar: mostrarObsFlotante };   // pruebas
   function gestionarColumnasLista() {
@@ -12911,7 +12916,7 @@
       escucharCarpetas();
       if (!colObs) {
         const Col = sap.ui.require('sap/m/Column') || sap.m.Column, T = sap.ui.require('sap/m/Text') || sap.m.Text;
-        colObs = new Col({ header: new T({ text: 'Observaciones', wrapping: false, tooltip: 'Observaciones (carpeta amarilla): pasa el mouse para leerlas, clic para editarlas' }), width: '104px', hAlign: 'Center', minScreenWidth: 'Tablet', demandPopin: true });
+        colObs = new Col({ header: new T({ text: 'Obs.', wrapping: false, tooltip: 'Observaciones (carpeta amarilla): pasa el mouse para leerlas, clic para abrirlas y editarlas' }), width: '52px', hAlign: 'Center', minScreenWidth: 'Tablet', demandPopin: true });
         colObs.data('rmdObs', '1'); t.addColumn(colObs); reordenar = true;
       }
       const tpl = (t.getBindingInfo('items') || {}).template;
