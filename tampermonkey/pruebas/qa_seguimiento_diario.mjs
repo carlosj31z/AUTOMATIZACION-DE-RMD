@@ -1,5 +1,5 @@
-// Pruebas de «Seguimiento» (bloque ==SEGDIA== del userscript, v1.169.0): números del día para el Excel Doc. Técnica (filas 5 a 10)
-// y autorizados del backlog / solicitudes del mes de Status RMD. Sin portal: node tampermonkey/pruebas/qa_seguimiento_diario.mjs
+// Pruebas de «Seguimiento» (bloque ==SEGDIA== del userscript, v1.170.0): ingresados y autorizados por día del mes para el Excel
+// Doc. Técnica y lectura del cuadro comprimido de Status RMD. Sin portal: node tampermonkey/pruebas/qa_seguimiento_diario.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ const aqui = path.dirname(fileURLToPath(import.meta.url));
 const fuente = fs.readFileSync(path.join(aqui, '..', 'rmd-ui-mejoras.user.js'), 'utf8');
 const a = fuente.indexOf('// ==SEGDIA-INICIO=='), b = fuente.indexOf('// ==SEGDIA-FIN==');
 const plantaDe = (pl) => (/\bATE\b/.test(pl) ? 'ATE' : /\bLIMA\b/.test(pl) ? 'LIMA' : '');
-const S = new Function('plantaDe', fuente.slice(a, b) + '\nreturn { segDiaDe, segDiaStatus, segArmarDiario, segArmarBacklog, segCopiaDiario, segCopiaBacklog };')(plantaDe);
+const S = new Function('plantaDe', fuente.slice(a, b) + '\nreturn { segDiaDe, segDiasMes, segArmarMes, segArmarDiario, segValorKv };')(plantaDe);
 let fallas = 0;
 const ok = (n, c, d = '') => { console.log((c ? 'PASA  ' : 'FALLA ') + n + (c ? '' : ' — ' + d)); if (!c) fallas++; };
 const md = (mdId, pl, estado, extra) => ({ mdId, codigo: String(2202609000 + mdId), version: 1, sucursalId: { contenido: 'PLANTA ' + pl }, estadoIdRmd: { contenido: estado }, ...extra });
@@ -25,10 +25,13 @@ ok('ingresados ATE (registro del día, sin repetir)', d.P1.ing.length === 2, d.P
 ok('autorizados ATE (estado Autorizado y fecha del día; fecha sin hora es ese día)', d.P1.aut.length === 2, d.P1.aut.length);
 ok('LIMA: suspendido no cuenta como autorizado', d.P2.aut.length === 0);
 ok('LIMA: registro a las 22:00 de Lima es del día; el de la madrugada siguiente no', d.P2.ing.length === 1, d.P2.ing.length);
-ok('copia del Excel: 6 números en orden, revisados vacíos si no se escriben', S.segCopiaDiario(d, { P1: 3, P2: '' }) === '2\r\n2\r\n3\r\n1\r\n0\r\n', JSON.stringify(S.segCopiaDiario(d, { P1: 3, P2: '' })));
-const aut = { 'P1|R1|1': { p: 'P1', fa: '2026-12-01', org: 'BACKLOG' }, 'P1|R2|1': { p: 'P1', fa: '2026-12-01T18:00:00.000Z', org: 'SOLICITUD DEL MES' },
-  'P2|R3|1': { p: 'P2', fa: '2026-12-02T03:30:00.000Z', org: 'BACKLOG' }, 'P2|R4|1': { p: 'P2', fa: '2026-11-30', org: 'BACKLOG' } };
-const bk = S.segArmarBacklog(aut, '2026-12-01');
-ok('backlog: por planta y origen como Status RMD', bk.P1.bk.length === 1 && bk.P1.mes.length === 1 && bk.P2.bk.length === 1 && bk.P2.mes.length === 0, JSON.stringify(bk));
-ok('copia del backlog: ATE backlog, ATE solicitudes, LIMA backlog, LIMA solicitudes', S.segCopiaBacklog(bk) === '1\r\n1\r\n1\r\n0');
+ok('diciembre tiene 31 días y febrero 2028 tiene 29', S.segDiasMes('2026-12').length === 31 && S.segDiasMes('2026-12')[30] === '2026-12-31' && S.segDiasMes('2028-02').length === 29);
+const mes = S.segArmarMes(mds.concat([md(7, 'ATE', 'Ingresado', { fechaRegistro: new Date('2026-11-30T15:00:00Z') })]), '2026-12');
+ok('mes: cada RMD en su día (01/12 y 02/12 en LIMA)', (mes.P2.ing['2026-12-01'] || []).length === 1 && (mes.P2.ing['2026-12-02'] || []).length === 1, JSON.stringify(Object.keys(mes.P2.ing)));
+ok('mes: lo de noviembre no entra', !Object.keys(mes.P1.ing).some((x) => x < '2026-12-01'));
+ok('mes: autorizados ATE del 01/12 = 2', (mes.P1.aut['2026-12-01'] || []).length === 2);
+const gz = async (o) => { const s = new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip')); return { __gz: Buffer.from(await new Response(s).arrayBuffer()).toString('base64') }; };
+const cuadro = { v: 1, mes: '2026-12', dias: S.segDiasMes('2026-12'), filas: [{ t: 'cab', nom: 'Del backlog' }], tsv: 'Planta\tPendientes' };
+ok('cuadro de Status RMD comprimido se lee igual', JSON.stringify(await S.segValorKv(await gz(cuadro))) === JSON.stringify(cuadro));
+ok('cuadro sin comprimir se lee tal cual', (await S.segValorKv(cuadro)) === cuadro);
 console.log(fallas ? `\n${fallas} falla(s)` : '\nTodo pasa'); process.exit(fallas ? 1 : 0);
