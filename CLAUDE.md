@@ -600,6 +600,11 @@ cuenta). Escribir y responder siempre en **español**.
   SAP» (`matrazVentana`): compara en vivo (`matrazComparar` = `revisarReceta` por receta activa), muestra por receta lo diferente (`detalleRecetaHtml`) y «Sacar y meter la
   receta» = `modificarUno(..., { previo: reasociarRecetas(solo las cambiadas, { conAutorizado }) })`, misma versión, Estado sin cambio; línea de Observaciones opcional
   (`Reglas.lineaActualizacion`, sin marcar por defecto). Prueba `tampermonkey/pruebas/qa_matraz.py`. **La siguiente versión debe ser > 1.175.0.**
+- 2026-12-02, v1.176.0 (encima de la 1.175.0; pedido de Carlos): **el matraz va al costado de la carpeta y se revisa solo.** La celda «Obs.» de la lista lleva
+  `rmd-obs-fila` (una línea, `nowrap`; la regla `.rmd-obs-celda` de «Asociar fórmulas» la partía en dos) y el reparto de anchos de la lista la mide. Cada matraz
+  visible de un Ingresado/Autorizado entra solo en una cola (`MATRAZ_AUTO`, 3 a la vez) que corre `matrazComparar` sin clic: verde o rojo; vigencia 30 min, reintento a
+  los 5 min si falla. El clic sigue abriendo el detalle y «Sacar y meter la receta». Probado en el portal en solo lectura (MIFLPWATEDTC02: 50 de 50 revisados en ~20 s,
+  2202608112 rojo solo, 0 escrituras). **La siguiente versión debe ser > 1.176.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
