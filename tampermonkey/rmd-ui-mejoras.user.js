@@ -13282,6 +13282,8 @@
               });
               td.querySelectorAll('.sapMBtn').forEach((b) => { const w = b.getBoundingClientRect().width; mC = Math.max(mC, w); lC = Math.max(lC, w); });
               td.querySelectorAll('.sapMHBox').forEach((hb) => { const w = [...hb.children].reduce((s, x) => s + x.getBoundingClientRect().width, 0); mC = Math.max(mC, w); lC = Math.max(lC, w); });
+              // v1.176.0: carpeta amarilla + matraz (una línea, no se parte)
+              td.querySelectorAll('.rmd-obs-fila').forEach((c) => { const w = [...c.children].reduce((s, x) => s + x.getBoundingClientRect().width, 0) + 4 * Math.max(0, c.children.length - 1); mC = Math.max(mC, w); lC = Math.max(lC, w); });
             });
             if (n === 'Descripción' && lineas.length) descMaxLinea = Math.max(...lineas);
             if (n === 'Descripción' && lineas.length) lC = lineas.sort((a, b) => a - b)[Math.floor((lineas.length - 1) * 0.9)];   // percentil 90 en una línea
