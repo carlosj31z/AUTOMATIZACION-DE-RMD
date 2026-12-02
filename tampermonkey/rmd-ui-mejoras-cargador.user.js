@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (cargador)
 // @namespace    medifarma.rmd
-// @version      1.4.0
+// @version      1.4.1
 // @description  Usa siempre la versión más reciente de «RMD · mejoras de interfaz»: la más alta entre la carpeta MEJORAS DE INTERFAZ de SharePoint (cualquier nombre, p. ej. 1.56.0.js) y la rama «publicado» del repositorio en GitHub.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-start
@@ -27,9 +27,12 @@
 // MAYOR que la guardada cuando la que no respondió es la fuente de la guardada (nunca se baja por una sesión vencida o un corte). 404 en GitHub = sin versión.
 // v1.4.0: lectura (GET) de la lista de archivos y subcarpetas de 04.-RMD/3.-CONTINGENCIA, para que la contingencia confirme en el momento lo que
 // encontró el buscador de SharePoint (su índice va atrasado minutos u horas después de subir un PDF o pasarlo a OBSOLETO). Solo listas, sin contenido.
+// v1.4.1: si la versión más alta ofrecida no se pudo bajar (llegó incompleta, o GitHub entregó otra versión que la de su cabecera), se sigue
+// con la guardada: ya no se pasa a una versión MENOR que la guardada (2026-12-02: la 1.175.0 de GitHub falló y bajó a la 1.166.0 de SharePoint).
+// Volver atrás a propósito (borrar la última de SharePoint o mover «publicado») sigue funcionando: solo cuando la versión más alta se baja bien.
 (function () {
   'use strict';
-  const CARGADOR = '1.4.0';
+  const CARGADOR = '1.4.1';
   const SITIO = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA';
   const CARPETA = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';
   const GITHUB = 'https://raw.githubusercontent.com/carlosj31z/AUTOMATIZACION-DE-RMD/publicado/tampermonkey/rmd-ui-mejoras.user.js';
@@ -115,11 +118,13 @@
         const orden = archivos.filter((f) => f.version).concat(deGitHub)
           .filter((f) => !sinSuFuente || comparar(f.version, meta.version) > 0)
           .sort((a, b) => comparar(b.version, a.version) || b.fecha - a.fecha);
+        let fallo = false;                                               // v1.4.1: una versión ofrecida no se pudo bajar
         for (const f of orden) {
           if (meta && meta.clave === f.clave) break;
+          if (fallo && meta && meta.version && comparar(f.version, meta.version) < 0) break;   // nunca bajar por una descarga fallida
           const texto = f.github ? await pedirGitHub(false) || '' : textos.get(f.clave) || await bajar(f), v = versionDeTexto(texto);
           vistos[f.clave] = v;
-          if (!v || (f.github && v !== f.version)) continue;               // no es el script, llegó incompleto o no coincide con su cabecera
+          if (!v || (f.github && v !== f.version)) { fallo = true; continue; }   // no es el script, llegó incompleto o no coincide con su cabecera
           const m = { version: v, archivo: f.nombre, clave: f.clave, guardado: Date.now() };
           GM_setValue('paquete', Object.assign({ codigo: texto }, m)); GM_setValue('meta', m);
           break;
