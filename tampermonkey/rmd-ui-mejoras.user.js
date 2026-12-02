@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.175.0
+// @version      1.176.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.175.0';                                                       // mantener igual a @version
+  const VERSION = '1.176.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -1131,6 +1131,8 @@
   .rmd-cc-elegir .rmd-cc-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .rmd-cc-elegir .rmd-cc-pie span { color: var(--rmd-apagado); font-size: 12.5px; }
   .rmd-cc-elegir .rmd-cc-pie button { padding: 3px 10px; border: 1px solid var(--rmd-borde); border-radius: 12px; background: var(--rmd-superficie); color: var(--rmd-texto); font: inherit; cursor: pointer; } .rmd-cc-elegir .rmd-cc-pie button:hover { border-color: var(--rmd-acento-texto); }
   .rmd-obs-celda { display: flex !important; flex-wrap: wrap; align-items: center; gap: 2px 8px; } .rmd-obs-celda > .sapMLabel { width: auto !important; }
+  /* v1.176.0: en la lista principal carpeta y matraz siempre en una línea (la regla de arriba es de «Asociar fórmulas» y partía la celda) */
+  .rmd-obs-fila, .rmd-obs-celda.rmd-obs-fila { display: inline-flex !important; flex-wrap: nowrap !important; align-items: center; gap: 4px; white-space: nowrap; }
   .rmd-obs-celda .rmd-obs-barra { margin: 0 0 0 auto; gap: 3px; } .rmd-obs-celda .rmd-obs-barra button { padding: 0 6px; font-size: 12.5px; line-height: 1.5; }
   /* «Asociar fórmulas» con «Observaciones más alto»: sin los títulos vacíos de las columnas ni el margen y relleno de sobra arriba y abajo del formulario */
   .rmd-asoc-vbox.sapUiSmallMargin { margin-top: 0 !important; margin-bottom: 0 !important; }
@@ -12909,12 +12911,12 @@
     // un solo elemento raíz (el control HTML le pone su id): carpeta y, al costado, el matraz de la receta (v1.175.0)
     const h = new H({ preferDOM: false, sanitizeContent: false, content: { parts: [{ path: 'listMD>observacion' }, { path: 'listMD>mdId' }, { path: 'listMD>estadoIdRmd/contenido' }], formatter: (o, mdId, estado) => {
       const llena = !!String(o == null ? '' : o).trim();
-      return `<span class="rmd-obs-celda"><span class="rmd-obs-carpeta${llena ? '' : ' vacia'}" role="button" tabindex="0" aria-label="${llena ? 'Ver y editar las Observaciones' : 'Sin Observaciones: clic para escribir'}">${CARPETA_SVG(llena)}</span>${on('matrazreceta') ? matrazHtml(mdId, estado) : ''}</span>`; } } });
+      return `<span class="rmd-obs-celda rmd-obs-fila"><span class="rmd-obs-carpeta${llena ? '' : ' vacia'}" role="button" tabindex="0" aria-label="${llena ? 'Ver y editar las Observaciones' : 'Sin Observaciones: clic para escribir'}">${CARPETA_SVG(llena)}</span>${on('matrazreceta') ? matrazHtml(mdId, estado) : ''}</span>`; } } });
     h.data('rmdObs', '1'); return h;
   }
   // Fila de la lista desde la carpeta (el control HTML pone su id en el elemento) → { ctx, o }
   function filaDeCarpeta(el) {
-    const raiz = el && (el.closest('.rmd-obs-celda') || el), c = raiz && nucleo().byId(raiz.id), ctx = c && c.getBindingContext('listMD');
+    const raiz = el && (el.closest('.rmd-obs-fila, .rmd-obs-celda') || el), c = raiz && nucleo().byId(raiz.id), ctx = c && c.getBindingContext('listMD');
     return ctx ? { ctx, o: ctx.getObject() } : null;
   }
   let obsFlotante = null;
@@ -13056,7 +13058,34 @@
       if (el.dataset.est !== e.k) el.dataset.est = e.k; if (el.getAttribute('aria-label') !== e.tip) el.setAttribute('aria-label', e.tip);
     });
     if (MATRAZ.ventana && MATRAZ.ventana.fondo.isConnected && MATRAZ.ventana.repintarCab) MATRAZ.ventana.repintarCab();
+    matrazAutoProgramar();
   }
+  // v1.176.0 (pedido de Carlos): cada matraz de la lista se revisa solo contra SAP, sin clic, y queda verde o rojo.
+  // Los RMD visibles sin comparación en vivo de los últimos 30 min entran en una cola (3 a la vez); un error se reintenta a los 5 min.
+  const MATRAZ_AUTO = { cola: [], enCola: new Set(), activos: 0, timer: 0, PARALELO: 3, REINTENTO: 5 * 60000 };
+  function matrazAutoProgramar() { if (!MATRAZ_AUTO.timer) MATRAZ_AUTO.timer = setTimeout(() => { MATRAZ_AUTO.timer = 0; matrazAutoLlenar(); }, 700); }
+  function matrazAutoPendiente(mdId) {
+    const r = MATRAZ.res.get(mdId); if (!r) return true; if (r.revisando) return false;
+    return Date.now() - r.t >= (r.error ? MATRAZ_AUTO.REINTENTO : MATRAZ_TTL);
+  }
+  function matrazAutoLlenar() {
+    if (!on('matrazreceta') || document.hidden) return;
+    document.querySelectorAll('.rmd-matraz[data-md]').forEach((el) => {
+      const f = filaDeCarpeta(el); if (!f || !f.o || !f.o.mdId) return;
+      const o = f.o; if (!matrazAplica(o.estadoIdRmd && o.estadoIdRmd.contenido) || MATRAZ_AUTO.enCola.has(o.mdId) || !matrazAutoPendiente(o.mdId)) return;
+      MATRAZ_AUTO.enCola.add(o.mdId); MATRAZ_AUTO.cola.push(o);
+    });
+    matrazAutoCorrer();
+  }
+  function matrazAutoCorrer() {
+    while (MATRAZ_AUTO.activos < MATRAZ_AUTO.PARALELO && MATRAZ_AUTO.cola.length) {
+      const o = MATRAZ_AUTO.cola.shift(), ctrl = controladorPrincipal();
+      if (!ctrl) { MATRAZ_AUTO.enCola.delete(o.mdId); continue; }
+      MATRAZ_AUTO.activos++;
+      matrazComparar(ctrl, o, false).catch(() => {}).finally(() => { MATRAZ_AUTO.activos--; MATRAZ_AUTO.enCola.delete(o.mdId); matrazAutoCorrer(); });
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) matrazAutoProgramar(); });
   function mostrarMatrazFlotante(el) {
     const f = filaDeCarpeta(el), e = f && matrazEstado(f.o.mdId, f.o.estadoIdRmd && f.o.estadoIdRmd.contenido); if (!e) return;
     if (!obsFlotante) { obsFlotante = document.createElement('div'); obsFlotante.className = 'rmd-obs-flotante'; obsFlotante.setAttribute('role', 'tooltip'); document.body.appendChild(obsFlotante); }
