@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.173.0
+// @version      1.174.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.173.0';                                                       // mantener igual a @version
+  const VERSION = '1.174.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -9807,7 +9807,8 @@
     return Array.from({ length: n }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
   }
   // mds: MD leídos (registro o autorización en el mes) → { P1: { ing: { día: [md] }, aut: { día: [md] } }, P2: {...} }
-  // Ingresados = fecha de registro ese día (cualquier estado). Autorizados = estado Autorizado y fecha de autorización ese día.
+  // Ingresados = fecha de registro ese día y que hoy NO estén Autorizados (v1.174.0, regla de Carlos 02/12/2026: el que ya se autorizó
+  // pasó a Autorizados y no se cuenta ni se lista como ingresado). Autorizados = estado Autorizado y fecha de autorización ese día.
   function segArmarMes(mds, mes) {
     const out = { P1: { ing: {}, aut: {} }, P2: { ing: {}, aut: {} } }, vistos = { ing: new Set(), aut: new Set() };
     const poner = (k, q, dia, m, estado) => { if (vistos[q].has(m.mdId)) return; vistos[q].add(m.mdId); (out[k][q][dia] = out[k][q][dia] || []).push(Object.assign({}, m, { _estado: estado })); };
@@ -9815,7 +9816,7 @@
       const pl = plantaDe((m.sucursalId && m.sucursalId.contenido) || m.planta || ''), k = pl === 'ATE' ? 'P1' : pl === 'LIMA' ? 'P2' : ''; if (!k) return;
       const estado = String((m.estadoIdRmd && m.estadoIdRmd.contenido) || m.estado || '').trim();
       const dr = segDiaDe(m.fechaRegistro), da = segDiaDe(m.fechaAutorizacion);
-      if (dr.slice(0, 7) === mes) poner(k, 'ing', dr, m, estado);
+      if (dr.slice(0, 7) === mes && !/^autoriz/i.test(estado)) poner(k, 'ing', dr, m, estado);
       if (/^autoriz/i.test(estado) && da.slice(0, 7) === mes) poner(k, 'aut', da, m, estado);
     });
     return out;
@@ -9889,7 +9890,7 @@
       let det = '';
       if (sel && d && datosMes === m) {
         const l = d[sel.k][sel.q][sel.dia] || [], aut = sel.q === 'aut';
-        det = `<div class="rmd-sgm-det"><div class="rmd-sgm-det-cab"><b>${aut ? 'Autorizados' : 'Ingresados'} ${sel.k === 'P1' ? 'ATE (P1)' : 'LIMA (P2)'} · ${txtDia(sel.dia)}</b><span class="rmd-nota">${aut ? 'Estado Autorizado y fecha de autorización del día' : 'Fecha de registro del día'}</span><button type="button" class="rmd-sgm-x" data-cerrar-det aria-label="Cerrar detalle">×</button></div>
+        det = `<div class="rmd-sgm-det"><div class="rmd-sgm-det-cab"><b>${aut ? 'Autorizados' : 'Ingresados'} ${sel.k === 'P1' ? 'ATE (P1)' : 'LIMA (P2)'} · ${txtDia(sel.dia)}</b><span class="rmd-nota">${aut ? 'Estado Autorizado y fecha de autorización del día' : 'Fecha de registro del día · sin los que ya se autorizaron'}</span><button type="button" class="rmd-sgm-x" data-cerrar-det aria-label="Cerrar detalle">×</button></div>
           ${l.length ? tablaSap(l, aut ? 'Autorizó' : 'Registró', aut ? 'usuarioAutorizacion' : 'usuarioRegistro') : '<p class="rmd-nota">Ninguno.</p>'}</div>`;
       }
       secRmd.innerHTML = `<header class="rmd-sgm-cab"><div><h4>Seguimiento RMD</h4><p>Excel Doc. Técnica · ${esc(nomMes(m))} · P1 = ATE, P2 = LIMA. Haz clic en un número para ver sus RMD.</p></div>
