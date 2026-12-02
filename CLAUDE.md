@@ -580,6 +580,7 @@ cuenta). Escribir y responder siempre en **español**.
   lista principal «A/F» se oculta y va «Obs.» después de Planta, con una carpeta (gris si no hay Observaciones); al pasar el mouse se leen y al hacer clic se
   abre un globo junto al RMD (minimizar, cerrar, Editar → Guardar con `modificarUno` `reemplazar`, el Guardar de «Asociar fórmulas»). Probado en el portal en
   solo lectura con cortafuegos (0 escrituras) y el Guardar en 2202609013 (línea de prueba agregada y retirada; Estado sin cambios).
+- 2026-12-02, v1.170.0 (encima de la 1.169.0, pedido de CINTIA): **«Seguimiento» muestra el mes completo**. Arriba «Seguimiento RMD» (Excel Doc. Técnica): ingresados y autorizados por planta y día, sin revisados (los escribe ella en el Excel) y sin Copiar; clic en un número = sus RMD. Abajo «Seguimiento del backlog»: el cuadro «Seguimiento del mes» de Status RMD con todas sus filas, leído de `val_seguimiento_cuadro` (lo publica status-rmd al calcular el backlog, PR #183); «Copiar» = el mismo texto de «Copiar valores». Se actualiza solo (SAP cada 2 min, Status RMD cada 30 s) y «Actualizar con SAP» hace el envío a Status RMD de siempre.
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
