@@ -157,6 +157,8 @@ arbitrarios en SAP.
   «FECHA / HORA FINAL» (código 109204, p. ej. LOROPHYN NF 2202609513-16). Vale para las dos plantas y todas las etapas, también
   con otra redacción («ASIGNE(N) LOS NOMBRES DE LAS PERSONAS…»). Portal: incoherencia en la Descripción de la tabla de Pasos.
   Edición rápida, borrador y plantilla de Producción: aviso «Por retirar» con el botón «Quitar».
+- **Ingresados del día (Seguimiento): el RMD que ya se autorizó NO cuenta ni se lista como ingresado**, porque ya pasó a
+  Autorizados (Carlos, 2026-12-02, v1.174.0). Se ve solo en Autorizados, en su día de autorización.
 - Solo para el usuario CJESUSZ (`CEO_CA_USUARIOS`): los pasos de Calidad en Operaciones con tipo de dato
   pasan solos a depender del 1.er paso «CONDICIONES AMBIENTALES» (sin avisos; no es para todos).
   **Excepción (Carlos, 2026-11-30, v1.168.0): no se aplica a los oftálmicos** (sección SOLUCIONES OFTALMICAS o SOF/OFT

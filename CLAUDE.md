@@ -587,6 +587,16 @@ cuenta). Escribir y responder siempre en **español**.
   incoherencia en la Descripción (`RX_ASIGNA_PERSONAL`, `reglasDeFila`); Edición rápida / borrador / plantilla de Producción: aviso k `asignapersonal`
   «Por retirar» con «Quitar» (`RX_ASIGNA_PERSONAL_N` en `PPN.avisos`, también en `AVISOS_PRODUCCION`). Fila en `REGLAS_PLANTA.AMBAS`. Prueba `qa_repetidos.mjs`.
   1.173.0 probada en el portal en solo lectura (CLINDESS 2202608976 v3: aviso y «Quitar» en 4.1.11, nada escrito). **La siguiente versión debe ser > 1.173.0.**
+- 2026-12-02, v1.174.0 (encima de la 1.173.0; regla de Carlos): **en «Seguimiento RMD» los Ingresados del día ya no incluyen los que hoy están
+  Autorizados** (pasaron a Autorizados y se cuentan solo allí, en su día de autorización). `segArmarMes` (bloque `==SEGDIA==`), prueba `qa_seguimiento_diario.mjs`.
+  **La siguiente versión debe ser > 1.174.0.**
+- 2026-12-02, v1.175.0 (encima de la 1.174.0 «los ya autorizados no cuentan como ingresados del día»; pedido de Carlos): **matraz de la receta al costado de la
+  carpeta amarilla** (opción `matrazreceta`, misma celda «Obs.» = `celdaObs` con un solo elemento raíz `.rmd-obs-celda`). Solo en Ingresados y Autorizados: verde = la receta
+  coincide con SAP, rojo (con punto que late) = cambió en SAP, gris = aún sin revisar. El color sale de la revisión de fondo de «Cambios de recetas en SAP» (RS: hallazgos +
+  `datos.vistos[mdId]`, nuevo: RMD con todas sus recetas leídas a tiempo) o de la comparación en vivo de los últimos 30 min (`MATRAZ.res`). Clic → ventana «Receta frente a
+  SAP» (`matrazVentana`): compara en vivo (`matrazComparar` = `revisarReceta` por receta activa), muestra por receta lo diferente (`detalleRecetaHtml`) y «Sacar y meter la
+  receta» = `modificarUno(..., { previo: reasociarRecetas(solo las cambiadas, { conAutorizado }) })`, misma versión, Estado sin cambio; línea de Observaciones opcional
+  (`Reglas.lineaActualizacion`, sin marcar por defecto). Prueba `tampermonkey/pruebas/qa_matraz.py`. **La siguiente versión debe ser > 1.175.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
