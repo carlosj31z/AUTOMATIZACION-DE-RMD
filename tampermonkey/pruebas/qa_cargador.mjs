@@ -71,7 +71,7 @@ subir('rmd-ui-mejoras-cargador.user.js', CARGADOR, '2026-10-10T10:00:00Z');
 let c = cargar(); await c.listo(); await pausa(20);
 ok(listados() === 1 && JSON.stringify(bajadas()) === JSON.stringify([`${V}.js`]), `1. primera carga: 1 listado y solo baja ${V}.js (${bajadas()})`);
 ok(c.inyectados.length === 1 && c.inyectados[0].startsWith(`window.__rmdDesdeCargador = "${V}";`) && c.inyectados[0].includes(`const VERSION = '${V}';`), '1. inyecta el script con la marca __rmdDesdeCargador');
-ok(c.attrs['data-rmd-cargador'] === '1.4.0' && c.estado().actual === V && c.estado().ultima === V && !c.estado().error, `1. estado publicado ${JSON.stringify(c.estado())}`);
+ok(c.attrs['data-rmd-cargador'] === '1.4.1' && c.estado().actual === V && c.estado().ultima === V && !c.estado().error, `1. estado publicado ${JSON.stringify(c.estado())}`);
 
 // 2. otra página antes de 10 min: inyecta de la caché sin pedir nada
 pedidos = []; c = cargar(); await pausa(20);
@@ -189,6 +189,18 @@ ok(antes === 0 && c.inyectados.length === 1, '10. sin <body> todavía: inyecta e
   ghCaido = true; spCaido = true; c.revisar(); await c.listo(); await pausa(5);
   ok(/SharePoint/.test(c.estado().error) && /GitHub/.test(c.estado().error) && c.estado().ultima === V, `12. las dos caídas: error «${c.estado().error}» y sigue la guardada`);
   ghCaido = false; spCaido = false; github = null;
+}
+
+// 13. (v1.4.1) la más alta de GitHub llega cortada: se queda la guardada, nunca baja a una menor de SharePoint (caso real 1.175.0 → 1.166.0)
+{
+  github = conVersion(SCRIPT, '9.5.0'); const c = cargar(); c.revisar(); await c.listo(); await pausa(5);
+  ok(c.estado().ultima === '9.5.0', `13. guardada la 9.5.0 de GitHub (${c.estado().ultima})`);
+  github = conVersion(SCRIPT, '9.7.0').slice(0, 300000); c.revisar(); await c.listo(); await pausa(5);
+  ok(c.estado().ultima === '9.5.0', `13. GitHub ofrece la 9.7.0 pero llega cortada: sigue la 9.5.0, no baja a ${V} (${c.estado().ultima})`);
+  github = conVersion(SCRIPT, '9.7.0'); c.revisar(); await c.listo(); await pausa(5);
+  ok(c.estado().ultima === '9.7.0', `13. al reintentar llega completa: pasa a la 9.7.0 (${c.estado().ultima})`);
+  github = null; c.revisar(); await c.listo(); await pausa(5);
+  ok(c.estado().ultima === V, `13. volver atrás a propósito (se retira de GitHub) sigue funcionando: ${V} (${c.estado().ultima})`);
 }
 
 console.log(fallos.length ? `\n${fallos.length} falla(s)` : '\nTodo pasa.');

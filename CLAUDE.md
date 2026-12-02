@@ -77,6 +77,9 @@ cuenta). Escribir y responder siempre en **español**.
   el mismo cuidado: QA antes y la versión debe ser mayor que la publicada. Para volver atrás, mover `publicado` a un commit
   anterior solo funciona si SharePoint no tiene una versión mayor. Si una fuente no responde, el cargador nunca baja de
   versión. Solo llega a las PCs que ya tengan el cargador 1.3.0 (Tampermonkey lo actualiza solo desde SharePoint).
+- **Cargador 1.4.1 (2026-12-02)**: si la versión más alta ofrecida no se pudo bajar (llegó cortada o GitHub entregó otra versión que la de su
+  cabecera), se queda la guardada; antes pasaba a la siguiente de SharePoint aunque fuera menor (la 1.175.0 de GitHub falló y bajó a la 1.166.0).
+  Se publica sobrescribiendo `rmd-ui-mejoras-cargador.user.js` en MEJORAS DE INTERFAZ (su @updateURL es fijo).
 - Al publicar: el archivo se llama `<versión>.js` (p. ej. `1.106.0.js`).
   **Nunca sobrescribir ni borrar** archivos existentes; siempre una versión nueva.
   `rmd-automation interfaz publicar` sin `--subir` solo simula; con `--subir` sube.
