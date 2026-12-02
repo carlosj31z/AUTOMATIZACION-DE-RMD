@@ -858,7 +858,8 @@
   .rmd-sgm-t td.n { text-align: center; } .rmd-sgm-t td.dom { background: color-mix(in srgb, var(--rmd-apagado) 10%, transparent); } .rmd-sgm-t td.hoy { background: var(--sgm-hoy); }
   .rmd-sgm-t th.rot, .rmd-sgm-t th.pl { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--rmd-superficie); }
   .rmd-sgm-t thead th.rot, .rmd-sgm-t thead th.pl { z-index: 2; background: var(--sgm-cab); }
-  .rmd-sgm-rmd th.rot { min-width: 150px; font-weight: 600; } .rmd-sgm-rmd th.rot .pl { display: inline-block; min-width: 72px; color: var(--rmd-apagado); font-weight: 700; }
+  .rmd-sgm-rmd th.pl { min-width: 64px; font-weight: 700; vertical-align: middle; } .rmd-sgm-rmd tbody th.pl small { display: block; font-size: 11px; font-weight: 400; color: var(--rmd-apagado); }
+  .rmd-sgm-rmd th.rot { position: sticky; left: 77px; z-index: 1; min-width: 96px; font-weight: 600; } .rmd-sgm-rmd thead th.rot { z-index: 2; }
   .rmd-sgm-rmd tr.corte > * { border-top: 2px solid var(--sgm-cab); } .rmd-sgm-rmd tr.aut td.n:not(.cero):not(.fut) { font-weight: 700; }
   .rmd-sgm-rmd td.cero { color: color-mix(in srgb, var(--rmd-apagado) 55%, transparent); }
   .rmd-sgm-rmd td.n button { min-width: 22px; padding: 0 3px; border: 0; border-radius: 3px; background: none; color: var(--rmd-acento-texto); font: inherit; font-weight: 700; cursor: pointer; }
@@ -9871,7 +9872,7 @@
         return `<td class="n${claseDia(dia, hoy)}${n ? '' : ' cero'}${on ? ' sel' : ''}">${n ? `<button type="button" data-k="${k}" data-q="${q}" data-dia="${dia}" title="Ver los ${n} RMD">${n}</button>` : '0'}</td>`;
       };
       const total = (k, q) => (d ? Object.values(d[k][q]).reduce((s, l) => s + l.length, 0) : '…');
-      const filas = FILAS_RMD.map(([k, q, nom, pl], i) => `<tr class="${q}${i === 2 ? ' corte' : ''}"><th scope="row" class="rot">${i % 2 ? '' : `<span class="pl">${pl} · ${k}</span>`}${nom}</th>${dias.map((x) => celda(k, q, x)).join('')}<td class="n tot">${total(k, q)}</td></tr>`).join('');
+      const filas = FILAS_RMD.map(([k, q, nom, pl], i) => `<tr class="${q}${i === 2 ? ' corte' : ''}">${i % 2 ? '' : `<th scope="rowgroup" rowspan="2" class="pl">${pl}<small>${k}</small></th>`}<th scope="row" class="rot">${nom}</th>${dias.map((x) => celda(k, q, x)).join('')}<td class="n tot">${total(k, q)}</td></tr>`).join('');
       let det = '';
       if (sel && d && datosMes === m) {
         const l = d[sel.k][sel.q][sel.dia] || [], aut = sel.q === 'aut';
@@ -9881,7 +9882,7 @@
       secRmd.innerHTML = `<header class="rmd-sgm-cab"><div><h4>Seguimiento RMD</h4><p>Excel Doc. Técnica · ${esc(nomMes(m))} · P1 = ATE, P2 = LIMA. Haz clic en un número para ver sus RMD.</p></div>
           <span class="rmd-sgm-hora">${leyendoSap ? 'Leyendo SAP…' : sapEn && datosMes === m ? `SAP a las ${hora(sapEn)}` : ''}</span></header>
         ${errSap ? `<p class="rmd-progreso error">${esc(errSap)}</p>` : ''}
-        <div class="rmd-sgm-scroll"><table class="rmd-sgm-t rmd-sgm-rmd"><thead><tr><th scope="col" class="rot">RMD</th>${cabDias(dias, hoy)}<th scope="col" class="tot">Total</th></tr></thead><tbody>${filas}</tbody></table></div>${det}`;
+        <div class="rmd-sgm-scroll"><table class="rmd-sgm-t rmd-sgm-rmd"><thead><tr><th scope="col" class="pl">Planta</th><th scope="col" class="rot">RMD</th>${cabDias(dias, hoy)}<th scope="col" class="tot">Total</th></tr></thead><tbody>${filas}</tbody></table></div>${det}`;
     };
     // --- Seguimiento del backlog (cuadro de Status RMD) ---
     const pintarBk = () => {
