@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.170.0
+// @version      1.171.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.170.0';                                                       // mantener igual a @version
+  const VERSION = '1.171.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -1592,6 +1592,7 @@
       ['Pasos de Calidad en Operaciones: R. Por + Estado CC; sus procesos menores con tipo de dato: Edit + Estado CC (salvo los del jefe o supervisor).', 'ATE 252/252 y 759/761; LIMA 158/158 y 387/411'],
       ['En RENDIMIENTO va «CANTIDAD MUESTREADA (unidad):», nunca «MUESTRA PARA CONTROL DE CALIDAD» ni «CONTRAMUESTRA».', '252 filas con CANTIDAD MUESTREADA; 6 con el texto viejo, 0 con CONTRAMUESTRA'],
       ['RENDIMIENTO y CONDICIONES AMBIENTALES sin predecesor.', ''],
+      ['El paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS QUE LLEVARAN A CABO EL PROCESO.» (109204) no va: si está, se quita (regla de Carlos, 02/12/2026).', ''],
     ],
   };                                  // v1.158.0: predecesor automático de Calidad en Operaciones (pedido de Carlos)
   // Textos con «CONTROL DE CALIDAD» que no se alertan:
@@ -1648,6 +1649,10 @@
   // v1.147.1 (Carlos): el jefe o supervisor de la seccion (y el operario) son de Produccion: aunque el paso sea de Calidad en Operaciones
   // y el texto hable de muestreo o calidad, ese proceso menor no lleva Estado CC (caso 180904 en el paso 182861)
   const RX_RESP_PRODUCCION = /\b(JEFE|SUPERVISOR|OPERARIO|OPERADOR)\b|\bPERSONAL DE PRODUCCION\b/;
+  // v1.171.0 (regla de Carlos, 02/12): el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS QUE LLEVARAN A CABO
+  // EL PROCESO.» (109204, al final de DOCUMENTACION) NO va en los RMD: si está, se quita
+  const RX_ASIGNA_PERSONAL = /\bASIGNEN?\s+(LOS\s+)?NOMBRES?\s+DE\s+(LAS\s+)?PERSONAS?\b/;
+  const MSG_ASIGNA_PERSONAL = 'El paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS…» no va en los RMD: quítalo (regla de Carlos)';
   function reglasDeFila(f) {
     const out = [], tipo = f.tipo || '', t = SIN_ACENTOS(tipo), desc = SIN_ACENTOS(f.desc || ''), chk = f.chk || {};
     const regla = reglaCasillas(tipo, f.esPM), pl = plantaDe(f.planta);
@@ -1684,6 +1689,7 @@
     if (f.desc != null && on('detectartildes')) { const ct = [...new Set(String(f.desc).normalize('NFC').match(/\p{L}*[áéíóúàèìòùäëïöüÁÉÍÓÚÀÈÌÒÙÄËÏÖÜ]\p{L}*/gu) || [])];
       if (ct.length) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: `Lleva tilde (${ct.slice(0, 6).join(', ')}): en los pasos ninguna palabra lleva tilde` }); }
     if (f.desc != null) { const pr = palabrasRepetidas(f.desc); if (pr.length) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: `Palabra repetida seguida (${pr.map((w) => w + ' ' + w).join(', ')}): borra una` }); }
+    if (f.desc != null && !(norm(f.cant) || norm(f.um)) && RX_ASIGNA_PERSONAL.test(desc)) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: MSG_ASIGNA_PERSONAL });   // v1.171.0
     // v1.149.0 (pedido de Carlos): CC «MODIFICACION RMD ACO PLANTA 2»: en Acondicionado de LIMA se retira «Y REGISTRAR EN LA SOLAPA CORRESPONDIENTE»
     if (f.desc != null && f.etapa && f.planta && /SOLAPA/i.test(f.desc)) { try { const h = PPN.homologarTexto(f.desc, { etapa: f.etapa, planta: f.planta, solo: /^solapa/ });
       if (h.claves.length) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: h.texto ? `CC ACO Planta 2: retirar «Y REGISTRAR EN LA SOLAPA CORRESPONDIENTE». Debe decir «${h.texto}»` : `CC ACO Planta 2: retirar este ${f.esPM ? 'proceso menor' : 'paso'} («REGISTRAR EN LA SOLAPA CORRESPONDIENTE»)` }); } catch (e) { /* núcleo no disponible */ } }
@@ -17997,7 +18003,9 @@
     }
     // Avisos: id -> [{ nivel, texto, k?, usar? }]. ctx.buscador, ctx.etiquetas, ctx.docs (Map de mapaDocs), ctx.modo ('produccion': solo lo que sirve a Producción).
     // k = tipo de aviso; usar = código de un paso del catálogo que lo resuelve («Usar paso homologado»)
-    const AVISOS_PRODUCCION = new Set(['existe', 'dup', 'ceo', 'doc', 'registro', 'cant', 'rango']);
+    const AVISOS_PRODUCCION = new Set(['existe', 'dup', 'ceo', 'doc', 'registro', 'cant', 'rango', 'asignapersonal']);
+    // v1.171.0 (regla de Carlos): el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS…» no va en los RMD
+    const RX_ASIGNA_PERSONAL_N = /\bASIGNEN? (LOS )?NOMBRES? DE (LAS )?PERSONAS?\b/;
     function avisos(trabajo, ctx = {}) {
       const out = new Map(), prod = ctx.modo === 'produccion', add = (id, nivel, texto, k, usar, extra) => { let l = out.get(id); if (!l) out.set(id, (l = [])); l.push({ nivel, texto, ...(k ? { k } : {}), ...(usar ? { usar: String(usar) } : {}), ...(extra || {}) }); };
       // v1.148.2 (Carlos): el paso vigente debe ser de la misma etapa; si en el catálogo es de otra, se busca el del mismo texto en esta etapa
@@ -18014,6 +18022,7 @@
         if (!t) { add(x.id, 'error', 'Falta el texto.'); return; }
         const pr = x.insumo ? [] : palabrasRepetidas(t);
         if (pr.length) add(x.id, 'aviso', `Palabra repetida seguida (${pr.map((w) => w + ' ' + w).join(', ')}): borra una.`, 'dup');
+        if (!x.insumo && RX_ASIGNA_PERSONAL_N.test(normalizar(t))) add(x.id, 'aviso', `Por retirar: el ${esPm ? 'proceso menor' : 'paso'} «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS…» no va en los RMD (regla de Carlos). Quítalo con el botón.`, 'asignapersonal');
         const ct = x.insumo ? [] : palabrasConTilde(t);
         if (ct.length) { const ya = igualQueSap(x) && !TILDES, l = [...new Set(ct)].slice(0, 6).join(', ');
           add(x.id, ya ? 'info' : 'aviso', `${ya ? 'Ya está así en SAP: l' : 'L'}leva tilde (${l}). En los pasos ninguna palabra lleva tilde: usa «Quitar tildes».`); }
@@ -18717,7 +18726,7 @@
       if (a.exactos) return `<div class="pp-opciones">${fila(orden[0], false, true)}${orden.length > 1 ? `<details class="pp-mas"><summary>Otros ${orden.length - 1} paso${orden.length > 2 ? 's' : ''} con el mismo texto</summary>${orden.slice(1).map((c) => fila(c, false, false)).join('')}</details>` : ''}</div>`;
       return `<div class="pp-opciones"><div class="pp-op-nota">Parecidos, con texto distinto: compáralo antes de usarlo.</div>${orden.map((c) => fila(c, true, false)).join('')}</div>`;
     };
-    const htmlAvisos = (id) => (AV.get(id) || []).map((a) => `<div class="pp-aviso ${a.nivel}${a.k ? ' k-' + a.k : ''}">${a.nivel === 'error' ? '✕' : a.nivel === 'aviso' ? '⚠' : 'ℹ'} ${esc(a.texto)}${htmlOpciones(id, a) || ''}${a.usar && BUS.porCodigo(a.usar) && !htmlOpciones(id, a) ? ` <button type="button" class="pp-usar" data-a="usar-paso" data-id="${esc(id)}" data-codigo="${esc(a.usar)}" title="Reemplaza el texto por el del paso ${esc(a.usar)} del catálogo de SAP">${a.k === 'ceo' ? 'Usar paso homologado' : 'Usar el paso'} ${esc(a.usar)}</button>` : ''}${a.agregar && BUS.porCodigo(a.agregar) ? ` <button type="button" class="pp-usar" data-a="agregar-nota" data-id="${esc(id)}" data-codigo="${esc(a.agregar)}" title="Agrega el proceso menor ${esc(a.agregar)} del catálogo de SAP al final del paso">Agregar la nota al final</button>` : ''}${a.alFinal ? ` <button type="button" class="pp-usar" data-a="nota-al-final" data-id="${esc(id)}">Mover al final</button>` : ''}${a.sugerido ? ` <button type="button" class="pp-usar" data-a="usar-texto" data-id="${esc(id)}" title="${esc(a.sugerido)}">Usar el texto sugerido</button>` : ''}${a.k === 'retirar' ? ` <button type="button" class="pp-usar" data-a="quitar" data-id="${esc(id)}">Quitar</button>` : ''}${a.k === 'ceoca' && a.ca ? ` <button type="button" class="pp-usar" data-a="dep-ca" data-id="${esc(id)}" data-ca="${esc(a.ca)}">Depender de CONDICIONES AMBIENTALES</button>` : ''}</div>`).join('');
+    const htmlAvisos = (id) => (AV.get(id) || []).map((a) => `<div class="pp-aviso ${a.nivel}${a.k ? ' k-' + a.k : ''}">${a.nivel === 'error' ? '✕' : a.nivel === 'aviso' ? '⚠' : 'ℹ'} ${esc(a.texto)}${htmlOpciones(id, a) || ''}${a.usar && BUS.porCodigo(a.usar) && !htmlOpciones(id, a) ? ` <button type="button" class="pp-usar" data-a="usar-paso" data-id="${esc(id)}" data-codigo="${esc(a.usar)}" title="Reemplaza el texto por el del paso ${esc(a.usar)} del catálogo de SAP">${a.k === 'ceo' ? 'Usar paso homologado' : 'Usar el paso'} ${esc(a.usar)}</button>` : ''}${a.agregar && BUS.porCodigo(a.agregar) ? ` <button type="button" class="pp-usar" data-a="agregar-nota" data-id="${esc(id)}" data-codigo="${esc(a.agregar)}" title="Agrega el proceso menor ${esc(a.agregar)} del catálogo de SAP al final del paso">Agregar la nota al final</button>` : ''}${a.alFinal ? ` <button type="button" class="pp-usar" data-a="nota-al-final" data-id="${esc(id)}">Mover al final</button>` : ''}${a.sugerido ? ` <button type="button" class="pp-usar" data-a="usar-texto" data-id="${esc(id)}" title="${esc(a.sugerido)}">Usar el texto sugerido</button>` : ''}${a.k === 'retirar' || a.k === 'asignapersonal' ? ` <button type="button" class="pp-usar" data-a="quitar" data-id="${esc(id)}">Quitar</button>` : ''}${a.k === 'ceoca' && a.ca ? ` <button type="button" class="pp-usar" data-a="dep-ca" data-id="${esc(id)}" data-ca="${esc(a.ca)}">Depender de CONDICIONES AMBIENTALES</button>` : ''}</div>`).join('');
     const htmlComentario = (x) => (x.comentario ? `<div class="pp-coment"><b>Comentario:</b> ${esc(x.comentario)}</div>` : '');
     const htmlAntes = (x, b) => (b && !x.quitado && cambiado(x, b) ? `<div class="pp-antes">Antes: ${esc(b.texto)}${b.codigo ? ` (paso ${esc(b.codigo)})` : ''}</div>` : '');
     function htmlRango(x) {
@@ -21786,7 +21795,7 @@ button.pp-dt-c { font: inherit; line-height: 16px; } .pp-dt-c.pp-dt-btn { cursor
     // v1.134.0 (pedido de Carlos): filtros para revisar por partes y lo que Producción indicó que se anota en cada paso nuevo
     const avDe = (c) => [c.id, ...(c.pm || []).map((m) => m.id)].flatMap((id) => (an.avisos.get(id) || []).filter((a) => a.nivel !== 'info'));
     const marcasF = (c) => { const l = avDe(c), f = []; if (c.nuevo || (c.pm || []).some((m) => m.nuevo)) f.push('f-nuevo'); if (l.length) f.push('f-aviso'); if (c.comentario) f.push('f-com');
-      if (l.some((a) => a.k === 'ceo')) f.push('f-ceo'); if (l.some((a) => a.k === 'doc')) f.push('f-doc'); if (l.some((a) => a.k === 'homolog' || a.k === 'terminos' || a.k === 'retirar')) f.push('f-homolog'); return f; };
+      if (l.some((a) => a.k === 'ceo')) f.push('f-ceo'); if (l.some((a) => a.k === 'doc')) f.push('f-doc'); if (l.some((a) => a.k === 'homolog' || a.k === 'terminos' || a.k === 'retirar' || a.k === 'asignapersonal')) f.push('f-homolog'); return f; };
     const cuentaF = (f) => an.cambios.filter((c) => marcasF(c).includes(f)).length;
     const filtros = an.cambios.length > 4 ? `<div class="rmd-pp-filtros" role="toolbar" aria-label="Ver por partes">${[['', `Todos (${an.cambios.length})`], ['nuevo', `★ Pasos nuevos (${cuentaF('f-nuevo')})`], ['aviso', `⚠ Con avisos (${cuentaF('f-aviso')})`], ['ceo', `Calidad en Operaciones (${cuentaF('f-ceo')})`], ['doc', `Documentos vencidos (${cuentaF('f-doc')})`], ['homolog', `Por homologar (${cuentaF('f-homolog')})`], ['com', `Comentarios de Producción (${cuentaF('f-com')})`]]
       .map(([k, t]) => `<button type="button" data-pf="${k}"${k ? (cuentaF('f-' + k) ? '' : ' disabled') : ' class="activo"'}>${t}</button>`).join('')}</div>` : '';

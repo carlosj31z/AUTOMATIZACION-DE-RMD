@@ -136,5 +136,27 @@ ok('copia de lote no se marca como repetido', !/Paso repetido/.test(((PPN.avisos
   ok('portal: otra cantidad de insumo = otro contenido', !igual(B.map(clavePm), C.map(clavePm)));
 }
 
+// v1.171.0 (regla de Carlos): el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES…» no va en los RMD
+{
+  const ASIG = 'SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS QUE LLEVARAN A CABO EL PROCESO.';
+  const t3 = { estructuras: [{ estructuraId: 'E', nombre: '4.- PROCEDIMIENTO', etiquetas: [{ etiquetaId: 'D', nombre: 'DOCUMENTACION', pasos: [
+    { id: 'a1', codigo: '108000', texto: 'VERIFICAR LA ORDEN DE FABRICACION.', tipo: 442, pm: [] },
+    { id: 'a2', codigo: '109204', texto: ASIG, tipo: 442, pm: [] },
+    { id: 'a3', codigo: '0', texto: 'Solicitar al jefe o supervisor de turno asigne los nombres de las personas que llevarán a cabo el proceso', tipo: 442, nuevo: true, pm: [] },
+    { id: 'a4', codigo: '35471', texto: 'FECHA / HORA FINAL:', tipo: 436, pm: [] }] }] }] };
+  for (const modo of [undefined, 'produccion']) {
+    const av3 = PPN.avisos(t3, { dt: true, modo }), k = (id) => (av3.get(id) || []).map((x) => x.k);
+    ok(`asignar personal: 109204 por retirar (${modo || 'DOC'})`, k('a2').includes('asignapersonal'), JSON.stringify(av3.get('a2')));
+    ok(`asignar personal: otra redacción con tildes también (${modo || 'DOC'})`, k('a3').includes('asignapersonal'), JSON.stringify(av3.get('a3')));
+    ok(`asignar personal: los demás pasos sin ese aviso (${modo || 'DOC'})`, !k('a1').includes('asignapersonal') && !k('a4').includes('asignapersonal'));
+  }
+  const i = fuente.indexOf('  const CHK = ['), j = fuente.indexOf('  function reglasDeFila(f) {'), kk = fuente.indexOf('\n  }\n', j) + 4;
+  const reglas = new Function('norm', 'on', 'SIN_ACENTOS', fuente.slice(i, kk) + '\nreturn reglasDeFila;')((t) => (t || '').replace(/\s+/g, ' ').trim(), () => false, (t) => String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));
+  const r1 = reglas({ esPM: false, tipo: 'Realizado por', desc: ASIG, chk: { 'R. POR': true } });
+  ok('portal: el paso de asignar personal se marca para quitarlo', r1.some((x) => x.col === 'DESCRIPCION' && /no va en los RMD/.test(x.msg)), JSON.stringify(r1));
+  const r2 = reglas({ esPM: false, tipo: 'Realizado por', desc: 'VERIFICAR LA ORDEN DE FABRICACION.', chk: { 'R. POR': true } });
+  ok('portal: otro paso no se marca', !r2.some((x) => /no va en los RMD/.test(x.msg)), JSON.stringify(r2));
+}
+
 console.log(fallas ? `\n${fallas} falla(s)` : '\nTodo bien');
 process.exit(fallas ? 1 : 0);

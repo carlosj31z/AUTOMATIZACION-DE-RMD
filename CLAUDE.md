@@ -581,6 +581,11 @@ cuenta). Escribir y responder siempre en **español**.
   abre un globo junto al RMD (minimizar, cerrar, Editar → Guardar con `modificarUno` `reemplazar`, el Guardar de «Asociar fórmulas»). Probado en el portal en
   solo lectura con cortafuegos (0 escrituras) y el Guardar en 2202609013 (línea de prueba agregada y retirada; Estado sin cambios).
 - 2026-12-02, v1.170.0 (encima de la 1.169.0, pedido de CINTIA): **«Seguimiento» muestra el mes completo**. Arriba «Seguimiento RMD» (Excel Doc. Técnica): ingresados y autorizados por planta y día, sin revisados (los escribe ella en el Excel) y sin Copiar; clic en un número = sus RMD. Abajo «Seguimiento del backlog»: el cuadro «Seguimiento del mes» de Status RMD con todas sus filas, leído de `val_seguimiento_cuadro` (lo publica status-rmd al calcular el backlog, PR #183); «Copiar» = el mismo texto de «Copiar valores». Se actualiza solo (SAP cada 2 min, Status RMD cada 30 s) y «Actualizar con SAP» hace el envío a Status RMD de siempre.
+- 2026-12-02, v1.171.0 (encima de la 1.170.0): **regla de Carlos: el paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS
+  PERSONAS QUE LLEVARAN A CABO EL PROCESO.» (109204, al final de DOCUMENTACION) no va en los RMD: si está, se quita.** Tabla de Pasos del portal:
+  incoherencia en la Descripción (`RX_ASIGNA_PERSONAL`, `reglasDeFila`); Edición rápida / borrador / plantilla de Producción: aviso k `asignapersonal`
+  «Por retirar» con «Quitar» (`RX_ASIGNA_PERSONAL_N` en `PPN.avisos`, también en `AVISOS_PRODUCCION`). Fila en `REGLAS_PLANTA.AMBAS`. Prueba `qa_repetidos.mjs`.
+  **La siguiente versión debe ser > 1.171.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
