@@ -572,6 +572,14 @@ cuenta). Escribir y responder siempre en **español**.
   predecesor sugerido en la Edición rápida. En los oftálmicos el muestreo de Calidad en Operaciones depende del ENRASE MEDIANTE METODO POR PESO. Probado en el
   portal en solo lectura (`__rmdStats.ceoCa`: 2202609552 oftálmico 0 cambios; 2202609551 LIQUIDOS sigue). Prueba `qa_ceo_condiciones.mjs`. Publicada en
   `publicado` el 2026-11-30 (commit 45faf2a, incluye la 1.167.0). **La siguiente versión debe ser > 1.168.0.**
+- 2026-12-02, v1.169.0 (encima de la 1.168.0, pedido de CINTIA): **«Mis movimientos» pasa a «Seguimiento»** (menú Exportar y paleta): eliges el día y
+  muestra los dos frentes que ella reporta: (1) Excel «Seguimiento diario Doc. Técnica», filas 5 a 10 (ingresados = Fecha de registro del día; autorizados =
+  Estado Autorizado y Fecha de autorización del día; revisados a mano; P1 = ATE, P2 = LIMA) y (2) autorizados del backlog y de solicitudes del mes de ese día,
+  leídos de `val_backlog_autorizados` de Status RMD (no se recalculan). «Copiar» copia solo los números; el detalle es informativo. Bloque `==SEGDIA==`,
+  prueba `qa_seguimiento_diario.mjs`. Las funciones de «Mis movimientos» siguen (las usa Seguimiento CC). **Carpeta amarilla** (opción `carpetaobs`): en la
+  lista principal «A/F» se oculta y va «Obs.» después de Planta, con una carpeta (gris si no hay Observaciones); al pasar el mouse se leen y al hacer clic se
+  abre un globo junto al RMD (minimizar, cerrar, Editar → Guardar con `modificarUno` `reemplazar`, el Guardar de «Asociar fórmulas»). Probado en el portal en
+  solo lectura con cortafuegos (0 escrituras) y el Guardar en 2202609013 (línea de prueba agregada y retirada; Estado sin cambios).
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.168.0
+// @version      1.169.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.168.0';                                                       // mantener igual a @version
+  const VERSION = '1.169.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -36,6 +36,7 @@
     ['sesion', 'Mantener la sesión abierta', 'Pulsa «Continuar trabajando» por ti y evita el error del refresco automático al volver.'],
     ['orbes', 'Indicador de espera', 'Tres puntos animados al cargar todas las OP y al preparar reportes en Excel.'],
     ['barrafiltros', 'Barra de filtros compacta', 'Todos los filtros en una sola fila; «Restablecer» como el ícono de quitar filtros de SAP.'],
+    ['carpetaobs', 'Carpeta amarilla (Observaciones)', 'En la lista principal, la columna «A/F» se cambia por «Observaciones» (después de Planta) con una carpeta amarilla: al pasar el mouse se leen las Observaciones y al hacer clic se pueden editar y guardar.'],
     ['fase', 'Columna «Fase»', 'Tomada de la 1.ª línea de Observaciones (F1 = Fase 1, F1R = Fase 1 R…).'],
     ['buscarequipo', 'Filtro «Equipo»', 'Muestra los master que tienen un equipo, instrumento, utensilio o agrupador.'],
     ['revisor', 'Destinatarios de la revisión', 'Nombre del jefe y del gerente en «Producción Estatus».'],
@@ -87,7 +88,7 @@
     ['ordenest', 'Orden de las estructuras', 'Lo compara con los últimos RMD autorizados de la misma sección y etapa.'],
     ['exportar', 'Menú Exportar', 'Exportado original con «Producción Estado» y los demás reportes.'],
     ['equipos', 'Equipos por master', 'Excel de todos los master con sus equipos, instrumentos y materiales.'],
-    ['mismov', 'Mis movimientos', 'En el menú Exportar: los RMD en los que hiciste algún movimiento en SAP (hoy por defecto, o entre dos fechas) con su status de hoy (Ingresado, Autorizado o Suspendido), y su Excel.'],
+    ['mismov', 'Seguimiento', 'En el menú Exportar: lo que se reporta del día elegido. Excel «Seguimiento diario Doc. Técnica» (filas 5 a 10: ingresados, autorizados y revisados de P1 y P2) y los autorizados del backlog y de solicitudes del mes de Status RMD, con su detalle; «Copiar» copia solo los números.'],
     ['vbversiones', 'V°B° última vs. penúltima', 'En el menú Exportar: Excel de los RMD trabajados en un mes (Ate y Lima) con los V°B° de su última versión frente a la penúltima, la diferencia y un resumen por planta y etapa (como el comando vb-mes).'],
     ['ultimaversion', 'Última versión de cada master', 'Excel de los Autorizados, Ingresados y Suspendidos (su última versión) con sus Observaciones y un resumen por producto.'],
     ['indicadores', 'Indicadores del mes', 'Excel del mes con sus tablas dinámicas.'],
@@ -804,6 +805,45 @@
     background: color-mix(in srgb, currentColor 9%, transparent); font: 600 12px/16px var(--rmd-fuente); letter-spacing: .1px; white-space: nowrap; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
   .rmd-estado-punto { position: relative; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
   .rmd-estado-sub { padding-left: 7px; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); font-weight: 400; font-size: 12.5px; opacity: .85; }
+  /* Carpeta amarilla (Observaciones) en la lista principal */
+  .rmd-obs-carpeta { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; border-radius: 4px; cursor: pointer; vertical-align: middle; }
+  .rmd-obs-carpeta:hover, .rmd-obs-carpeta:focus-visible { background: color-mix(in srgb, var(--rmd-acento) 14%, transparent); outline: none; }
+  .rmd-obs-carpeta.vacia svg { filter: grayscale(1); opacity: .45; }
+  .rmd-obs-flotante { position: fixed; z-index: 100000; max-width: 460px; min-width: 220px; padding: 8px 10px; border: 1px solid var(--rmd-borde); border-radius: 6px; background: var(--rmd-superficie); color: var(--rmd-texto);
+    box-shadow: 0 6px 20px rgba(0,0,0,.25); font: 13px/1.4 var(--rmd-fuente); pointer-events: none; }
+  .rmd-obs-flotante-cab { font-weight: 700; margin-bottom: 4px; } .rmd-obs-flotante-txt { white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: hidden; }
+  .rmd-obs-flotante-pie { margin-top: 6px; font-size: 12px; color: var(--rmd-apagado); }
+  .rmd-obs-globo { position: fixed; z-index: 100001; width: 440px; max-width: calc(100vw - 16px); border: 1px solid var(--rmd-borde); border-radius: 10px; background: var(--rmd-superficie); color: var(--rmd-texto);
+    box-shadow: 0 12px 32px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.12); font: 13px/1.45 var(--rmd-fuente); animation: rmd-obs-entra .16s ease-out; }
+  @keyframes rmd-obs-entra { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+  .rmd-obs-globo::before { content: ""; position: absolute; top: -7px; left: calc(var(--rmd-flecha, 30px) - 7px); width: 12px; height: 12px; background: var(--rmd-superficie); border-left: 1px solid var(--rmd-borde); border-top: 1px solid var(--rmd-borde); transform: rotate(45deg); }
+  .rmd-obs-globo.arriba::before { top: auto; bottom: -7px; transform: rotate(225deg); }
+  .rmd-obs-globo.rmd-obs-globo-aviso { animation: rmd-obs-aviso .3s ease-in-out 2; }
+  @keyframes rmd-obs-aviso { 50% { transform: translateX(4px); } }
+  .rmd-obs-globo-cab { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px 8px 9px 12px; border-bottom: 1px solid var(--rmd-borde); border-radius: 10px 10px 0 0; background: color-mix(in srgb, #FFC83D 10%, var(--rmd-superficie)); }
+  .rmd-obs-globo.min .rmd-obs-globo-cab { border-bottom: 0; border-radius: 10px; } .rmd-obs-globo.min .rmd-obs-globo-cuerpo { display: none; }
+  .rmd-obs-globo-ico { flex: 0 0 auto; display: inline-flex; } .rmd-obs-globo-tit { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .rmd-obs-globo-sub { color: var(--rmd-apagado); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rmd-obs-globo-x { flex: 0 0 26px; width: 26px; height: 26px; border: 0; border-radius: 5px; background: transparent; color: var(--rmd-apagado); font: 600 17px/1 var(--rmd-fuente); cursor: pointer; }
+  .rmd-obs-globo-x:hover, .rmd-obs-globo-x:focus-visible { background: color-mix(in srgb, var(--rmd-texto) 10%, transparent); color: var(--rmd-texto); outline: none; }
+  .rmd-obs-globo-cuerpo { padding: 10px 12px 10px; }
+  .rmd-obs-globo [hidden] { display: none !important; }
+  .rmd-obs-globo-txt { white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; padding: 8px 10px; border-left: 3px solid #FFC83D; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--rmd-texto) 4%, transparent); }
+  .rmd-obs-globo-ed { box-sizing: border-box; width: 100%; min-height: 170px; padding: 8px; border: 1px solid var(--rmd-acento); border-radius: 4px; background: var(--rmd-cabecera); color: var(--rmd-texto); font: 13px/1.45 var(--rmd-fuente); resize: vertical; }
+  .rmd-obs-globo .rmd-progreso:empty { display: none; } .rmd-obs-globo .rmd-progreso { margin: 6px 0 0; }
+  .rmd-obs-globo-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; } .rmd-obs-globo-acc { display: inline-flex; gap: 6px; }
+  .rmd-obs-editor .rmd-obs-ed-txt { box-sizing: border-box; width: 100%; min-height: 200px; padding: 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: var(--rmd-cabecera); color: var(--rmd-texto); font: 13px/1.45 var(--rmd-fuente); resize: vertical; }
+  .rmd-obs-editor .rmd-obs-ed-prod { margin: 0 0 8px; }
+  /* Seguimiento (reporte diario) */
+  .rmd-seg-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 10px; } .rmd-seg-dia label { display: inline-flex; align-items: center; gap: 6px; }
+  .rmd-seg-frente { border: 1px solid var(--rmd-borde); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+  .rmd-seg-frente-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .rmd-seg-frente-cab h4 { margin: 0; font: 700 14px var(--rmd-fuente); }
+  .rmd-seg-num { border-collapse: collapse; font-size: 13px; } .rmd-seg-num th, .rmd-seg-num td { padding: 3px 10px; border-bottom: 1px solid var(--rmd-borde); text-align: left; }
+  .rmd-seg-num td.n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 48px; } .rmd-seg-num tr.sep td, .rmd-seg-num tr.sep th { border-top: 2px solid var(--rmd-borde); }
+  .rmd-seg-num input { width: 56px; padding: 2px 4px; text-align: right; border: 1px solid var(--rmd-borde-campo); border-radius: 3px; background: var(--rmd-cabecera); color: var(--rmd-texto); font: inherit; font-weight: 700; }
+  .rmd-seg-det { margin-top: 8px; } .rmd-seg-det summary { cursor: pointer; color: var(--rmd-acento-texto); font-size: 13px; }
+  .rmd-seg-det table { margin-top: 6px; font-size: 12.5px; }
   /* Mis movimientos */
   .rmd-mismov-fechas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 0; } .rmd-mismov-fechas label { display: inline-flex; align-items: center; gap: 6px; }
   .rmd-mismov-atajos { font-size: 13px; color: var(--rmd-apagado); }
@@ -9703,6 +9743,141 @@
     buscar();
   }
   window.__rmdStats.abrirMisMovimientos = abrirMisMovimientos;   // pruebas
+  // ---- Seguimiento (v1.169.0, pedido de CINTIA): en lugar de «Mis movimientos», los dos frentes que se reportan cada día ----
+  // 1) Excel «Seguimiento diario Doc. Técnica», filas 5 a 10: RMD ingresados (Fecha de registro = el día), autorizados (Estado Autorizado y
+  //    Fecha de autorización = el día) y revisados (a mano), de P1 = ATE y P2 = LIMA, como se saca del exportado de SAP.
+  // 2) Seguimiento del backlog de Status RMD: los autorizados de ese día del backlog y de solicitudes del mes, tal como los guardó la página
+  //    (clave val_backlog_autorizados; no se recalculan aquí). «Copiar» copia solo los números; el detalle es informativo.
+  // ==SEGDIA-INICIO==
+  // Día de calendario de una fecha de SAP: sin hora (00:00:00 UTC) es ese día; con hora, el día en la hora local.
+  function segDiaDe(v) {
+    const d = v instanceof Date ? v : v ? new Date(v) : null; if (!d || isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2, '0'), soloDia = d.getUTCHours() + d.getUTCMinutes() + d.getUTCSeconds() === 0;
+    return soloDia ? `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}` : `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  // Día de una fecha de Status RMD (como dayjs: «AAAA-MM-DD» es ese día; con hora, el día local).
+  function segDiaStatus(v) {
+    const t = String(v || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    const d = new Date(t); if (isNaN(d)) return ''; const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  // mds: MD leídos (registro o autorización cerca del día) → { P1: { ing, aut }, P2: {...} } con las listas de cada número
+  function segArmarDiario(mds, dia) {
+    const out = { P1: { ing: [], aut: [] }, P2: { ing: [], aut: [] } }, vistos = { ing: new Set(), aut: new Set() };
+    (mds || []).forEach((m) => {
+      const pl = plantaDe((m.sucursalId && m.sucursalId.contenido) || m.planta || ''), k = pl === 'ATE' ? 'P1' : pl === 'LIMA' ? 'P2' : ''; if (!k) return;
+      const estado = String((m.estadoIdRmd && m.estadoIdRmd.contenido) || m.estado || '').trim();
+      if (segDiaDe(m.fechaRegistro) === dia && !vistos.ing.has(m.mdId)) { vistos.ing.add(m.mdId); out[k].ing.push(Object.assign({}, m, { _estado: estado })); }
+      if (/^autoriz/i.test(estado) && segDiaDe(m.fechaAutorizacion) === dia && !vistos.aut.has(m.mdId)) { vistos.aut.add(m.mdId); out[k].aut.push(Object.assign({}, m, { _estado: estado })); }
+    });
+    return out;
+  }
+  // autAcum (Status RMD) → { P1: { bk: [], mes: [] }, P2: {...} } de los autorizados de ese día
+  function segArmarBacklog(autAcum, dia) {
+    const out = { P1: { bk: [], mes: [] }, P2: { bk: [], mes: [] } };
+    Object.entries(autAcum || {}).forEach(([k, a]) => {
+      if (!a || !out[a.p] || segDiaStatus(a.fa) !== dia) return;
+      out[a.p][a.org === 'SOLICITUD DEL MES' ? 'mes' : 'bk'].push(Object.assign({ k }, a));
+    });
+    return out;
+  }
+  // Copias (solo números, uno por línea): filas 5 a 10 del Excel y, del backlog, ATE (backlog, solicitudes) y LIMA (backlog, solicitudes)
+  const segCopiaDiario = (d, rev) => [d.P1.ing.length, d.P1.aut.length, rev.P1, d.P2.ing.length, d.P2.aut.length, rev.P2].map((x) => (x === '' || x == null ? '' : String(x))).join('\r\n');
+  const segCopiaBacklog = (b) => [b.P1.bk.length, b.P1.mes.length, b.P2.bk.length, b.P2.mes.length].join('\r\n');
+  // ==SEGDIA-FIN==
+  async function segLeerAutorizadosStatus() {
+    const r = await fetch(`${ACU_SUPABASE}?key=eq.val_backlog_autorizados&select=value,updated_at`, { headers: acuCabeceras() });
+    if (!r.ok) throw new Error('Status RMD respondió ' + r.status);
+    const fila = (await r.json())[0]; if (!fila) return { aut: {}, en: null };
+    let v = fila.value;
+    if (v && typeof v === 'object' && typeof v.__gz === 'string') {
+      const bin = atob(v.__gz), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      v = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    }
+    return { aut: v && typeof v === 'object' && !Array.isArray(v) ? v : {}, en: fila.updated_at ? new Date(fila.updated_at) : null };
+  }
+  async function segLeerDia(modelo, dia) {
+    const F = sap.ui.require('sap/ui/model/Filter') || sap.ui.model.Filter, [a, m, d] = dia.split('-').map(Number);
+    // un día antes y uno después: las fechas sin hora vienen en UTC; el día exacto se decide con segDiaDe
+    const d0 = new Date(a, m - 1, d - 1), d1 = new Date(a, m - 1, d + 2);
+    const rango = (c) => new F({ filters: [new F(c, 'GE', d0), new F(c, 'LT', d1)], and: true });
+    const params = { $expand: 'estadoIdRmd,sucursalId', $select: 'mdId,codigo,codigoSolicitud,version,descripcion,nivelTxt,fechaRegistro,usuarioRegistro,fechaAutorizacion,usuarioAutorizacion,estadoIdRmd/contenido,sucursalId/contenido' };
+    const [reg, aut] = await Promise.all([leerTodoDe(modelo, 'MD', [rango('fechaRegistro')], params), leerTodoDe(modelo, 'MD', [rango('fechaAutorizacion')], params)]);
+    return segArmarDiario(reg.concat(aut), dia);
+  }
+  async function abrirSeguimiento() {
+    const modelo = modeloListaPrincipal(); if (!modelo) { toast('Abre la lista "Configuración Manufactura Digital" para ver el seguimiento.', true); return; }
+    if (document.querySelector('.rmd-seguimiento')) return;
+    const CLAVE_REV = 'rmdSeguimientoRevisados', leerRev = () => { try { return JSON.parse(localStorage.getItem(CLAVE_REV)) || {}; } catch (e) { return {}; } };
+    const dd2 = (n) => String(n).padStart(2, '0'), iso = (x) => `${x.getFullYear()}-${dd2(x.getMonth() + 1)}-${dd2(x.getDate())}`, hoy = new Date();
+    const txtDia = (t) => `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)}`;
+    let trabajando = false, diario = null, backlog = null, statusEn = null, errDiario = '', errBacklog = '';
+    const v = ventana('Seguimiento', { reporte: true, cancelar: () => { if (!trabajando) v.cerrar(); } });
+    v.fondo.querySelector('.rmd-modal').classList.add('rmd-seguimiento');
+    v.cuerpo.innerHTML = `<div class="rmd-seg-dia"><label>Día a reportar <input type="date" class="rmd-seg-fecha" value="${iso(hoy)}"></label>
+        <span class="rmd-mismov-atajos"><button type="button" class="rmd-link" data-r="hoy">Hoy</button> · <button type="button" class="rmd-link" data-r="ayer">Ayer</button></span></div>
+      <p class="rmd-progreso"></p><div class="rmd-seg-res"></div>`;
+    const $ = (sel) => v.cuerpo.querySelector(sel), prog = $('.rmd-progreso'), caja = $('.rmd-seg-res');
+    const avance = (t, error) => { setTxt(prog, t); prog.classList.toggle('error', !!error); };
+    const dia = () => $('.rmd-seg-fecha').value;
+    const rev = () => { const r = leerRev()[dia()] || {}; return { P1: r.P1 != null ? r.P1 : '', P2: r.P2 != null ? r.P2 : '' }; };
+    const guardarRev = (k, val) => { const t = leerRev(), d = dia(); t[d] = Object.assign({}, t[d], { [k]: val }); Object.keys(t).sort().slice(0, -60).forEach((x) => delete t[x]); try { localStorage.setItem(CLAVE_REV, JSON.stringify(t)); } catch (e) { /* sin almacenamiento */ } };
+    const rmd = (x) => `<button type="button" class="rmd-link" data-cod="${esc(x.codigo || x.cod || '')}" data-ver="${esc(x.version != null ? x.version : x.ver || '')}">${esc(x.codigo || x.cod || x.codigoSolicitud || x.sol || '—')}</button>`;
+    const tablaSap = (lista, quien, fecha) => !lista.length ? '<p class="rmd-nota">Ninguno.</p>' : `<table class="rmd-tabla"><thead><tr><th>RMD</th><th>Versión</th><th>Producto</th><th>Etapa</th><th>Status de hoy</th><th>${quien}</th></tr></thead><tbody>${lista.map((x) =>
+      `<tr><td class="rmd-nowrap">${rmd(x)}</td><td>${esc(x.version)}</td><td>${esc(String(x.descripcion || '').trim())}</td><td>${esc(x.nivelTxt || '')}</td><td class="rmd-nowrap">${esc(x._estado)}</td><td class="rmd-nowrap" title="${esc(x[fecha + 'U'] || '')}">${esc(usuarioVisible(x[fecha] || ''))}</td></tr>`).join('')}</tbody></table>`;
+    const tablaBk = (lista) => !lista.length ? '<p class="rmd-nota">Ninguno.</p>' : `<table class="rmd-tabla"><thead><tr><th>RMD</th><th>Versión</th><th>Producto</th><th>Etapa</th><th>Autorizado</th></tr></thead><tbody>${lista.map((x) =>
+      `<tr><td class="rmd-nowrap">${rmd(x)}</td><td>${esc(x.ver != null ? x.ver : '')}</td><td>${esc(x.d || '')}</td><td>${esc(x.et || '')}</td><td class="rmd-nowrap">${esc(x.como === 'A mano' ? 'A mano' : 'En SAP')}${x.q ? ' · ' + esc(usuarioVisible(x.q)) : ''}</td></tr>`).join('')}</tbody></table>`;
+    const pintar = () => {
+      const r = rev(), ok = (x) => x && !trabajando;
+      const ing = (k) => (diario ? diario[k].ing.map((x) => Object.assign(x, { usuarioRegistroU: x.usuarioRegistro })) : []);
+      const filaN = (t, n, cls) => `<tr${cls ? ` class="${cls}"` : ''}><th scope="row">${t}</th><td class="n">${n}</td></tr>`;
+      const n = (k, q) => (diario ? diario[k][q].length : '…');
+      const det = (k, pl) => !diario ? '' : `<details class="rmd-seg-det"><summary>Detalle ${pl}: ${diario[k].ing.length} ingresados, ${diario[k].aut.length} autorizados</summary>
+          <p><b>Ingresados</b> (Fecha de registro ${txtDia(dia())})</p>${tablaSap(ing(k), 'Registró', 'usuarioRegistro')}
+          <p><b>Autorizados</b> (Estado Autorizado y Fecha de autorización ${txtDia(dia())})</p>${tablaSap(diario[k].aut, 'Autorizó', 'usuarioAutorizacion')}</details>`;
+      const bn = (k, q) => (backlog ? backlog[k][q].length : '…');
+      caja.innerHTML = `<section class="rmd-seg-frente"><div class="rmd-seg-frente-cab"><h4>Seguimiento diario (Excel Doc. Técnica, filas 5 a 10)</h4><button type="button" class="rmd-btn" data-copiar="diario"${ok(diario) ? '' : ' disabled'} title="Copia solo los 6 números, uno debajo del otro: pégalos en la fila 5 de la columna del día">Copiar</button></div>
+          ${errDiario ? `<p class="rmd-progreso error">${esc(errDiario)}</p>` : ''}
+          <table class="rmd-seg-num"><tbody>${filaN('RMD ingresados P1', n('P1', 'ing'))}${filaN('RMD autorizados P1', n('P1', 'aut'))}<tr><th scope="row">RMD revisados P1</th><td class="n"><input type="number" min="0" step="1" data-rev="P1" value="${esc(r.P1)}" aria-label="RMD revisados P1"></td></tr>
+            ${filaN('RMD ingresados P2', n('P2', 'ing'), 'sep')}${filaN('RMD autorizados P2', n('P2', 'aut'))}<tr><th scope="row">RMD revisados P2</th><td class="n"><input type="number" min="0" step="1" data-rev="P2" value="${esc(r.P2)}" aria-label="RMD revisados P2"></td></tr></tbody></table>
+          <p class="rmd-nota">P1 = ATE, P2 = LIMA. Los revisados se escriben a mano.</p>${det('P1', 'ATE (P1)')}${det('P2', 'LIMA (P2)')}</section>
+        <section class="rmd-seg-frente"><div class="rmd-seg-frente-cab"><h4>Seguimiento del backlog (Status RMD)</h4><button type="button" class="rmd-btn" data-copiar="backlog"${ok(backlog) ? '' : ' disabled'} title="Copia solo los 4 números, uno debajo del otro">Copiar</button></div>
+          ${errBacklog ? `<p class="rmd-progreso error">${esc(errBacklog)}</p>` : ''}
+          <table class="rmd-seg-num"><tbody>${filaN('ATE · Autorizados del backlog', bn('P1', 'bk'))}${filaN('ATE · Autorizados de solicitudes del mes', bn('P1', 'mes'))}
+            ${filaN('LIMA · Autorizados del backlog', bn('P2', 'bk'), 'sep')}${filaN('LIMA · Autorizados de solicitudes del mes', bn('P2', 'mes'))}</tbody></table>
+          <p class="rmd-nota">Los mismos de la columna ${txtDia(dia()).slice(0, 5)} de «Seguimiento del mes» en Status RMD${statusEn ? ` (actualizado el ${fechaHoraCorta(statusEn)})` : ''}. Si falta alguno de hoy, abre Status RMD para que se actualice.</p>
+          ${backlog ? ['P1', 'P2'].map((k) => `<details class="rmd-seg-det"><summary>Detalle ${k === 'P1' ? 'ATE' : 'LIMA'}: ${backlog[k].bk.length} del backlog, ${backlog[k].mes.length} de solicitudes del mes</summary>
+            <p><b>Del backlog</b></p>${tablaBk(backlog[k].bk)}<p><b>De solicitudes del mes</b></p>${tablaBk(backlog[k].mes)}</details>`).join('') : ''}</section>`;
+    };
+    const buscar = async () => {
+      if (!dia()) { avance('Elige el día.', true); return; }
+      trabajando = true; diario = null; backlog = null; errDiario = ''; errBacklog = ''; statusEn = null; pintar(); avance(`Leyendo SAP y Status RMD del ${txtDia(dia())}…`);
+      const d = dia();
+      await Promise.all([
+        segLeerDia(modelo, d).then((x) => { if (dia() === d) diario = x; }).catch((e) => { errDiario = 'No se pudo leer SAP: ' + (e.message || e); }),
+        segLeerAutorizadosStatus().then((x) => { if (dia() === d) { backlog = segArmarBacklog(x.aut, d); statusEn = x.en; } }).catch((e) => { errBacklog = 'No se pudo leer Status RMD: ' + (e.message || e); }),
+      ]);
+      trabajando = false; avance(''); pintar();
+    };
+    $('.rmd-seg-fecha').addEventListener('change', buscar);
+    v.cuerpo.querySelector('.rmd-mismov-atajos').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-r]'); if (!b || trabajando) return;
+      const h = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (b.dataset.r === 'ayer' ? 1 : 0)); $('.rmd-seg-fecha').value = iso(h); buscar();
+    });
+    caja.addEventListener('input', (e) => { const i = e.target.closest('input[data-rev]'); if (i) guardarRev(i.dataset.rev, i.value === '' ? '' : Math.max(0, Math.round(+i.value) || 0)); });
+    caja.addEventListener('click', async (e) => {
+      const c = e.target.closest('button[data-copiar]');
+      if (c) {
+        const txt = c.dataset.copiar === 'diario' ? segCopiaDiario(diario, rev()) : segCopiaBacklog(backlog);
+        avance((await copiarAlPortapapeles(txt)) ? `Copiado: ${txt.split('\r\n').map((x) => x || '(vacío)').join(' · ')}. Pégalo en Excel (Ctrl+V).` : 'No se pudo copiar.', false); return;
+      }
+      const b = e.target.closest('button[data-cod]'); if (!b || trabajando || !b.dataset.cod) return; v.cerrar(); abrirRmdPorCodigo(b.dataset.cod, 'configurar', b.dataset.ver || undefined);
+    });
+    v.pie.append(botonModal('Cerrar', '', () => { if (!trabajando) v.cerrar(); }), botonModal('Actualizar', 'primario', () => { if (!trabajando) buscar(); }));
+    window.__rmdStats.seguimiento = { armarDiario: segArmarDiario, armarBacklog: segArmarBacklog, copiaDiario: segCopiaDiario, copiaBacklog: segCopiaBacklog, buscar };
+    buscar();
+  }
+  window.__rmdStats.abrirSeguimiento = abrirSeguimiento;   // pruebas
   async function abrirUltimaVersion() {
     if (window.__rmdUltimaVersion) return;
     const ctrl = controladorPrincipal(), modelo = modeloListaPrincipal(); if (!modelo || !ctrl) { toast('Abre la lista "Configuración Manufactura Digital" para exportar.', true); return; }
@@ -9830,7 +10005,7 @@
     const seccion = (titulo, items) => { const xs = items.filter(Boolean); return xs.length ? [titulo, ...xs] : []; };
     const opciones = [
       ...seccion('Del día', [
-        on('mismov') && [ic('<circle cx="8" cy="5" r="2.6"/><path d="M3 14c.6-2.8 2.6-4.2 5-4.2s4.4 1.4 5 4.2"/>'), 'Mis movimientos', 'Los RMD en los que hiciste algo (hoy o entre fechas) y su status', () => abrirMisMovimientos()],
+        on('mismov') && [ic('<path d="M2 14h12"/><path d="M3.5 11l3-3.5 2.5 2 4-5"/><path d="M10.5 4.5H13v2.5"/>'), 'Seguimiento', 'Lo que reportas del día: Excel Doc. Técnica y backlog de Status RMD', () => abrirSeguimiento()],
         on('contingencia') && [ic('<path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3"/><path d="M8.5 7v5M6.5 10l2 2 2-2"/>'), 'Contingencia a SharePoint', 'Master de lo autorizado ayer (u hoy) a 3.-CONTINGENCIA', () => abrirContingencia()],
       ]),
       ...seccion('Reportes en Excel', [
@@ -12328,7 +12503,7 @@
       lista && on('suspension') && ['Modificaciones masivas', 'Suspender varios master o agregarles una observación', () => abrirModificacionesMasivas('suspender')],
       lista && on('suspension') && ['Observación masiva', 'Agregar una línea a las Observaciones de varios master', () => abrirModificacionesMasivas('observacion')],
       lista && on('exportar') && ['Exportar…', 'Exportado original, Equipos por master, Indicadores, Documentos citados', () => { const b = botonExportar(); const c = b && sap.ui.getCore().byId(b.id.replace(/-inner$/, '')); if (c) c.firePress(); }],
-      lista && on('mismov') && ['Mis movimientos', 'Los RMD en los que hiciste algo hoy (o entre fechas) y su status: Ingresado, Autorizado o Suspendido', () => abrirMisMovimientos()],
+      lista && on('mismov') && ['Seguimiento', 'Lo que reportas del día: Excel Doc. Técnica (ingresados, autorizados y revisados) y backlog de Status RMD', () => abrirSeguimiento()],
       lista && on('equipos') && ['Equipos por master', 'Excel de todos los master con sus equipos', () => abrirEquiposPorMaster()],
       lista && on('indicadores') && ['Indicadores del mes', 'BD RMD del mes con sus tablas dinámicas', () => abrirIndicadores()],
       lista && on('citastodos') && ['Documentos citados en todos los master', 'Qué master citan cada documento', () => abrirCitasDeTodos()],
@@ -12594,11 +12769,12 @@
   // ---- Lista principal: columna «Fase» y anchos ----
   // Fase desde la 1.ª línea de Observaciones. Se agrega al final (celdas del portal sin mover) y se ordena con Column.setOrder.
   // «Columnas ordenadas»: orden propio y anchos según pantalla; la Descripción toma el resto.
-  const ORDEN_LISTA = ['Código', 'Versión', 'Descripción', 'Producción Estado', 'Producción Enviar', 'Producción Estatus', 'Etapa', 'Estado', 'Fase', 'Fecha Autorización', 'Usuario Autorización', 'A/F', 'Planta', 'Accion'];
+  // v1.169.0 (pedido de CINTIA): «A/F» se oculta y en su lugar va «Obs.» (Observaciones, carpeta amarilla), después de Planta.
+  const ORDEN_LISTA = ['Código', 'Versión', 'Descripción', 'Producción Estado', 'Producción Enviar', 'Producción Estatus', 'Etapa', 'Estado', 'Fase', 'Fecha Autorización', 'Usuario Autorización', 'A/F', 'Planta', 'Obs.', 'Accion'];
   // ancho preferido (px); el mínimo se mide
   const ANCHOS_LISTA = { 'Código': 110, 'Versión': 70, 'Etapa': 130, 'Estado': 100, 'Fase': 80, 'Producción Estado': 120, 'Producción Enviar': 96,
-    'Producción Estatus': 200, 'Fecha Autorización': 150, 'Usuario Autorización': 124, 'A/F': 50, 'Planta': 110 };
-  const CENTRADAS_LISTA = ['Versión', 'Fase', 'Producción Enviar', 'A/F'], MIN_DESCRIPCION = 240, ANCHO_COMPACTO = 1750;
+    'Producción Estatus': 200, 'Fecha Autorización': 150, 'Usuario Autorización': 124, 'A/F': 50, 'Planta': 110, 'Obs.': 52 };
+  const CENTRADAS_LISTA = ['Versión', 'Fase', 'Producción Enviar', 'A/F', 'Obs.'], MIN_DESCRIPCION = 240, ANCHO_COMPACTO = 1750;
   const esCeldaFase = (c) => !!(c && c.data && c.data('rmdFase'));
   function celdaFase() {
     const T = sap.ui.require('sap/m/Text') || sap.m.Text;
@@ -12606,6 +12782,113 @@
       tooltip: { path: 'listMD>observacion', formatter: (o) => { const f = Reglas.faseDeObservacion(o); return f.texto ? `${f.texto} · 1ª línea de Observaciones: ${f.linea}` : 'Sin fase en la 1ª línea de Observaciones'; } } });
     t.data('rmdFase', '1'); return t;
   }
+  // ---- Carpeta amarilla: columna «Observaciones» de la lista principal (v1.169.0, pedido de CINTIA) ----
+  // En el equipo a las Observaciones les dicen «la carpeta amarilla». Carpeta con hojas = tiene texto; vacía y gris = sin Observaciones.
+  const CARPETA_SVG = (llena) => `<svg viewBox="0 0 24 20" width="22" height="18" aria-hidden="true"><path d="M1.5 3.2c0-.9.8-1.7 1.7-1.7h5.6c.5 0 .9.2 1.2.5l1.6 1.7h9.2c.9 0 1.7.8 1.7 1.7v1.1h-21z" fill="#E3A21A"/>${llena ? '<rect x="4" y="3.4" width="16" height="5" rx=".6" fill="#FFFFFF" stroke="#D9D9D9" stroke-width=".5"/>' : ''}<path d="M1.5 6.2h21v10.6c0 .9-.8 1.7-1.7 1.7H3.2c-.9 0-1.7-.8-1.7-1.7z" fill="#FFC83D"/><path d="M1.5 6.2h21v1.1h-21z" fill="#FFD86B"/></svg>`;
+  const esCeldaObs = (c) => !!(c && c.data && c.data('rmdObs'));
+  function celdaObs() {
+    const H = sap.ui.require('sap/ui/core/HTML') || sap.ui.core.HTML;
+    const h = new H({ preferDOM: false, sanitizeContent: false, content: { path: 'listMD>observacion', formatter: (o) => {
+      const llena = !!String(o == null ? '' : o).trim();
+      return `<span class="rmd-obs-carpeta${llena ? '' : ' vacia'}" role="button" tabindex="0" aria-label="${llena ? 'Ver y editar las Observaciones' : 'Sin Observaciones: clic para escribir'}">${CARPETA_SVG(llena)}</span>`; } } });
+    h.data('rmdObs', '1'); return h;
+  }
+  // Fila de la lista desde la carpeta (el control HTML pone su id en el elemento) → { ctx, o }
+  function filaDeCarpeta(el) {
+    const c = el && nucleo().byId(el.id), ctx = c && c.getBindingContext('listMD');
+    return ctx ? { ctx, o: ctx.getObject() } : null;
+  }
+  let obsFlotante = null;
+  function mostrarObsFlotante(el) {
+    const f = filaDeCarpeta(el); if (!f) return;
+    if (!obsFlotante) { obsFlotante = document.createElement('div'); obsFlotante.className = 'rmd-obs-flotante'; obsFlotante.setAttribute('role', 'tooltip'); document.body.appendChild(obsFlotante); }
+    const txt = String(f.o.observacion == null ? '' : f.o.observacion).replace(/\s+$/, '');
+    obsFlotante.innerHTML = `<div class="rmd-obs-flotante-cab">Observaciones · ${esc(f.o.codigo || f.o.codigoSolicitud || '')}${f.o.version != null ? ` v${esc(f.o.version)}` : ''}</div>${txt ? `<div class="rmd-obs-flotante-txt">${esc(txt)}</div>` : '<div class="rmd-obs-flotante-txt rmd-nota">Sin Observaciones.</div>'}<div class="rmd-obs-flotante-pie">Clic para abrir</div>`;
+    obsFlotante.hidden = false;
+    const r = el.getBoundingClientRect(), w = obsFlotante.offsetWidth, hh = obsFlotante.offsetHeight;
+    const x = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)), arriba = r.bottom + hh + 12 > window.innerHeight;
+    obsFlotante.style.left = x + 'px'; obsFlotante.style.top = (arriba ? Math.max(8, r.top - hh - 6) : r.bottom + 6) + 'px';
+  }
+  const ocultarObsFlotante = () => { if (obsFlotante) obsFlotante.hidden = true; };
+  // Clic: globo junto a la carpeta con las Observaciones de ese RMD (leer, minimizar, editar y guardar con el Guardar de «Asociar fórmulas»).
+  let obsGlobo = null;
+  function cerrarGloboObs(forzar) {
+    if (!obsGlobo) return true;
+    if (!forzar && obsGlobo.guardando) return false;
+    if (!forzar && obsGlobo.cambiado()) { obsGlobo.el.classList.add('rmd-obs-globo-aviso'); setTimeout(() => obsGlobo && obsGlobo.el.classList.remove('rmd-obs-globo-aviso'), 600); return false; }
+    obsGlobo.el.remove(); obsGlobo = null; return true;
+  }
+  function ubicarGloboObs() {
+    if (!obsGlobo) return;
+    if (!obsGlobo.ancla.isConnected) {   // la lista se volvió a dibujar: la carpeta del mismo RMD
+      const nueva = [...document.querySelectorAll('.rmd-obs-carpeta')].find((c) => { const f = filaDeCarpeta(c); return f && f.o.mdId === obsGlobo.mdId; });
+      if (!nueva) return; obsGlobo.ancla = nueva;
+    }
+    const g = obsGlobo.el, r = obsGlobo.ancla.getBoundingClientRect(), w = g.offsetWidth, h = g.offsetHeight;
+    const abajo = r.bottom + h + 14 <= window.innerHeight || r.top - h - 14 < 0;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - w + 34, window.innerWidth - w - 8));
+    g.style.left = x + 'px'; g.style.top = (abajo ? r.bottom + 10 : r.top - h - 10) + 'px';
+    g.classList.toggle('arriba', !abajo); g.style.setProperty('--rmd-flecha', Math.max(14, Math.min(w - 14, r.left + r.width / 2 - x)) + 'px');
+  }
+  function abrirCarpetaObs(el) {
+    const f = filaDeCarpeta(el); if (!f) return; ocultarObsFlotante();
+    if (obsGlobo && (obsGlobo.ancla === el || obsGlobo.mdId === f.o.mdId)) { cerrarGloboObs(); return; }
+    if (!cerrarGloboObs()) return;
+    const o = f.o, codigo = o.codigo ? String(o.codigo) : '', estado = String((o.estadoIdRmd && o.estadoIdRmd.contenido) || '').trim();
+    const limpiar = (t) => String(t == null ? '' : t).replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+    let antes = limpiar(o.observacion);
+    const bloqueo = /^cancel/i.test(estado) ? 'Un RMD Cancelado no se puede modificar.' : !codigo ? 'La solicitud aún no tiene código de RMD.' : '';
+    const g = document.createElement('div'); g.className = 'rmd-obs-globo'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', `Observaciones de ${codigo || o.codigoSolicitud || ''}`);
+    const est = misMovGrupo(estado).toLowerCase();
+    g.innerHTML = `<div class="rmd-obs-globo-cab"><span class="rmd-obs-globo-ico">${CARPETA_SVG(true)}</span><div class="rmd-obs-globo-tit"><b>${esc(codigo || o.codigoSolicitud || '')}${o.version != null ? ` <span class="rmd-mismov-ver">v${esc(o.version)}</span>` : ''}</b>
+        <span class="rmd-obs-globo-sub">${esc(String(o.descripcion || '').trim())}${o.nivelTxt ? ` · ${esc(o.nivelTxt)}` : ''}</span></div>${estado ? `<span class="rmd-mismov-estado ${est}">${esc(estado)}</span>` : ''}
+        <button type="button" class="rmd-obs-globo-x" data-a="min" title="Minimizar" aria-label="Minimizar">–</button><button type="button" class="rmd-obs-globo-x" data-a="cerrar" title="Cerrar (Esc)" aria-label="Cerrar">×</button></div>
+      <div class="rmd-obs-globo-cuerpo"><div class="rmd-obs-globo-txt"></div><textarea class="rmd-obs-globo-ed" rows="8" spellcheck="false" aria-label="Observaciones" hidden></textarea><p class="rmd-progreso"></p>
+        <div class="rmd-obs-globo-pie"><span class="rmd-nota">${esc(bloqueo)}</span><span class="rmd-obs-globo-acc">
+          <button type="button" class="rmd-btn" data-a="editar"${bloqueo ? ' disabled' : ''}>Editar</button><button type="button" class="rmd-btn" data-a="cancelar" hidden>Cancelar</button><button type="button" class="rmd-btn primario" data-a="guardar" hidden>Guardar</button></span></div></div>`;
+    document.body.appendChild(g);
+    const txt = g.querySelector('.rmd-obs-globo-txt'), ta = g.querySelector('textarea'), prog = g.querySelector('.rmd-progreso'), btn = (a) => g.querySelector(`[data-a="${a}"]`);
+    const pintarTxt = () => { txt.innerHTML = antes ? esc(antes) : '<span class="rmd-nota">Sin Observaciones.</span>'; };
+    const modo = (editar) => { txt.hidden = editar; ta.hidden = !editar; btn('editar').hidden = editar; btn('cancelar').hidden = !editar; btn('guardar').hidden = !editar; if (editar) { ta.value = antes; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } ubicarGloboObs(); };
+    const avance = (t, error) => { setTxt(prog, t); prog.classList.toggle('error', !!error); ubicarGloboObs(); };
+    obsGlobo = { el: g, ancla: el, mdId: o.mdId, guardando: false, cambiado: () => !ta.hidden && limpiar(ta.value) !== antes };
+    pintarTxt();
+    g.addEventListener('click', async (e) => {
+      const b = e.target.closest('button[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a;
+      if (a === 'cerrar') { if (!cerrarGloboObs()) avance('Tienes cambios sin guardar: guárdalos o pulsa Cancelar.', true); return; }
+      if (a === 'min') { g.classList.toggle('min'); b.textContent = g.classList.contains('min') ? '+' : '–'; b.title = g.classList.contains('min') ? 'Mostrar' : 'Minimizar'; ubicarGloboObs(); return; }
+      if (a === 'editar') { modo(true); return; }
+      if (a === 'cancelar') { avance(''); modo(false); return; }
+      if (a === 'guardar') {
+        const nuevo = limpiar(ta.value); if (nuevo === antes) { modo(false); return; }
+        const ctrl = controladorPrincipal(); if (!ctrl) { avance('Abre la lista «Configuración Manufactura Digital».', true); return; }
+        obsGlobo.guardando = true; g.querySelectorAll('button').forEach((x) => { x.disabled = true; }); ta.readOnly = true; avance('Guardando en SAP…');
+        try {
+          const r = await modificarUno(ctrl, codigo, { reemplazar: nuevo });
+          antes = limpiar(r.obs);
+          try { f.ctx.getModel().setProperty(f.ctx.getPath() + '/observacion', r.obs); } catch (err) { /* la lista se vuelve a leer igual */ }
+          avance(`Guardado en SAP.${r.mensajes.length ? ' ' + r.mensajes.join(' ') : ''}`); pintarTxt(); modo(false);
+        } catch (err) { avance('No se guardó: ' + (err.message || err), true); }
+        finally { if (obsGlobo && obsGlobo.el === g) obsGlobo.guardando = false; g.querySelectorAll('button').forEach((x) => { x.disabled = false; }); if (bloqueo) btn('editar').disabled = true; ta.readOnly = false; }
+      }
+    });
+    ubicarGloboObs();
+  }
+  let carpetaEscuchas = false;
+  function escucharCarpetas() {
+    if (carpetaEscuchas) return; carpetaEscuchas = true;
+    const carpeta = (e) => (on('carpetaobs') && e.target && e.target.closest ? e.target.closest('.rmd-obs-carpeta') : null);
+    document.addEventListener('mouseover', (e) => { const c = carpeta(e); if (c && !(obsGlobo && obsGlobo.ancla === c)) mostrarObsFlotante(c); }, true);
+    // clic fuera del globo o Esc: se cierra (si no hay cambios sin guardar)
+    document.addEventListener('mousedown', (e) => { if (obsGlobo && !obsGlobo.el.contains(e.target) && !(e.target.closest && e.target.closest('.rmd-obs-carpeta'))) cerrarGloboObs(); }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && obsGlobo && !document.querySelector('.rmd-modal-fondo')) { e.stopPropagation(); cerrarGloboObs(); } }, true);
+    window.addEventListener('resize', ubicarGloboObs);
+    document.addEventListener('mouseout', (e) => { const c = carpeta(e); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) ocultarObsFlotante(); }, true);
+    document.addEventListener('click', (e) => { const c = carpeta(e); if (!c) return; e.preventDefault(); e.stopPropagation(); abrirCarpetaObs(c); }, true);
+    document.addEventListener('keydown', (e) => { const c = carpeta(e); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); abrirCarpetaObs(c); } }, true);
+    window.addEventListener('scroll', (e) => { ocultarObsFlotante(); if (obsGlobo && !obsGlobo.el.contains(e.target)) ubicarGloboObs(); }, true);
+  }
+  window.__rmdStats.carpetaObs = { abrir: abrirCarpetaObs, mostrar: mostrarObsFlotante };   // pruebas
   function gestionarColumnasLista() {
     const ctrl = controladorPrincipal(), t = ctrl && ctrl.getView().byId('idTblConfigurationRmd'); if (!t || !t.getColumns || !t.getDomRef()) return;
     const texto = (c) => { const h = c.getHeader && c.getHeader(); return h && h.getText ? h.getText() : ''; };
@@ -12626,11 +12909,33 @@
       t.removeColumn(colFase); colFase.destroy(); colFase = null; reordenar = true;
       quitar((t.getBindingInfo('items') || {}).template); t.getItems().forEach(quitar);
     }
-    const cols = t.getColumns(), iEstado = cols.findIndex((c) => texto(c) === 'Estado');
+    // 1b. columna Observaciones (carpeta amarilla) en lugar de A/F
+    let colObs = t.getColumns().find((c) => c.data && c.data('rmdObs'));
+    const colAF = t.getColumns().find((c) => texto(c) === 'A/F');
+    if (on('carpetaobs')) {
+      escucharCarpetas();
+      if (!colObs) {
+        const Col = sap.ui.require('sap/m/Column') || sap.m.Column, T = sap.ui.require('sap/m/Text') || sap.m.Text;
+        colObs = new Col({ header: new T({ text: 'Obs.', wrapping: false, tooltip: 'Observaciones (carpeta amarilla): pasa el mouse para leerlas, clic para abrirlas y editarlas' }), width: '52px', hAlign: 'Center', minScreenWidth: 'Tablet', demandPopin: true });
+        colObs.data('rmdObs', '1'); t.addColumn(colObs); reordenar = true;
+      }
+      const tpl = (t.getBindingInfo('items') || {}).template;
+      if (tpl && tpl.getCells && !tpl.getCells().some(esCeldaObs)) tpl.addCell(celdaObs());
+      t.getItems().forEach((it) => { if (it.getCells && !it.getCells().some(esCeldaObs)) it.addCell(celdaObs()); });
+      if (colAF && colAF.getVisible()) { colAF.__rmdOcultaObs = true; colAF.setVisible(false); reordenar = true; }
+    } else {
+      if (colObs) {
+        const quitar = (x) => { if (x && x.getCells) x.getCells().filter(esCeldaObs).forEach((c) => { x.removeCell(c); c.destroy(); }); };
+        t.removeColumn(colObs); colObs.destroy(); colObs = null; reordenar = true;
+        quitar((t.getBindingInfo('items') || {}).template); t.getItems().forEach(quitar); ocultarObsFlotante();
+      }
+      if (colAF && colAF.__rmdOcultaObs) { delete colAF.__rmdOcultaObs; colAF.setVisible(true); reordenar = true; }
+    }
+    const cols = t.getColumns(), iEstado = cols.findIndex((c) => texto(c) === 'Estado'), iPlanta = cols.findIndex((c) => texto(c) === 'Planta');
     // 2. orden de dibujo
     cols.forEach((c, i) => {
       const k = ORDEN_LISTA.indexOf(texto(c));
-      const o = on('columnas') ? (k >= 0 ? k : 100 + i) : c === colFase ? iEstado + 0.5 : i;
+      const o = on('columnas') ? (k >= 0 ? k : 100 + i) : c === colFase ? iEstado + 0.5 : c === colObs ? iPlanta + 0.5 : i;
       if (c.getOrder() !== o) { c.setOrder(o); reordenar = true; }
     });
     // 3. anchos y alineación
