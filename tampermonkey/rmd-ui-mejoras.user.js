@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.171.0
+// @version      1.172.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.171.0';                                                       // mantener igual a @version
+  const VERSION = '1.172.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -9903,7 +9903,7 @@
       const fila = (f) => `<tr class="t-${f.t}${f.gran ? ' gran' : ''}${f.t === 'cab' && f.pl ? ' corte' : ''}"><th scope="row" class="pl">${esc(f.pl)}</th><td class="que">${esc(f.nom)}</td><td class="n cant">${n(f.cant)}</td>
         ${f.vals.map((x, k) => `<td class="n${claseDia(c.dias[k], hoy)}${signo(f, x)}">${n(x)}</td>`).join('')}<td class="n aut${signo(f, f.aut)}">${n(f.aut)}</td><td class="n pend">${n(f.pend)}</td><td class="n">${pct(f.pct)}</td></tr>`;
       const avisoMes = (errBk ? `<p class="rmd-progreso error">${esc(errBk)}</p>` : '') + (c.mes !== mes() ? `<p class="rmd-nota">Status RMD publica el cuadro del mes en curso (${esc(nomMes(c.mes))}).</p>` : '');
-      // v1.171.0 (Carlos, 02/12/2026): cuadro nuevo de días hábiles (copia v 2): Pendientes · un día hábil por columna · Total mes · % Avance del mes
+      // v1.172.0 (Carlos, 02/12/2026): cuadro nuevo de días hábiles (copia v 2): Pendientes · un día hábil por columna · Total mes · % Avance del mes
       if (c.v >= 2) {
         const fila2 = (f) => `<tr class="t-${f.t}"><th scope="row" class="que">${esc(f.nom)}</th>${f.vals.map((x, k) => `<td class="n${c.dias[k] === hoy ? ' hoy' : ''}${signo(f, x)}">${n(x)}</td>`).join('')}<td class="n aut${signo(f, f.tot)}">${n(f.tot)}</td><td class="n">${pct(f.pct)}</td></tr>`;
         const cols = c.cols || {};
