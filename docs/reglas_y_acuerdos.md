@@ -152,6 +152,11 @@ arbitrarios en SAP.
 - Procesos menores de un paso que llena Calidad en Operaciones con tipo de dato: Estado CC y Edit.
   «TOMAR LA MUESTRA DESDE…» = sin tipo de dato. Patrón: muestreo 182861 → resultados 180901 → V°B° 180902.
 - Pasos de **RENDIMIENTO y CONDICIONES AMBIENTALES no llevan predecesor.**
+- **El paso «SOLICITAR AL JEFE O SUPERVISOR DE TURNO, ASIGNE LOS NOMBRES DE LAS PERSONAS QUE LLEVARAN A CABO EL PROCESO.»
+  NO va en los RMD: si está, se quita** (Carlos, 2026-12-02, v1.173.0). Suele estar al final de DOCUMENTACION, antes de
+  «FECHA / HORA FINAL» (código 109204, p. ej. LOROPHYN NF 2202609513-16). Vale para las dos plantas y todas las etapas, también
+  con otra redacción («ASIGNE(N) LOS NOMBRES DE LAS PERSONAS…»). Portal: incoherencia en la Descripción de la tabla de Pasos.
+  Edición rápida, borrador y plantilla de Producción: aviso «Por retirar» con el botón «Quitar».
 - Solo para el usuario CJESUSZ (`CEO_CA_USUARIOS`): los pasos de Calidad en Operaciones con tipo de dato
   pasan solos a depender del 1.er paso «CONDICIONES AMBIENTALES» (sin avisos; no es para todos).
   **Excepción (Carlos, 2026-11-30, v1.168.0): no se aplica a los oftálmicos** (sección SOLUCIONES OFTALMICAS o SOF/OFT
