@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.174.0
+// @version      1.175.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.174.0';                                                       // mantener igual a @version
+  const VERSION = '1.175.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -37,6 +37,7 @@
     ['orbes', 'Indicador de espera', 'Tres puntos animados al cargar todas las OP y al preparar reportes en Excel.'],
     ['barrafiltros', 'Barra de filtros compacta', 'Todos los filtros en una sola fila; «Restablecer» como el ícono de quitar filtros de SAP.'],
     ['carpetaobs', 'Carpeta amarilla (Observaciones)', 'En la lista principal, la columna «A/F» se cambia por «Observaciones» (después de Planta) con una carpeta amarilla: al pasar el mouse se leen las Observaciones y al hacer clic se pueden editar y guardar.'],
+    ['matrazreceta', 'Matraz de la receta', 'Junto a la carpeta amarilla, un matraz por RMD Ingresado o Autorizado: verde si su receta coincide con SAP, rojo si la receta cambió en SAP. Clic en el matraz: se ve qué es diferente a lo que tiene SAP y desde ahí se saca y mete la receta.'],
     ['fase', 'Columna «Fase»', 'Tomada de la 1.ª línea de Observaciones (F1 = Fase 1, F1R = Fase 1 R…).'],
     ['buscarequipo', 'Filtro «Equipo»', 'Muestra los master que tienen un equipo, instrumento, utensilio o agrupador.'],
     ['revisor', 'Destinatarios de la revisión', 'Nombre del jefe y del gerente en «Producción Estatus».'],
@@ -809,6 +810,42 @@
   .rmd-obs-carpeta { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; border-radius: 4px; cursor: pointer; vertical-align: middle; }
   .rmd-obs-carpeta:hover, .rmd-obs-carpeta:focus-visible { background: color-mix(in srgb, var(--rmd-acento) 14%, transparent); outline: none; }
   .rmd-obs-carpeta.vacia svg { filter: grayscale(1); opacity: .45; }
+  /* Matraz de la receta (v1.175.0): verde = igual a SAP, rojo = cambió en SAP, gris = sin revisar */
+  .rmd-obs-celda { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+  .rmd-matraz { --mz: #8a96a3; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 26px; border-radius: 4px; cursor: pointer; position: relative; }
+  .rmd-matraz.rmd-mz-nada { cursor: default; }
+  .rmd-matraz:hover, .rmd-matraz:focus-visible { background: color-mix(in srgb, var(--mz) 16%, transparent); outline: none; }
+  .rmd-mz-cab, .rmd-mz-flot { --mz: #8a96a3; }
+  .rmd-matraz[data-est="ok"], .rmd-mz-cab[data-est="ok"], .rmd-mz-flot.ok { --mz: #1f9d55; }
+  .rmd-matraz[data-est="cambio"], .rmd-mz-cab[data-est="cambio"], .rmd-mz-flot.cambio { --mz: #e0352b; }
+  .rmd-matraz[data-est="rev"], .rmd-mz-cab[data-est="rev"], .rmd-mz-flot.rev { --mz: #0a6ed1; }
+  .rmd-matraz[data-est="pend"], .rmd-mz-cab[data-est="pend"], .rmd-mz-flot.pend { --mz: #8a96a3; }
+  .rmd-mz-svg { overflow: visible; }
+  .rmd-mz-vidrio { fill: color-mix(in srgb, var(--mz) 8%, transparent); stroke: var(--mz); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .rmd-mz-liq { fill: var(--mz); opacity: .9; transition: fill .3s; }
+  .rmd-mz-bur { fill: #fff; opacity: .75; } .rmd-mz-brillo { stroke: #fff; stroke-width: 1; stroke-linecap: round; opacity: .55; fill: none; }
+  .rmd-matraz[data-est="pend"] .rmd-mz-liq { opacity: .35; } .rmd-matraz[data-est="pend"] .rmd-mz-bur { opacity: 0; }
+  .rmd-matraz[data-est="cambio"]::after { content: ""; position: absolute; top: 3px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--mz); box-shadow: 0 0 0 0 color-mix(in srgb, var(--mz) 60%, transparent); animation: rmd-mz-pulso 1.8s ease-out infinite; }
+  @keyframes rmd-mz-pulso { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mz) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
+  [data-est="rev"] .rmd-mz-bur { animation: rmd-mz-burbuja 1.1s ease-in infinite; } [data-est="rev"] .rmd-mz-bur.b2 { animation-delay: .35s; } [data-est="rev"] .rmd-mz-bur.b3 { animation-delay: .7s; }
+  .rmd-mz-cab[data-est="cambio"] .rmd-mz-bur { animation: rmd-mz-burbuja 2.4s ease-in infinite; } .rmd-mz-cab[data-est="cambio"] .rmd-mz-bur.b2 { animation-delay: .8s; } .rmd-mz-cab[data-est="cambio"] .rmd-mz-bur.b3 { animation-delay: 1.6s; }
+  @keyframes rmd-mz-burbuja { 0% { transform: translateY(0); opacity: .8; } 100% { transform: translateY(-5px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .rmd-matraz::after, .rmd-mz-bur { animation: none !important; } }
+  .rmd-mz-flot { display: flex; align-items: center; gap: 6px; color: var(--mz); }
+  .rmd-mz-v .rmd-mz-cab { display: flex; align-items: center; gap: 16px; padding: 14px 16px; margin: 0 0 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--mz) 35%, var(--rmd-borde));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--mz) 12%, var(--rmd-superficie)) 0%, var(--rmd-superficie) 70%); transition: background .3s, border-color .3s; }
+  .rmd-mz-grande { flex: 0 0 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--mz) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mz) 30%, transparent); }
+  .rmd-mz-cab-txt { min-width: 0; } .rmd-mz-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; }
+  .rmd-mz-sub { color: var(--rmd-apagado); margin: 2px 0 6px; } .rmd-mz-veredicto { font-size: 14px; } .rmd-mz-veredicto b { color: var(--mz); }
+  .rmd-mz-recetas { display: flex; flex-direction: column; gap: 10px; overflow: auto; min-height: 0; }
+  .rmd-mz-rec { border: 1px solid var(--rmd-borde); border-left: 4px solid #1f9d55; border-radius: 8px; padding: 10px 12px; background: var(--rmd-superficie); }
+  .rmd-mz-rec.cambio { border-left-color: #e0352b; }
+  .rmd-mz-rec-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .rmd-mz-rec-res { margin-left: auto; color: var(--rmd-apagado); font-size: 12.5px; }
+  .rmd-mz-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font: 600 11.5px/18px var(--rmd-fuente); color: #fff; background: #1f9d55; } .rmd-mz-chip.cambio { background: #e0352b; }
+  .rmd-mz-rec-ok { margin: 6px 0 0; color: var(--rmd-apagado); } .rmd-mz-rec-det { margin-top: 8px; font-size: 13px; }
+  .rmd-mz-accion { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--rmd-acento) 7%, transparent); border: 1px dashed color-mix(in srgb, var(--rmd-acento) 40%, transparent); }
+  .rmd-mz-como { margin-bottom: 8px; } .rmd-mz-nota-fila { display: flex; align-items: center; gap: 6px; } .rmd-mz-nota { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 5px 8px; border: 1px solid var(--rmd-borde-campo); border-radius: 4px; background: var(--rmd-superficie); color: var(--rmd-texto); font: 13px var(--rmd-fuente); }
+  .rmd-mz-nota:disabled { opacity: .55; } .rmd-mz-prog:empty { display: none; } .rmd-mz-prog { margin: 10px 0 0; }
   .rmd-obs-flotante { position: fixed; z-index: 100000; max-width: 460px; min-width: 220px; padding: 8px 10px; border: 1px solid var(--rmd-borde); border-radius: 6px; background: var(--rmd-superficie); color: var(--rmd-texto);
     box-shadow: 0 6px 20px rgba(0,0,0,.25); font: 13px/1.4 var(--rmd-fuente); pointer-events: none; }
   .rmd-obs-flotante-cab { font-weight: 700; margin-bottom: 4px; } .rmd-obs-flotante-txt { white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: hidden; }
@@ -12869,14 +12906,15 @@
   const esCeldaObs = (c) => !!(c && c.data && c.data('rmdObs'));
   function celdaObs() {
     const H = sap.ui.require('sap/ui/core/HTML') || sap.ui.core.HTML;
-    const h = new H({ preferDOM: false, sanitizeContent: false, content: { path: 'listMD>observacion', formatter: (o) => {
+    // un solo elemento raíz (el control HTML le pone su id): carpeta y, al costado, el matraz de la receta (v1.175.0)
+    const h = new H({ preferDOM: false, sanitizeContent: false, content: { parts: [{ path: 'listMD>observacion' }, { path: 'listMD>mdId' }, { path: 'listMD>estadoIdRmd/contenido' }], formatter: (o, mdId, estado) => {
       const llena = !!String(o == null ? '' : o).trim();
-      return `<span class="rmd-obs-carpeta${llena ? '' : ' vacia'}" role="button" tabindex="0" aria-label="${llena ? 'Ver y editar las Observaciones' : 'Sin Observaciones: clic para escribir'}">${CARPETA_SVG(llena)}</span>`; } } });
+      return `<span class="rmd-obs-celda"><span class="rmd-obs-carpeta${llena ? '' : ' vacia'}" role="button" tabindex="0" aria-label="${llena ? 'Ver y editar las Observaciones' : 'Sin Observaciones: clic para escribir'}">${CARPETA_SVG(llena)}</span>${on('matrazreceta') ? matrazHtml(mdId, estado) : ''}</span>`; } } });
     h.data('rmdObs', '1'); return h;
   }
   // Fila de la lista desde la carpeta (el control HTML pone su id en el elemento) → { ctx, o }
   function filaDeCarpeta(el) {
-    const c = el && nucleo().byId(el.id), ctx = c && c.getBindingContext('listMD');
+    const raiz = el && (el.closest('.rmd-obs-celda') || el), c = raiz && nucleo().byId(raiz.id), ctx = c && c.getBindingContext('listMD');
     return ctx ? { ctx, o: ctx.getObject() } : null;
   }
   let obsFlotante = null;
@@ -12967,9 +13005,161 @@
     document.addEventListener('mouseout', (e) => { const c = carpeta(e); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) ocultarObsFlotante(); }, true);
     document.addEventListener('click', (e) => { const c = carpeta(e); if (!c) return; e.preventDefault(); e.stopPropagation(); abrirCarpetaObs(c); }, true);
     document.addEventListener('keydown', (e) => { const c = carpeta(e); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); abrirCarpetaObs(c); } }, true);
+    // matraz de la receta (v1.175.0)
+    const matraz = (e) => (on('matrazreceta') && e.target && e.target.closest ? e.target.closest('.rmd-matraz[data-md]') : null);
+    document.addEventListener('mouseover', (e) => { const m = matraz(e); if (m) mostrarMatrazFlotante(m); }, true);
+    document.addEventListener('mouseout', (e) => { const m = matraz(e); if (m && !(e.relatedTarget && m.contains(e.relatedTarget))) ocultarObsFlotante(); }, true);
+    document.addEventListener('click', (e) => { const m = matraz(e); if (!m) return; e.preventDefault(); e.stopPropagation(); abrirMatraz(m); }, true);
+    document.addEventListener('keydown', (e) => { const m = matraz(e); if (m && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); abrirMatraz(m); } }, true);
     window.addEventListener('scroll', (e) => { ocultarObsFlotante(); if (obsGlobo && !obsGlobo.el.contains(e.target)) ubicarGloboObs(); }, true);
   }
   window.__rmdStats.carpetaObs = { abrir: abrirCarpetaObs, mostrar: mostrarObsFlotante };   // pruebas
+  // ---- Matraz de la receta (v1.175.0, pedido de Carlos): junto a la carpeta amarilla ----
+  // Verde = la receta asociada coincide con SAP; rojo = cambió en SAP (hay que sacar y meter la receta); gris = aún sin revisar.
+  // El color sale de la revisión de recetas en segundo plano («Cambios de recetas en SAP», RS) y, si se abrió el matraz hace poco,
+  // de esa comparación en vivo. Clic: se ve lo que es diferente a SAP y desde ahí se saca y mete la receta (Eliminar Receta → Agregar
+  // Producto, la misma función de «Cambio de material»); no se crea versión nueva y el Estado no cambia.
+  const MATRAZ = { res: new Map(), ventana: null }, MATRAZ_TTL = 30 * 60000;
+  const MATRAZ_SVG = (grande) => `<svg viewBox="0 0 20 22" width="${grande ? 44 : 17}" height="${grande ? 48 : 19}" aria-hidden="true" class="rmd-mz-svg">
+    <path class="rmd-mz-liq" d="M4.3 14.2h11.4l2.1 3.7c.7 1.3-.2 2.6-1.6 2.6H3.8c-1.4 0-2.3-1.3-1.6-2.6z"/>
+    <circle class="rmd-mz-bur b1" cx="8" cy="17.6" r=".9"/><circle class="rmd-mz-bur b2" cx="11.6" cy="16.4" r=".65"/><circle class="rmd-mz-bur b3" cx="13.4" cy="18.4" r=".55"/>
+    <path class="rmd-mz-vidrio" d="M7.2 1.6h5.6M7.9 1.6v7L2.2 17.9c-.8 1.4.2 2.6 1.6 2.6h12.4c1.4 0 2.4-1.2 1.6-2.6L12.1 8.6v-7"/>
+    <path class="rmd-mz-brillo" d="M6.4 11.4 4 15.3"/></svg>`;
+  const matrazAplica = (estado) => /^(ingres|autoriz)/i.test(String(estado || '').trim());
+  // { k: 'ok' | 'cambio' | 'pend' | 'rev', tip, n }
+  function matrazEstado(mdId, estado) {
+    if (!mdId || !matrazAplica(estado)) return null;
+    const vivo = MATRAZ.res.get(mdId);
+    if (vivo && vivo.revisando) return { k: 'rev', tip: 'Comparando la receta con SAP…' };
+    if (vivo && Date.now() - vivo.t < MATRAZ_TTL) {
+      if (vivo.error) return { k: 'pend', tip: `No se pudo comparar con SAP (${vivo.error}). Clic para intentar otra vez.` };
+      return vivo.cambiadas.length ? { k: 'cambio', n: vivo.cambiadas.length, tip: `La receta cambió en SAP: ${vivo.cambiadas.map((x) => `${x.receta} (${resumenLista(x) || 'otros datos'})`).join('; ')}. Clic para ver qué es diferente y sacar y meter la receta.` }
+        : { k: 'ok', tip: vivo.recetas.length ? `La receta coincide con SAP (comparada ${fechaHoraCorta(vivo.t)}).` : 'Este RMD no tiene receta asociada.' };
+    }
+    const d = RS.datos; if (!d) return { k: 'pend', tip: 'Aún sin revisar frente a SAP. Clic para comparar ahora.' };
+    if (MATRAZ.cacheVer !== RS.ver || MATRAZ.cacheArr !== d.hallazgos) {   // hallazgos por RMD, una vez por revisión
+      MATRAZ.cache = new Map(); rsHallazgos(d).forEach((h) => { if (!MATRAZ.cache.has(h.mdId)) MATRAZ.cache.set(h.mdId, []); MATRAZ.cache.get(h.mdId).push(h); });
+      MATRAZ.cacheVer = RS.ver; MATRAZ.cacheArr = d.hallazgos;
+    }
+    const hs = MATRAZ.cache.get(mdId) || [];
+    if (hs.length) return { k: 'cambio', n: hs.length, tip: `La receta cambió en SAP: ${hs.map((h) => `${h.receta} (${resumenLista(h) || 'otros datos'})`).join('; ')}. Clic para ver qué es diferente y sacar y meter la receta.` };
+    const v = d.vistos && d.vistos[mdId];
+    if (v) return { k: 'ok', tip: v.n ? `La receta coincide con SAP (revisada ${fechaHoraCorta(v.t)}).` : 'Este RMD no tiene receta asociada.' };
+    return { k: 'pend', tip: 'Aún sin revisar frente a SAP (se revisa sola en segundo plano). Clic para comparar ahora.' };
+  }
+  const matrazHtml = (mdId, estado) => { const e = matrazEstado(mdId, estado);
+    return e ? `<span class="rmd-matraz" role="button" tabindex="0" data-md="${esc(mdId)}" data-est="${e.k}" aria-label="${esc(e.tip)}">${MATRAZ_SVG()}</span>` : '<span class="rmd-matraz rmd-mz-nada" aria-hidden="true"></span>'; };
+  // Repinta los matraces visibles (después de cada revisión o comparación)
+  function pintarMatraces() {
+    document.querySelectorAll('.rmd-matraz[data-md]').forEach((el) => {
+      const f = filaDeCarpeta(el), e = f && matrazEstado(f.o.mdId, f.o.estadoIdRmd && f.o.estadoIdRmd.contenido); if (!e) return;
+      if (el.dataset.est !== e.k) el.dataset.est = e.k; if (el.getAttribute('aria-label') !== e.tip) el.setAttribute('aria-label', e.tip);
+    });
+    if (MATRAZ.ventana && MATRAZ.ventana.fondo.isConnected && MATRAZ.ventana.repintarCab) MATRAZ.ventana.repintarCab();
+  }
+  function mostrarMatrazFlotante(el) {
+    const f = filaDeCarpeta(el), e = f && matrazEstado(f.o.mdId, f.o.estadoIdRmd && f.o.estadoIdRmd.contenido); if (!e) return;
+    if (!obsFlotante) { obsFlotante = document.createElement('div'); obsFlotante.className = 'rmd-obs-flotante'; obsFlotante.setAttribute('role', 'tooltip'); document.body.appendChild(obsFlotante); }
+    const tit = { ok: 'Receta al día con SAP', cambio: 'La receta cambió en SAP', pend: 'Receta sin revisar', rev: 'Comparando con SAP…' }[e.k];
+    obsFlotante.innerHTML = `<div class="rmd-obs-flotante-cab rmd-mz-flot ${e.k}">${MATRAZ_SVG()} ${esc(tit)} · ${esc(f.o.codigo || '')}${f.o.version != null ? ` v${esc(f.o.version)}` : ''}</div><div class="rmd-obs-flotante-txt">${esc(e.tip.replace(/ Clic para.*$/, ''))}</div><div class="rmd-obs-flotante-pie">${e.k === 'cambio' ? 'Clic para ver las diferencias y sacar y meter la receta' : 'Clic para comparar con SAP ahora'}</div>`;
+    obsFlotante.hidden = false;
+    const r = el.getBoundingClientRect(), w = obsFlotante.offsetWidth, hh = obsFlotante.offsetHeight;
+    const x = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)), arriba = r.bottom + hh + 12 > window.innerHeight;
+    obsFlotante.style.left = x + 'px'; obsFlotante.style.top = (arriba ? Math.max(8, r.top - hh - 6) : r.bottom + 6) + 'px';
+  }
+  // Comparación en vivo de las recetas activas del RMD (lista de materiales y texto de la lista; la hoja de ruta según «recetaruta»)
+  async function matrazComparar(ctrl, o, forzar = true) {
+    const modelo = ctrl.getView().getModel('mainModelv2'), F = sap.ui.require('sap/ui/model/Filter') || sap.ui.model.Filter;
+    MATRAZ.res.set(o.mdId, { revisando: true, t: Date.now() }); pintarMatraces();
+    try {
+      const filas = recetasActivas(await leerTodoDe(modelo, 'MD_RECETA', [new F('mdId_mdId', 'EQ', o.mdId)], { $expand: 'recetaId' }));
+      const recetas = await enParalelo(filas, RECETAS_PARALELO, (r) => revisarReceta(ctrl, r, '', o.mdId, forzar, o.nivelTxt));
+      const cambiadas = recetas.filter((x) => x.dif.length || x.textoCab || x.rutaAvisa);
+      const res = { t: Date.now(), recetas, cambiadas };
+      MATRAZ.res.set(o.mdId, res);
+      // lo visto en vivo también corrige la revisión de fondo (sin esperar a la próxima tanda)
+      const d = await rsDatos();
+      if (!cambiadas.length) { d.hallazgos = d.hallazgos.filter((h) => h.mdId !== o.mdId); d.vistos = d.vistos || {}; d.vistos[o.mdId] = { t: res.t, n: recetas.length }; await rsGuardar(); }
+      return res;
+    } catch (e) { const res = { t: Date.now(), recetas: [], cambiadas: [], error: (e && e.message) || String(e) }; MATRAZ.res.set(o.mdId, res); return res; }
+    finally { rsPintar(); }
+  }
+  function abrirMatraz(el) {
+    const f = filaDeCarpeta(el); if (!f) return; ocultarObsFlotante(); cerrarGloboObs();
+    const o = f.o, estado = String((o.estadoIdRmd && o.estadoIdRmd.contenido) || '').trim(); if (!matrazAplica(estado)) return;
+    const ctrl = controladorPrincipal(); if (!ctrl) { toast('Abre la lista «Configuración Manufactura Digital».', true); return; }
+    matrazVentana(o, ctrl);
+  }
+  // Ventana del matraz; compararCon(o, forzar) solo para pruebas (por defecto, la comparación en vivo con SAP)
+  function matrazVentana(o, ctrl, compararCon) {
+    const estado = String((o.estadoIdRmd && o.estadoIdRmd.contenido) || '').trim();
+    if (MATRAZ.ventana && MATRAZ.ventana.fondo.isConnected) MATRAZ.ventana.cerrar();
+    const autorizado = /^autoriz/i.test(estado); let trabajando = false, res = null;
+    const v = ventana(`Receta frente a SAP · ${o.codigo}`, { reporte: true, cancelar: () => { if (!trabajando) v.cerrar(); } }), tarjeta = v.fondo.querySelector('.rmd-modal');
+    tarjeta.classList.add('rmd-mz-v'); MATRAZ.ventana = v; const cerrarOrig = v.cerrar; v.cerrar = () => { if (MATRAZ.ventana === v) MATRAZ.ventana = null; cerrarOrig(); };
+    v.cuerpo.innerHTML = `<div class="rmd-mz-cab" data-est="rev"><span class="rmd-mz-grande">${MATRAZ_SVG(true)}</span><div class="rmd-mz-cab-txt"><div class="rmd-mz-titulo"><b>${esc(o.codigo)}</b> <span class="rmd-mismov-ver">v${esc(o.version)}</span> <span class="rmd-mismov-estado ${misMovGrupo(estado).toLowerCase()}">${esc(estado)}</span></div>
+        <div class="rmd-mz-sub">${esc(String(o.descripcion || '').trim())}${o.nivelTxt ? ` · ${esc(o.nivelTxt)}` : ''}</div><div class="rmd-mz-veredicto"></div></div></div>
+      <div class="rmd-mz-recetas"></div>
+      <div class="rmd-mz-accion" hidden><div class="rmd-mz-como"><b>Sacar y meter la receta</b> quita del RMD la receta que cambió y la vuelve a asociar en el momento (como <b>Eliminar Receta → Agregar Producto</b> en «Asociar fórmulas»), para que el RMD tenga la lista de materiales que SAP tiene hoy. Es la <b>misma versión</b>: no se crea versión nueva y el Estado no cambia.${autorizado ? ' Como es un RMD <b>Autorizado</b>, igual que a mano, el portal anula el documento de la receta en el DMS y lo vuelve a enviar.' : ''}</div>
+        <label class="rmd-fila rmd-mz-nota-fila"><input type="checkbox" class="rmd-mz-nota-si"><span>Agregar al final de las Observaciones:</span></label><input type="text" class="rmd-mz-nota" spellcheck="false" aria-label="Línea para Observaciones" disabled></div>
+      <p class="rmd-progreso rmd-mz-prog"></p>`;
+    const q = (s) => v.cuerpo.querySelector(s), cab = q('.rmd-mz-cab'), ver = q('.rmd-mz-veredicto'), cont = q('.rmd-mz-recetas'), acc = q('.rmd-mz-accion'), prog = q('.rmd-mz-prog'), notaSi = q('.rmd-mz-nota-si'), nota = q('.rmd-mz-nota');
+    const bCerrar = botonModal('Cerrar', '', () => { if (!trabajando) v.cerrar(); }), bOtra = botonModal('Comparar otra vez', '', () => comparar(true)),
+      bSm = botonModal('Sacar y meter la receta', 'primario', () => sacarYMeter());
+    bSm.classList.add('rmd-mz-sm'); v.pie.append(bCerrar, bOtra, bSm);
+    notaSi.addEventListener('change', () => { nota.disabled = !notaSi.checked; if (notaSi.checked) nota.focus(); });
+    const avance = (t, error) => { setTxt(prog, t); prog.classList.toggle('error', !!error); };
+    const tarjetaReceta = (x) => {
+      const cambio = x.dif.length || x.textoCab || x.rutaAvisa;
+      if (!cambio) return `<section class="rmd-mz-rec ok"><div class="rmd-mz-rec-cab"><span class="rmd-mz-chip ok">Coincide con SAP</span><b>${esc(x.receta)}</b> <span class="rmd-nota">${esc(x.texto)}</span></div>
+        <p class="rmd-mz-rec-ok">La lista de materiales del RMD es igual a la de SAP hoy (${x.rmd} componente${x.rmd === 1 ? '' : 's'}).</p></section>`;
+      return `<section class="rmd-mz-rec cambio"><div class="rmd-mz-rec-cab"><span class="rmd-mz-chip cambio">Cambió en SAP</span><b>${esc(x.receta)}</b> <span class="rmd-nota">${esc(x.texto)}</span><span class="rmd-mz-rec-res">${esc([resumenLista(x), x.rutaAvisa && 'hoja de ruta distinta'].filter(Boolean).join(' · '))}</span></div>
+        <div class="rmd-mz-rec-det">${detalleRecetaHtml(x).replace(/^<div class="rmd-rec-cab">[\s\S]*?<\/div>/, '')}</div></section>`;
+    };
+    v.repintarCab = () => { const e = matrazEstado(o.mdId, estado); if (e && !trabajando) cab.dataset.est = e.k; };
+    const pintar = () => {
+      const ok = res && !res.error, n = ok ? res.cambiadas.length : 0;
+      cab.dataset.est = !res ? 'rev' : res.error ? 'pend' : n ? 'cambio' : 'ok';
+      ver.innerHTML = !res ? 'Comparando la receta con SAP…' : res.error ? `<span class="rmd-dif">No se pudo comparar con SAP: ${esc(res.error)}</span>`
+        : !res.recetas.length ? 'Este RMD no tiene receta asociada: no hay nada que comparar.'
+        : n ? `<b>La receta cambió en SAP.</b> ${n === res.recetas.length ? (n === 1 ? 'Su receta tiene' : `Sus ${n} recetas tienen`) : `${n} de sus ${res.recetas.length} recetas ${n === 1 ? 'tiene' : 'tienen'}`} diferencias con lo que el RMD copió al asociarla. Revisa abajo qué es distinto y luego sácala y métela.`
+        : `<b>Todo en orden.</b> ${res.recetas.length === 1 ? 'La receta coincide' : `Las ${res.recetas.length} recetas coinciden`} con SAP.`;
+      const orden = ok ? [...res.cambiadas, ...res.recetas.filter((x) => !res.cambiadas.includes(x))] : [];
+      cont.innerHTML = orden.map(tarjetaReceta).join('');
+      acc.hidden = !n; bSm.hidden = !n; bSm.textContent = n > 1 ? `Sacar y meter ${n} recetas` : 'Sacar y meter la receta';
+      bCerrar.className = 'rmd-btn' + (n ? '' : ' primario');
+      if (n && !nota.value) nota.value = Reglas.lineaActualizacion(new Date(), rsUsuarioIniciales(), { lista: res.cambiadas.some((x) => x.dif.length || x.textoCab), ruta: res.cambiadas.some((x) => x.rutaAvisa) });
+      [bOtra, bSm, bCerrar, notaSi].forEach((b) => { b.disabled = trabajando || !res; }); nota.disabled = trabajando || !notaSi.checked;
+    };
+    const comparar = async (forzar) => { res = null; pintar(); avance(''); res = await (compararCon ? compararCon(o, forzar) : matrazComparar(ctrl, o, forzar)); if (v.fondo.isConnected) pintar(); };
+    async function sacarYMeter() {
+      if (!res || !res.cambiadas.length || trabajando || !ctrl) return;
+      if (dialogos().length) { avance('Cierra las ventanas abiertas del portal (por ejemplo «Asociar fórmulas») antes de sacar y meter la receta.', true); return; }
+      const lista = res.cambiadas.map((x) => ({ matnr: x.codigo, verid: x.verid })), linea = notaSi.checked ? nota.value.replace(/\s*[\r\n]+\s*/g, ' ').trim() : '';
+      if (notaSi.checked && !linea) { avance('Escribe la línea para Observaciones o quita la marca.', true); return; }
+      const ok = await confirmar(`¿Sacar y meter ${lista.length === 1 ? 'la receta' : `${lista.length} recetas`} de ${o.codigo}?`, `${lista.map((x) => `${x.matnr} / ${x.verid}`).join(' · ')} se quita${lista.length > 1 ? 'n' : ''} del RMD ${o.codigo} v${o.version} (${estado}) y se vuelve${lista.length > 1 ? 'n' : ''} a asociar con la lista de materiales actual de SAP.`,
+        `Misma versión, el Estado no cambia.${autorizado ? ' En un Autorizado se anula el documento de la receta en el DMS y se vuelve a enviar, como al hacerlo a mano.' : ''} ${linea ? `Luego se agrega «${linea}» al final de las Observaciones (Guardar de «Asociar fórmulas»).` : 'Las Observaciones no cambian.'}`,
+        { si: 'Sacar y meter', no: 'Cancelar', peligro: true });
+      if (!ok) return;
+      trabajando = true; pintar(); cab.dataset.est = 'rev'; bSm.textContent = 'Trabajando…';
+      const filtros = guardarFiltrosLista(ctrl);
+      try {
+        avance('Abriendo «Asociar fórmulas»…');
+        await modificarUno(ctrl, o.codigo, { previo: () => reasociarRecetas(ctrl, lista, (t) => avance(t.replace(/^\w/, (c) => c.toUpperCase())), { conAutorizado: autorizado }), sinLinea: !linea, linea: linea || undefined });
+        res.cambiadas.forEach((x) => revisionesReceta.delete(x.mdRecetaId));
+        avance('Listo. Comparando otra vez con SAP…'); trabajando = false;
+        res = await matrazComparar(ctrl, o, true);
+        if (v.fondo.isConnected) { pintar(); avance(res.cambiadas.length ? 'Se sacó y metió la receta, pero aún hay diferencias con SAP: revísalas.' : '✓ Receta sacada y metida: el RMD ya tiene lo que SAP tiene hoy.', !!res.cambiadas.length); }
+        toast(`${o.codigo}: receta sacada y metida${linea ? ' y observación agregada' : ''}.`);
+      } catch (e) {
+        trabajando = false; avance('No se pudo sacar y meter: ' + ((e && (e.message || e.responseText)) || e), true);
+        try { res = await matrazComparar(ctrl, o, true); } catch (e2) { }
+        if (v.fondo.isConnected) pintar();
+      } finally { trabajando = false; try { await restaurarFiltrosLista(ctrl, filtros); } catch (e) { } if (v.fondo.isConnected) { pintar(); } }
+    }
+    pintar(); comparar(true);
+  }
+  window.__rmdStats.matraz = { estado: matrazEstado, abrir: abrirMatraz, comparar: matrazComparar, res: MATRAZ.res, svg: MATRAZ_SVG, html: matrazHtml, ventana: (o, comparar) => matrazVentana(o, null, comparar) };   // pruebas
   function gestionarColumnasLista() {
     const ctrl = controladorPrincipal(), t = ctrl && ctrl.getView().byId('idTblConfigurationRmd'); if (!t || !t.getColumns || !t.getDomRef()) return;
     const texto = (c) => { const h = c.getHeader && c.getHeader(); return h && h.getText ? h.getText() : ''; };
@@ -12995,9 +13185,12 @@
     const colAF = t.getColumns().find((c) => texto(c) === 'A/F');
     if (on('carpetaobs')) {
       escucharCarpetas();
+      const anchoObs = on('matrazreceta') ? '78px' : '52px'; ANCHOS_LISTA['Obs.'] = parseInt(anchoObs, 10);
+      if (colObs && colObs.getWidth() !== anchoObs && !on('columnas')) colObs.setWidth(anchoObs);
+      if (on('matrazreceta')) { if (!RS.arrancado && controladorPrincipal()) { RS.arrancado = true; rsArrancar(); } pintarMatraces(); }
       if (!colObs) {
         const Col = sap.ui.require('sap/m/Column') || sap.m.Column, T = sap.ui.require('sap/m/Text') || sap.m.Text;
-        colObs = new Col({ header: new T({ text: 'Obs.', wrapping: false, tooltip: 'Observaciones (carpeta amarilla): pasa el mouse para leerlas, clic para abrirlas y editarlas' }), width: '52px', hAlign: 'Center', minScreenWidth: 'Tablet', demandPopin: true });
+        colObs = new Col({ header: new T({ text: 'Obs.', wrapping: false, tooltip: 'Observaciones (carpeta amarilla): pasa el mouse para leerlas, clic para abrirlas y editarlas. Matraz: verde = receta igual a SAP, rojo = la receta cambió en SAP (clic para ver y sacar y meter)' }), width: anchoObs, hAlign: 'Center', minScreenWidth: 'Tablet', demandPopin: true });
         colObs.data('rmdObs', '1'); t.addColumn(colObs); reordenar = true;
       }
       const tpl = (t.getBindingInfo('items') || {}).template;
@@ -15421,7 +15614,7 @@
   // Resultados guardados localmente. MaterialSet: una lectura por receta.
   const RS = { datos: null, copias: null, leyendo: false, cancelar: false, progreso: '', error: '', ver: 1, arrancado: false, ventana: null, resultados: new Map() };
   const RS_ESPERA = 45000, RS_PARALELO = 6, RS_BLOQUEO = 'rmdUiRecetasBloqueo', RS_ID = Math.random().toString(36).slice(2);
-  const RS_VACIO = () => ({ v: 1, ultima: { ing: 0, aut: 0 }, hallazgos: [], detectado: {}, obs: {} });
+  const RS_VACIO = () => ({ v: 1, ultima: { ing: 0, aut: 0 }, hallazgos: [], detectado: {}, obs: {}, vistos: {} });
   const rsHash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   async function rsDatos() {
     if (!RS.datos) {
@@ -15562,6 +15755,11 @@
       if (aldia(true)) datos.ultima.ing = ahora; if (alcance !== 'ingresados' && !opciones.codigos && aldia(false)) datos.ultima.aut = ahora;
       datos.proximo = alcance === 'ingresados' || opciones.codigos ? 0 : Math.min(...[...info.values()].map((x) => (datos.leidas[x.t] || 0) + x.ttl), Infinity);   // revisión parcial
       datos.cobertura = { listas: info.size, alDia: [...info.values()].filter((x) => datos.leidas[x.t] && ahora - datos.leidas[x.t] < x.ttl).length };
+      // matraz de la receta (v1.175.0): RMD con todas sus recetas leídas en SAP y a tiempo → { t: lectura más vieja, n: recetas }
+      datos.vistos = datos.vistos || {}; const recsDe = new Map(objetivo.map((m) => [m.mdId, []])); recs.forEach((r) => { const a = recsDe.get(r.mdId_mdId); if (a) a.push(rsClave3(r.recetaId)); });
+      recsDe.forEach((ts, id) => { const t = ts.length ? Math.min(...ts.map((x) => datos.leidas[x] || 0)) : ahora; const ttl = porMd.get(id).estado === 'Ingresado' ? RS_TTL_ING : RS_TTL_AUT;
+        if (t && ahora - t < ttl) datos.vistos[id] = { t, n: ts.length }; });
+      Object.keys(datos.vistos).forEach((k) => { if (!universo.has(k)) delete datos.vistos[k]; });
       datos.segundos = Math.round((ahora - t0) / 1000); datos.lecturas = { rmd: objetivo.length, recetas: recs.length, listas: triples.length - salteadas, sinLectura: fallos, pendientes: salteadas };
       await rsGuardar();
     } catch (e) { RS.error = e.message; }
@@ -15569,7 +15767,7 @@
   }
   const rsOcupado = () => document.hidden || dialogosVisibles().length > 0;
   async function rsAuto() {
-    if (!on('cambiosrecetas') || !on('recetasauto') || RS.leyendo || rsBloqueado() || !controladorPrincipal()) return;
+    if ((!on('cambiosrecetas') && !on('matrazreceta')) || !on('recetasauto') || RS.leyendo || rsBloqueado() || !controladorPrincipal()) return;
     if (rsOcupado()) { clearTimeout(RS.reintento); RS.reintento = setTimeout(rsAuto, 60000); return; }   // se trabaja en el portal: se intenta en 1 min
     const d = await rsDatos(), ahora = Date.now();
     if (d.proximo && ahora < d.proximo && ahora - (d.ultimaLista || 0) < 3600000) return;   // todo al día: nada que hacer
@@ -15632,7 +15830,7 @@
     rsEstadoBoton(b);
     if (!RS.arrancado) { RS.arrancado = true; rsArrancar(); }
   }
-  function rsPintar(soloEstado) { RS.ver++; const b = document.querySelector('.rmd-alerta-rec'); if (b) rsEstadoBoton(b); if (RS.ventana && RS.ventana.fondo.isConnected) (soloEstado ? RS.ventana.pintarEstado : RS.ventana.pintar)(); }
+  function rsPintar(soloEstado) { RS.ver++; const b = document.querySelector('.rmd-alerta-rec'); if (b) rsEstadoBoton(b); pintarMatraces(); if (RS.ventana && RS.ventana.fondo.isConnected) (soloEstado ? RS.ventana.pintarEstado : RS.ventana.pintar)(); }
   // ---- Ventana ----
   async function abrirCambiosRecetas() {
     if (RS.ventana && RS.ventana.fondo.isConnected) return;
@@ -22849,7 +23047,7 @@ button.pp-dt-c { font: inherit; line-height: 16px; } .pp-dt-c.pp-dt-btn { cursor
     ['Lista principal', 'lista', ['barrafiltros', 'fase', 'buscarequipo', 'revisor', 'historialcambios', 'listapausa', 'estadocolor', 'copiarcodigo', 'inactivovista']],
     ['Ventanas del RMD', 'tabla', ['ancho', 'columnas', 'ocultar', 'estado', 'pmtitulo', 'pdfventana', 'grupos', 'depende', 'predanterior', 'filtro', 'vivo', 'pasosvacios', 'listasutiles', 'textosportal', 'clavesmodelo']],
     ['Edición de pasos', 'lapiz', ['copiar', 'repetirpaso', 'nuevopaso', 'editarpaso', 'cambiarpaso', 'pasominusculas', 'formulas', 'espec']],
-    ['Recetas y fórmulas', 'matraz', ['asociar', 'pendientes', 'obsalto', 'recetas', 'recetasvarias', 'puestoreceta', 'cambiosrecetas', 'recetasauto', 'insumosnoguarda']],
+    ['Recetas y fórmulas', 'matraz', ['matrazreceta', 'asociar', 'pendientes', 'obsalto', 'recetas', 'recetasvarias', 'puestoreceta', 'cambiosrecetas', 'recetasauto', 'insumosnoguarda']],
     ['Revisión y alertas', 'alerta', ['reglas', 'sintipo', 'puesto', 'bajas', 'detectartildes', 'reglasrev', 'motivocaract', 'acuerdos', 'ordenest']],
     ['Reportes y herramientas', 'reporte', ['exportar', 'mismov', 'equipos', 'ultimaversion', 'vbversiones', 'indicadores', 'citastodos', 'documentos', 'verop', 'statusrmd', 'contingencia', 'compararrmd', 'plantillaprod', 'vistasimple', 'suspension', 'controlescambio', 'seguimientocc']],
   ];
