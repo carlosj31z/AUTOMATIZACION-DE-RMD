@@ -164,6 +164,12 @@ arbitrarios en SAP.
   **Excepción (Carlos, 2026-11-30, v1.168.0): no se aplica a los oftálmicos** (sección SOLUCIONES OFTALMICAS o SOF/OFT
   en la descripción): ahí el muestreo de Calidad en Operaciones depende del ENRASE MEDIANTE METODO POR PESO (paso anterior).
 - Clave Modelo: solo Setup Pre Proceso / Proceso / Setup Post Proceso (sin nombres de personas).
+- **Recetas de un RMD con el mismo contador de hoja de ruta** (Carlos, 2026-12-03, v1.177.0): al asociar una receta con otro
+  contador se avisa (no bloquea). Excepción: RMD de ACONDICIONADO cuya descripción empieza con «REA» (reacondicionados).
+  El buscador de «Asociar Recetas al RM» muestra la hoja de ruta y el contador de cada receta.
+- **INSUMOS va siempre en el lugar 4 de la estructura** (PRECAUCIONES, NOTAS IMPORTANTES, EQUIPOS / INSTRUMENTOS / MATERIALES,
+  INSUMOS, CONDICIONES AMBIENTALES, PROCEDIMIENTO, …, VERIFICACION DE FIRMAS) (Carlos, 2026-12-03, v1.177.0). En un Ingresado se
+  corrige solo al abrir su estructura, con el mismo guardado del orden que ya hace el portal.
 - En la plantilla, un documento que está en la lista de vigentes **es vigente** (no mirar fecha ni estado).
 
 ### 3.3 Fases y nomenclatura (1.ª línea de Observaciones)

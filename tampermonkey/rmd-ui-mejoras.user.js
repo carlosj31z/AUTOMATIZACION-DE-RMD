@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.176.0
+// @version      1.177.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.176.0';                                                       // mantener igual a @version
+  const VERSION = '1.177.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -75,6 +75,9 @@
     ['recetas', 'Recetas frente a SAP', 'Avisa si la lista de materiales de una receta asociada cambió en SAP.'],
     ['recetasvarias', 'Eliminar o sacar y meter varias recetas', 'Marca varias recetas y elimínalas de una vez, o sácalas y vuelve a meterlas para traer lo vigente en SAP.'],
     ['puestoreceta', 'Mismo puesto de trabajo', 'No deja asociar recetas de otro puesto de trabajo.'],
+    ['insumoscuarto', 'INSUMOS en el lugar 4', 'Al abrir la estructura de un RMD Ingresado, si INSUMOS no está en el lugar 4 pasa a ese lugar (el portal guarda el orden nuevo, como ya lo hace al abrirla).'],
+    ['contadorreceta', 'Mismo contador', 'Al asociar una receta con un contador distinto al de las demás recetas del RMD, avisa antes de agregarla (salvo reacondicionados «REA…» de Acondicionado).'],
+    ['rutareceta', 'Hoja de ruta al asociar recetas', 'En «Asociar Recetas al RM» cada receta muestra su hoja de ruta y su contador.'],
     ['cambiosrecetas', 'Cambios de recetas en SAP', 'Lista los RMD Ingresados y Autorizados cuya receta cambió en SAP.'],
     ['recetasauto', 'Revisar recetas en segundo plano', 'Ingresados cada 3 h y Autorizados cada 24 h, poco a poco.'],
     ['insumosnoguarda', 'Ver insumos sin guardar de más', 'Al abrir «Ver Insumos» el portal vuelve a guardar la cantidad de cada insumo con tu usuario aunque no cambie; si es la misma, ya no se guarda.'],
@@ -3303,7 +3306,7 @@
     if (on('sesion') || on('listapausa')) instalarFiltroLatido();
     document.querySelectorAll('.sapMDialog:not(.sapMMessageDialog) table.sapMListTbl').forEach((t) => aislar('ajustarTabla', () => ajustarTabla(t)));
     // aisladas: un fallo no detiene las demás
-    [decorarCabeceras, parchearControlador, gestionarVerOP, gestionarDocumentosCitados, gestionarBotonStatusRmd, gestionarBandeja, gestionarMenuExportar, gestionarBotonesLista, gestionarDependenciasAsociar, gestionarPendientesAsociar, gestionarRecetasAsociar, registrarExternosUI5, gestionarFiltroEquipo, gestionarColumnasLista, gestionarSelectorPasos, gestionarListaPredecesores, gestionarVivo, gestionarFormulas, gestionarFormulasLista, gestionarRevisores, gestionarBajasFilas, gestionarMarcasIngreso, gestionarAlertaRecetas, gestionarTrazabilidad, gestionarRecetasMultiples, gestionarPuestoRecetas, gestionarEdicionPasos, gestionarSaludo, gestionarRmdAbierto, gestionarReglasSelector, gestionarOrbes, gestionarPestanas, gestionarControlesCambio, gestionarPestanaAcuerdos, gestionarPestanaSeguimiento].forEach((f) => {
+    [decorarCabeceras, parchearControlador, gestionarVerOP, gestionarDocumentosCitados, gestionarBotonStatusRmd, gestionarBandeja, gestionarMenuExportar, gestionarBotonesLista, gestionarDependenciasAsociar, gestionarPendientesAsociar, gestionarRecetasAsociar, registrarExternosUI5, gestionarFiltroEquipo, gestionarColumnasLista, gestionarSelectorPasos, gestionarListaPredecesores, gestionarVivo, gestionarFormulas, gestionarFormulasLista, gestionarRevisores, gestionarBajasFilas, gestionarMarcasIngreso, gestionarAlertaRecetas, gestionarTrazabilidad, gestionarRecetasMultiples, gestionarPuestoRecetas, gestionarRutaRecetas, gestionarEdicionPasos, gestionarSaludo, gestionarRmdAbierto, gestionarReglasSelector, gestionarOrbes, gestionarPestanas, gestionarControlesCambio, gestionarPestanaAcuerdos, gestionarPestanaSeguimiento].forEach((f) => {
       try { f(); } catch (e) { anotarError(f.name, e); }
     });
     aislar('gestionarTextosMayusculas', gestionarTextosMayusculas);
@@ -4714,9 +4717,44 @@
     };
   }
   function parchearControlador() {
-    const c = controladorPrincipal(); if (c) { parchearVerOP(c); parchearImpresora(c); parchearCantidadRm(c); }
+    const c = controladorPrincipal(); if (c) { parchearVerOP(c); parchearImpresora(c); parchearCantidadRm(c); parchearOrdenEstructuras(c); }
     const L = definicionRmd(); if (L) { parchearCantidadRm(L); parchearComparar(L); }
     aislar('ordenarCopiarDe', ordenarCopiarDe); aislar('textosDelPortal', textosDelPortal); aislar('inactivoEnLista', inactivoEnLista); aislar('estadoEnColor', estadoEnColor); aislar('codigoCopiable', codigoCopiable);
+  }
+  // v1.177.0 (pedido de Carlos): INSUMOS siempre en el lugar 4 (PRECAUCIONES, NOTAS IMPORTANTES, EQUIPOS, INSUMOS, CONDICIONES AMBIENTALES,
+  // PROCEDIMIENTO…); a veces queda al final por error. Al abrir la estructura (onGetDataEstructuraMD) el portal ya ordena y GRABA el orden con
+  // onCheckOrderMdEstructura (renumera 1..n y escribe MD_ESTRUCTURA.orden de lo que no cuadra). Antes de eso, en un RMD Ingresado, a INSUMOS se le da
+  // un orden intermedio justo después de la 3.ª estructura activa: el mismo Guardar del portal la deja 4.ª y corre las demás. Sin escrituras propias.
+  const esEstrInsumos = (e) => { const x = e && e.estructuraId; return !!x && (norm(String(x.descripcion || '')).toUpperCase() === 'INSUMOS' || (+x.tipoEstructuraId_iMaestraId === 488 && /INSUMO/i.test(x.descripcion || ''))); };
+  // lista de MD_ESTRUCTURA (con estructuraId) -> null si ya está bien; si no, { insumos, despuesDe, orden } (orden intermedio para INSUMOS)
+  function insumosAlCuarto(lista) {
+    const act = (lista || []).filter((e) => e && e.activo !== false).sort((a, b) => a.orden - b.orden);
+    const ins = act.filter(esEstrInsumos); if (ins.length !== 1 || act.length < 4) return null;
+    if (act.indexOf(ins[0]) === 3) return null;
+    const resto = act.filter((e) => e !== ins[0]), prev = resto[2], sig = resto[3];
+    const orden = sig ? (prev.orden + sig.orden) / 2 : prev.orden + 0.5;
+    if (!(orden > prev.orden) || (sig && !(orden < sig.orden))) return null;
+    return { insumos: ins[0], despuesDe: prev, orden };
+  }
+  window.__rmdStats.insumosAlCuarto = insumosAlCuarto;   // pruebas
+  window.__rmdStats.insumosMovidos = [];
+  function parchearOrdenEstructuras(c) {
+    const orig = c && c.onCheckOrderMdEstructura; if (typeof orig !== 'function' || orig.__rmd) return;
+    const envuelto = function (lista) {
+      try {
+        const a = on('insumoscuarto') && c.getView().getModel('asociarDatos'), d = a && a.getData();
+        if (d && +d.estadoIdRmd_iMaestraId === 467 && Array.isArray(lista) && lista.every((e) => e && e.mdId_mdId === d.mdId)) {
+          const m = insumosAlCuarto(lista);
+          if (m) {
+            window.__rmdStats.insumosMovidos.push({ rmd: d.codigo, de: (lista.filter((e) => e.activo !== false).sort((x, y) => x.orden - y.orden).indexOf(m.insumos)) + 1, despuesDe: norm(m.despuesDe.estructuraId.descripcion) });
+            m.insumos.orden = m.orden;
+            setTimeout(() => toast(`INSUMOS pasó al lugar 4 de la estructura de ${d.codigo}.`), 0);
+          }
+        }
+      } catch (e) { /* sigue el portal tal cual */ }
+      return orig.apply(this, arguments);
+    };
+    envuelto.__rmd = true; c.onCheckOrderMdEstructura = envuelto;
   }
   // Objeto con los métodos de la ventana del RMD («Configurar el RMD»): es el oListener de sus botones (p. ej. «Comparar versiones»); se recuerda
   let defRmd = null;
@@ -12027,30 +12065,83 @@
     finally { try { sap.ui.core.BusyIndicator.hide(); } catch (e) { /* sin UI5 */ } }
   }
   // Al asociar recetas todas deben tener el mismo Mdv01 que las ya asociadas.
+  // v1.177.0 (pedido de Carlos): y el mismo contador (Alnal de la hoja de ruta). Un contador distinto no bloquea: avisa y se elige «Asociar igual» o
+  // «Cancelar». No avisa en los reacondicionados de Acondicionado (descripción del RMD que empieza con «REA»).
+  const contadorDe = (x) => { const v = norm(String((x && x.Alnal) || '')); return v ? String(parseInt(v, 10) || v) : ''; };
+  const hojaRutaDe = (x) => norm(String((x && x.Plnnr) || '')).replace(/^0+(?=\d)/, '');
+  const mayusSinTilde = (t) => norm(String(t || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const rmdSinAvisoContador = (a) => /^REA/.test(mayusSinTilde(a && a.descripcion)) && /^ACONDICIONADO/.test(mayusSinTilde(a && a.nivelTxt));
+  // ya: recetas asociadas (recetaId), nuevas: filas de «Asociar Recetas al RM» -> { esperado, distintas } (distintas vacío = sin aviso)
+  function contadoresDistintos(ya, nuevas) {
+    const base = [...new Set(ya.map(contadorDe).filter(Boolean))], esperado = base[0] || (nuevas.map(contadorDe).find(Boolean) || '');
+    if (!esperado) return { esperado: '', distintas: [], base };
+    return { esperado, base, distintas: nuevas.filter((x) => contadorDe(x) && contadorDe(x) !== esperado) };
+  }
+  window.__rmdStats.contadoresDistintos = (ya, nuevas, rmd) => (rmdSinAvisoContador(rmd) ? { esperado: '', distintas: [], base: [], excepcion: true } : contadoresDistintos(ya, nuevas));   // pruebas
   function gestionarPuestoRecetas() {
     const t = typeof sap !== 'undefined' && sap.ui.getCore().byId('frgAsocRecetas--idTblRecetas'), dom = t && t.getDomRef(); if (!dom || !visible(dom)) return;
     const d = enDialogo(dom), ctrl = controladorPrincipal(); if (!d || !ctrl) return;
     const reg = [...d.querySelectorAll('button')].map((x) => sap.ui.getCore().byId(x.id.replace(/-inner$/, ''))).map((c) => c && ((c.mEventRegistry || {}).press || [])[0])
       .find((r) => r && (r.fFunction === ctrl.onConfirmAgregarRecetas || r.fFunction.__rmdPuesto)); if (!reg) return;
-    if (!on('puestoreceta')) { if (reg.fFunction.__rmdPuesto) reg.fFunction = reg.fFunction.__rmdPuesto; return; }
+    if (!on('puestoreceta') && !on('contadorreceta')) { if (reg.fFunction.__rmdPuesto) reg.fFunction = reg.fFunction.__rmdPuesto; return; }
     if (reg.fFunction.__rmdPuesto) return;
     const orig = reg.fFunction;
     const w = function () {
+      const yo = this, args = arguments;
+      let nuevas = [], ya = [];
       try {
         const rutas = t._aSelectedPaths || [], datos = ctrl.getView().getModel('aListReceta').getData();
-        const nuevas = rutas.map((q) => datos[+String(q).split('/')[1]]).filter(Boolean);
-        const ya = (((ctrl.getView().getModel('listMdReceta') || { getData: () => [] }).getData()) || []).filter((r) => r.activo !== false && r.recetaId).map((r) => r.recetaId);
-        const puesto = (x) => norm(x.Mdv01 || ''), base = [...new Set(ya.map(puesto).filter(Boolean))], todas = [...new Set(nuevas.map(puesto).filter(Boolean))];
-        const esperado = base[0] || todas[0], distintas = nuevas.filter((x) => puesto(x) && puesto(x) !== esperado);
-        if (esperado && (distintas.length || base.length > 1)) {
-          sap.ui.require('sap/m/MessageBox').error(`No se puede asociar: todas las recetas del RMD deben tener el mismo puesto de trabajo (${esperado}${base.length ? ', el de las recetas ya asociadas' : ''}). ` +
-            `Con otro puesto: ${distintas.map((x) => `${x.Matnr} / ${x.Verid} (${puesto(x)})`).join(', ')}.`, { title: 'Puesto de trabajo distinto' });
-          return undefined;
+        nuevas = rutas.map((q) => datos[+String(q).split('/')[1]]).filter(Boolean);
+        ya = (((ctrl.getView().getModel('listMdReceta') || { getData: () => [] }).getData()) || []).filter((r) => r.activo !== false && r.recetaId).map((r) => r.recetaId);
+      } catch (e) { return orig.apply(yo, args); }
+      try {
+        if (on('puestoreceta')) {
+          const puesto = (x) => norm(x.Mdv01 || ''), base = [...new Set(ya.map(puesto).filter(Boolean))], todas = [...new Set(nuevas.map(puesto).filter(Boolean))];
+          const esperado = base[0] || todas[0], distintas = nuevas.filter((x) => puesto(x) && puesto(x) !== esperado);
+          if (esperado && (distintas.length || base.length > 1)) {
+            sap.ui.require('sap/m/MessageBox').error(`No se puede asociar: todas las recetas del RMD deben tener el mismo puesto de trabajo (${esperado}${base.length ? ', el de las recetas ya asociadas' : ''}). ` +
+              `Con otro puesto: ${distintas.map((x) => `${x.Matnr} / ${x.Verid} (${puesto(x)})`).join(', ')}.`, { title: 'Puesto de trabajo distinto' });
+            return undefined;
+          }
+        }
+        const a = ctrl.getView().getModel('asociarDatos'), rmd = a && a.getData();
+        if (on('contadorreceta') && nuevas.length && !rmdSinAvisoContador(rmd)) {
+          const { esperado, base, distintas } = contadoresDistintos(ya, nuevas);
+          if (distintas.length || base.length > 1) {
+            const lista = distintas.map((x) => `${norm(x.Matnr)} / ${norm(x.Verid)} (contador ${contadorDe(x)}, hoja de ruta ${hojaRutaDe(x) || '—'})`).join(', ');
+            const msg = base.length > 1 ? `Las recetas ya asociadas tienen contadores distintos (${base.join(', ')}).${lista ? ` Además, con otro contador que el ${esperado}: ${lista}.` : ''}`
+              : `${distintas.length === 1 ? 'Esta receta tiene' : 'Estas recetas tienen'} un contador distinto al ${esperado}${ya.length ? ' de las recetas ya asociadas' : ' de las demás que agregas'}: ${lista}.`;
+            confirmar('Contador distinto', msg, 'Revisa que sea la hoja de ruta correcta antes de asociarla.', { si: 'Asociar igual', no: 'Cancelar' })
+              .then((ok) => { if (ok) orig.apply(yo, args); });
+            return undefined;
+          }
         }
       } catch (e) { }
-      return orig.apply(this, arguments);
+      return orig.apply(yo, args);
     };
     w.__rmdPuesto = orig; reg.fFunction = w;
+  }
+  // v1.177.0 (pedido de Carlos): en «Asociar Recetas al RM» cada receta que se puede asociar muestra su hoja de ruta y su contador (como la tabla de
+  // las asociadas: «H. Ruta» y «Contador»). Son campos de la misma fila de ProduccionVSet que el portal ya trae (Plnnr, Alnal); no lee nada más.
+  const esCeldaRuta = (c) => !!(c && c.data && c.data('rmdRuta'));
+  function gestionarRutaRecetas() {
+    const t = typeof sap !== 'undefined' && sap.ui.getCore().byId('frgAsocRecetas--idTblRecetas'); if (!t || !t.getColumns || !t.getDomRef()) return;
+    const cols = t.getColumns().filter((c) => c.data && c.data('rmdRuta')), bi = t.getBindingInfo('items') || {}, tpl = bi.template;
+    const quitar = (x) => { if (x && x.getCells) x.getCells().filter(esCeldaRuta).forEach((c) => { x.removeCell(c); c.destroy(); }); };
+    if (!on('rutareceta')) { if (cols.length) { cols.forEach((c) => { t.removeColumn(c); c.destroy(); }); quitar(tpl); t.getItems().forEach(quitar); } return; }
+    if (!tpl || !tpl.getCells || !bi.model) return;
+    const Col = sap.ui.require('sap/m/Column') || sap.m.Column, T = sap.ui.require('sap/m/Text') || sap.m.Text;
+    if (!cols.length) {
+      [['H. Ruta', 'Hoja de ruta de la versión de fabricación (Plnnr)'], ['Contador', 'Contador de la hoja de ruta (Alnal)']].forEach(([txt, tip]) => {
+        const c = new Col({ header: new T({ text: txt, wrapping: false, tooltip: tip }), width: '96px', minScreenWidth: 'Tablet', demandPopin: true }); c.data('rmdRuta', '1'); t.addColumn(c);
+      });
+    }
+    const celdas = () => {
+      const a = new T({ text: { path: `${bi.model}>Plnnr`, formatter: (v) => hojaRutaDe({ Plnnr: v }) } }), b = new T({ text: { path: `${bi.model}>Alnal`, formatter: (v) => contadorDe({ Alnal: v }) } });
+      a.data('rmdRuta', '1'); b.data('rmdRuta', '1'); return [a, b];
+    };
+    if (!tpl.getCells().some(esCeldaRuta)) celdas().forEach((c) => tpl.addCell(c));
+    t.getItems().forEach((it) => { if (it.getCells && !it.getCells().some(esCeldaRuta)) celdas().forEach((c) => it.addCell(c)); });
   }
 
   // ---- Editar Paso usado en otros RMD ----
@@ -23078,8 +23169,8 @@ button.pp-dt-c { font: inherit; line-height: 16px; } .pp-dt-c.pp-dt-btn { cursor
     ['Lista principal', 'lista', ['barrafiltros', 'fase', 'buscarequipo', 'revisor', 'historialcambios', 'listapausa', 'estadocolor', 'copiarcodigo', 'inactivovista']],
     ['Ventanas del RMD', 'tabla', ['ancho', 'columnas', 'ocultar', 'estado', 'pmtitulo', 'pdfventana', 'grupos', 'depende', 'predanterior', 'filtro', 'vivo', 'pasosvacios', 'listasutiles', 'textosportal', 'clavesmodelo']],
     ['Edición de pasos', 'lapiz', ['copiar', 'repetirpaso', 'nuevopaso', 'editarpaso', 'cambiarpaso', 'pasominusculas', 'formulas', 'espec']],
-    ['Recetas y fórmulas', 'matraz', ['matrazreceta', 'asociar', 'pendientes', 'obsalto', 'recetas', 'recetasvarias', 'puestoreceta', 'cambiosrecetas', 'recetasauto', 'insumosnoguarda']],
-    ['Revisión y alertas', 'alerta', ['reglas', 'sintipo', 'puesto', 'bajas', 'detectartildes', 'reglasrev', 'motivocaract', 'acuerdos', 'ordenest']],
+    ['Recetas y fórmulas', 'matraz', ['matrazreceta', 'asociar', 'pendientes', 'obsalto', 'recetas', 'recetasvarias', 'puestoreceta', 'contadorreceta', 'rutareceta', 'cambiosrecetas', 'recetasauto', 'insumosnoguarda']],
+    ['Revisión y alertas', 'alerta', ['reglas', 'sintipo', 'puesto', 'bajas', 'detectartildes', 'reglasrev', 'motivocaract', 'acuerdos', 'ordenest', 'insumoscuarto']],
     ['Reportes y herramientas', 'reporte', ['exportar', 'mismov', 'equipos', 'ultimaversion', 'vbversiones', 'indicadores', 'citastodos', 'documentos', 'verop', 'statusrmd', 'contingencia', 'compararrmd', 'plantillaprod', 'vistasimple', 'suspension', 'controlescambio', 'seguimientocc']],
   ];
   const ICONOS_PANEL = {
