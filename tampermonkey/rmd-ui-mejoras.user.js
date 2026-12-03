@@ -12002,8 +12002,8 @@
       const lineaRed = (k) => (rs.length ? `${etRed}: ${rs.map((r) => r.n[k]).join(', ')} (redirigido)` : '');
       const linea = (et, ns, k) => (ns.length ? `${et}: ${ns.map((n) => n[k]).join(', ')}` : '');
       const texto = [linea('Jefe', jefe, corto ? 'corto' : 'completo'), linea('Gerente', gerente, corto ? 'corto' : 'completo'), lineaRed(corto ? 'corto' : 'completo')].filter(Boolean).join(corto ? '\n' : ' · ');
-      const quien = rs.length ? ` (redirigido por ${usuarioVisible(rs[0].x.usuarioRegistro || '—')}${fechaRedirigido(rs[0].x.fechaRegistro)})` : '';
-      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), lineaRed('completo')].filter(Boolean).join(' · ') + quien;
+      const quien = rs.length ? ` · redirigido con «Cambiar destinatario» por ${usuarioVisible(rs[0].x.usuarioRegistro || '—')}${fechaRedirigido(rs[0].x.fechaRegistro)}` : '';
+      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), (rs.length ? `${etRed}: ${rs.map((r) => r.n.completo).join(', ')}` : '')].filter(Boolean).join(' · ') + quien;
       let s = td.querySelector('.rmd-revisor');
       if (!texto) { if (s) s.remove(); if (td.classList.contains('rmd-con-revisor')) td.classList.remove('rmd-con-revisor'); return; }
       if (!s) { s = document.createElement('span'); s.className = 'rmd-revisor'; td.appendChild(s); }
