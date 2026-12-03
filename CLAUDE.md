@@ -615,6 +615,11 @@ cuenta). Escribir y responder siempre en **español**.
   3.ª estructura activa y ese mismo guardado del portal la deja 4.ª. Sin escrituras propias. Prueba `pruebas/qa_contador_insumos.mjs`. Probado en el portal
   en solo lectura (MIFLPWATEDTC02, cortafuegos): 2202609603 v1 (INSUMOS en el 7) → el portal iba a grabar INSUMOS 4 y las otras 5, 6, 7 (frenado);
   aviso de contador en 2202609603 con 6000000951 (5 frente a 4); columnas con datos reales. **La siguiente versión debe ser > 1.177.0.**
+- 2026-12-03, v1.178.0 (encima de la 1.177.0 de contador/hoja de ruta/INSUMOS e incluyéndola; pedido de Carlos): **«que ya no indique inactivo si no está realmente inactivo».** La lista del equipo
+  ya se pasó al estado real Inactivo (996) en SAP (1 530 de 1 532 el 03/12); «INACTIVO solo a la vista» se apaga: `esInactivo` siempre falso, así que un
+  Suspendido se ve Suspendido aunque esté en `INACTIVO_IDS`/`INACTIVO_CODIGOS` (quedan como registro). Caso: PALDOLOR 2202301015 y PILOCARP SOF 18529,
+  vueltos a Suspendido por Carlos y que «no se consideran inactivos» (status-rmd PR #188). Pruebas `qa_inactivos.mjs` y `qa_local.py` LN25i.
+  **La siguiente versión debe ser > 1.178.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.

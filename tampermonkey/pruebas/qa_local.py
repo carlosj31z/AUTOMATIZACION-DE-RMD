@@ -818,7 +818,7 @@ with sync_playwright() as p:
         esperado = [["A2", True, True, "Registrado en el mes"], ["B2", False, True, "Quitado"], ["C1", True, True, "Suspendido en el mes"], ["D2", True, True, "Registrado en el mes"], ["E1", True, False, "Registrado en el mes"]]
         ok = r["res"] == esperado and r["dm"] == {"cuentan": 4, "pendientes": 3, "quitados": 1} and r["ok"]
         return ok, json.dumps(r, ensure_ascii=False)[:700]
-    @prueba("LN25i INACTIVO solo a la vista (v1.127.0): en «Última versión» la última versión Suspendida de un master de la lista sale INACTIVO (no en Pendientes ni como suspendido; las versiones anteriores y los no listados igual), y el Exportado original cambia una copia de la fila, no la del portal")
+    @prueba("LN25i INACTIVO solo el real (v1.178.0; antes a la vista, v1.127.0): en «Última versión» la última versión Suspendida de un master de la lista sale INACTIVO (no en Pendientes ni como suspendido; las versiones anteriores y los no listados igual), y el Exportado original cambia una copia de la fila, no la del portal")
     def _():
         r = pg.evaluate("""async () => { const U = window.__rmdStats.ultimaVersion, e = (c) => ({ contenido: c });
           const LISTADO = 'cfde1928-939b-4f03-b62d-6ce56faa1770', LISTADO2 = 'fd20b7ab-a18d-44fb-aca0-2610e75a8ae3';   // dos md_id de docs/rmd_a_inactivo_2026-11-07.csv
@@ -834,8 +834,9 @@ with sync_playwright() as p:
           const st = { workbook: { columns: [{ label: 'Código', property: 'codigo' }, { label: 'Estado', property: 'estadoIdRmd/contenido' }] }, dataSource: [fila, otra] };
           const nx = window.__rmdStats.inactivosEnFilasExport(st);
           return { n, est, conteo: x.conteo, ok: u8.length > 1000, nx, exp: st.dataSource.map((f) => f.estadoIdRmd.contenido), original: fila.estadoIdRmd.contenido, misma: st.dataSource[1] === otra }; }""")
-        ok = (r["n"] == 1 and r["est"] == [["10589", "INACTIVO"], ["B1", "Suspendido"], ["C2", "Ingresado"]] and r["conteo"]["x"] == 1 and r["conteo"]["s"] == 1 and r["ok"]
-              and r["nx"] == 1 and r["exp"] == ["INACTIVO", "Suspendido"] and r["original"] == "Suspendido" and r["misma"])
+        # v1.178.0 (pedido de Carlos 03/12/2026): solo el Inactivo real de SAP se ve INACTIVO; un Suspendido de la lista queda Suspendido.
+        ok = (r["n"] == 0 and r["est"] == [["10589", "Suspendido"], ["B1", "Suspendido"], ["C2", "Ingresado"]] and not r["conteo"].get("x") and r["conteo"]["s"] == 2 and r["ok"]
+              and r["nx"] == 0 and r["exp"] == ["Suspendido", "Suspendido"] and r["original"] == "Suspendido" and r["misma"])
         return ok, json.dumps(r, ensure_ascii=False)[:600]
     @prueba("LN25j Cabecera con código corto (v1.127.1): «10589 - …» lleva la etiqueta del Estado como «2202609081 - …», sin los demás ajustes de ventana (su tamaño no cambia)")
     def _():
