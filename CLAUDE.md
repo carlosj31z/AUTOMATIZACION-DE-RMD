@@ -629,6 +629,11 @@ cuenta). Escribir y responder siempre en **español**.
   MMUNGUIAAT, desactivado el 20/07/2026). La entidad USUARIO no devuelve usuarios inactivos; ahora el nombre sale del usuario ya expandido en la lista
   (`destinatariosMD/usuarioId`) y se marca «(inactivo)» en ámbar con el aviso de usar «Cambiar destinatario» (`nombreDe(...).inactivo`, `rmd-revisor-inactivo`).
   Probado en el portal en solo lectura (MIFLPWATEDTC02, cortafuegos, 0 escrituras). **La siguiente versión debe ser > 1.180.0.**
+- 2026-12-03, v1.181.0 (encima de la 1.180.0; Carlos: «que no haya más casos donde esté vacío»): revisados en el portal los 5 568 RMD con estado de
+  proceso distinto de 456: con la 1.180.0 quedaban vacíos 9 (6 en 462 «Aprobado por Jefatura DT» sin destinatarios activos y 3 en 459 «Devuelto (Jefe)»
+  con un destinatario sin tipo). Ahora, si no hay jefe, gerente ni redirigido, se muestra cualquier destinatario activo con su tipo (Jefatura DT,
+  Adicional o «Destinatario»); sin ninguno activo, «Aprobado por Jefatura DT» en 462 o «Sin destinatario activo». Probado en el portal en solo lectura
+  (10673, 2202609542, 2202608626; cortafuegos, 0 escrituras). **La siguiente versión debe ser > 1.181.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
