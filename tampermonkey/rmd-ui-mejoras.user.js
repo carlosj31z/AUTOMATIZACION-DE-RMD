@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.180.0
+// @version      1.181.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.180.0';                                                       // mantener igual a @version
+  const VERSION = '1.181.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -11992,7 +11992,7 @@
     const ids = [];
     // v1.180.0: el nombre sale del usuario ya expandido en la lista (destinatariosMD/usuarioId). USUARIO no devuelve los usuarios desactivados,
     // así que un RMD enviado a un jefe que ya no está activo salía vacío (2202608626, MMUNGUIAAT desactivado el 20/07/2026).
-    filas.forEach(({ o }) => ((o.destinatariosMD && o.destinatariosMD.results) || []).forEach((x) => { if (x.activo !== false && !(x.usuarioId && x.usuarioId.usuario) && (/^DJEFPROD|^DGERPROD/.test(x.tipo || '') || esRedirigido(o, x))) ids.push(x.usuarioId_usuarioId); }));
+    filas.forEach(({ o }) => ((o.destinatariosMD && o.destinatariosMD.results) || []).forEach((x) => { if (x.activo !== false && !(x.usuarioId && x.usuarioId.usuario)) ids.push(x.usuarioId_usuarioId); }));
     pedirUsuarios(modelo, [...new Set(ids)]);
     filas.forEach(({ tr, o }) => {
       const td = celda(tr, i); if (!td) return;
@@ -12006,18 +12006,29 @@
       const nomTxt = (n, k) => n[k] + (n.inactivo ? ' (inactivo)' : '');
       const lineaRed = (k) => (rs.length ? `${etRed}: ${rs.map((r) => nomTxt(r.n, k)).join(', ')} (redirigido)` : '');
       const linea = (et, ns, k) => (ns.length ? `${et}: ${ns.map((n) => nomTxt(n, k)).join(', ')}` : '');
-      const inactivos = jefe.concat(gerente, rs.map((r) => r.n)).filter((n) => n.inactivo);
-      const texto = [linea('Jefe', jefe, corto ? 'corto' : 'completo'), linea('Gerente', gerente, corto ? 'corto' : 'completo'), lineaRed(corto ? 'corto' : 'completo')].filter(Boolean).join(corto ? '\n' : ' · ');
+      const inactivos = () => jefe.concat(gerente, rs.map((r) => r.n), ...resto.map((r) => r[1])).filter((n) => n.inactivo);
+      let texto = [linea('Jefe', jefe, corto ? 'corto' : 'completo'), linea('Gerente', gerente, corto ? 'corto' : 'completo'), lineaRed(corto ? 'corto' : 'completo')].filter(Boolean).join(corto ? '\n' : ' · ');
+      // v1.181.0 (Carlos: «que no haya más casos donde esté vacío»): si no hay jefe, gerente ni redirigido, cualquier destinatario activo con su
+      // tipo (Jefatura DT, adicional o sin tipo); sin ninguno activo, se dice. Revisado en el portal: 9 de 5 568 RMD enviados quedaban vacíos.
+      let resto = [];
+      if (!texto && o.estadoIdProceso_iMaestraId != null && +o.estadoIdProceso_iMaestraId !== 456) {
+        const ETQ = { DJEFDOCT: 'Jefatura DT', DADICION: 'Adicional' }, g = new Map();
+        ds.forEach((x) => { const n = nom(x); if (!n) return; const et = ETQ[x.tipo] || 'Destinatario'; if (!g.has(et)) g.set(et, new Map()); g.get(et).set(n.completo, n); });
+        resto = [...g].map(([et, m]) => [et, [...m.values()]]);
+        texto = resto.length ? resto.map(([et, ns]) => linea(et, ns, corto ? 'corto' : 'completo')).join(corto ? '\n' : ' · ')
+          : ds.length ? '' : +o.estadoIdProceso_iMaestraId === 462 ? 'Aprobado por Jefatura DT' : 'Sin destinatario activo';
+      }
       const quien = rs.length ? ` · redirigido con «Cambiar destinatario» por ${usuarioVisible(rs[0].x.usuarioRegistro || '—')}${fechaRedirigido(rs[0].x.fechaRegistro)}` : '';
-      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), (rs.length ? `${etRed}: ${rs.map((r) => nomTxt(r.n, 'completo')).join(', ')}` : '')].filter(Boolean).join(' · ') + quien
-        + (inactivos.length ? `\n⚠ ${inactivos.map((n) => n.completo).join(', ')} está desactivado en el portal: no podrá aprobar. Usa «Cambiar destinatario».` : '');
+      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), (rs.length ? `${etRed}: ${rs.map((r) => nomTxt(r.n, 'completo')).join(', ')}` : ''), ...resto.map(([et, ns]) => linea(et, ns, 'completo'))].filter(Boolean).join(' · ') + quien
+        + (!ds.length ? 'nadie: el RMD no tiene destinatarios activos.' : '')
+        + (inactivos().length ? `\n⚠ ${inactivos().map((n) => n.completo).join(', ')} está desactivado en el portal: no podrá aprobar. Usa «Cambiar destinatario».` : '');
       let s = td.querySelector('.rmd-revisor');
       if (!texto) { if (s) s.remove(); if (td.classList.contains('rmd-con-revisor')) td.classList.remove('rmd-con-revisor'); return; }
       if (!s) { s = document.createElement('span'); s.className = 'rmd-revisor'; td.appendChild(s); }
       if (!td.classList.contains('rmd-con-revisor')) td.classList.add('rmd-con-revisor');
       if (s.textContent !== texto) s.textContent = texto;
       if (s.title !== titulo) s.title = titulo;
-      if (s.classList.contains('rmd-revisor-inactivo') !== !!inactivos.length) s.classList.toggle('rmd-revisor-inactivo', !!inactivos.length);
+      const hayInact = !!inactivos().length; if (s.classList.contains('rmd-revisor-inactivo') !== hayInact) s.classList.toggle('rmd-revisor-inactivo', hayInact);
     });
   }
 
