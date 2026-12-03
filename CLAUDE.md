@@ -625,6 +625,10 @@ cuenta). Escribir y responder siempre en **español**.
   así que la mejora «revisor» dejaba la celda vacía (caso 2202609542 v7, redirigido a RTIPISMANAA). Ahora un destinatario activo sin tipo en las etapas
   457 / 458 / 461 sale como «Jefe / Gerente / Jefatura DT: <nombre> (redirigido)», con quién y cuándo en el título (`esRedirigido`, `ETAPA_REDIRIGIDO`).
   El script no escribe destinatarios. Probado en el portal en solo lectura (MIFLPWATEDTC02, cortafuegos, 0 escrituras). **La siguiente versión debe ser > 1.179.0.**
+- 2026-12-03, v1.180.0 (encima de la 1.179.0): **seguían vacíos los RMD enviados a un jefe desactivado** (2202608626/23/19/14/12, enviados en julio a
+  MMUNGUIAAT, desactivado el 20/07/2026). La entidad USUARIO no devuelve usuarios inactivos; ahora el nombre sale del usuario ya expandido en la lista
+  (`destinatariosMD/usuarioId`) y se marca «(inactivo)» en ámbar con el aviso de usar «Cambiar destinatario» (`nombreDe(...).inactivo`, `rmd-revisor-inactivo`).
+  Probado en el portal en solo lectura (MIFLPWATEDTC02, cortafuegos, 0 escrituras). **La siguiente versión debe ser > 1.180.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.

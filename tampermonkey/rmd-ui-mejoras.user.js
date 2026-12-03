@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.179.0
+// @version      1.180.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.179.0';                                                       // mantener igual a @version
+  const VERSION = '1.180.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -763,6 +763,7 @@
   .rmd-chev:first-child { border-radius: 6px 0 0 6px; } .rmd-chev:last-child { border-radius: 0 6px 6px 0; border-left: 0; } .rmd-chev:hover { background: rgba(27,141,236,.18); } .rmd-chev:active { transform: scale(.92); }
   .rmd-chev svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   td.rmd-grip-td { position: relative; padding-left: 26px !important; }
+  .rmd-revisor.rmd-revisor-inactivo { color: var(--rmd-ambar); }
   .rmd-revisor { display: inline-block; vertical-align: middle; margin: 2px 0 2px 6px; text-align: left; font-size: 12.5px; line-height: 1.25; color: var(--rmd-apagado); white-space: pre-line; }
   .sapMListTbl td.rmd-con-revisor > .sapMBtn { vertical-align: middle; }
   .rmd-borrar-recetas, .rmd-reasociar-recetas { margin: 0 8px; height: 30px; }
@@ -11963,7 +11964,7 @@
   function nombreDe(u) {                                                 // { completo, corto }
     const ella = esVanessa([u.usuario, u.nombre, u.apellidoPaterno, u.nombreMostrar].join(' ')), vis = (t) => norm(ella ? sinKarla(t || '') : usuarioVisible(t || ''));
     const completo = vis([u.nombre, u.apellidoPaterno, u.apellidoMaterno].filter(Boolean).join(' ')) || vis(u.nombreMostrar || u.usuario || '');
-    return { completo, corto: norm([vis(String(u.nombre || '')).split(/\s+/)[0], u.apellidoPaterno].filter(Boolean).join(' ')) || completo };
+    return { completo, corto: norm([vis(String(u.nombre || '')).split(/\s+/)[0], u.apellidoPaterno].filter(Boolean).join(' ')) || completo, inactivo: u.activo === false };
   }
   function pedirUsuarios(modelo, ids) {
     const faltan = ids.filter((id) => !nombresUsuario.has(id)); if (!faltan.length || pidiendoUsuarios) return;
@@ -11989,27 +11990,34 @@
     const ctrl = controladorPrincipal(), modelo = ctrl && ctrl.getView().getModel('mainModelv2'); if (!modelo) return;
     const filas = filasPrincipales(tabla).map((tr) => ({ tr, o: objetoDeFila(tr) })).filter((x) => x.o);
     const ids = [];
-    filas.forEach(({ o }) => ((o.destinatariosMD && o.destinatariosMD.results) || []).forEach((x) => { if (x.activo !== false && (/^DJEFPROD|^DGERPROD/.test(x.tipo || '') || esRedirigido(o, x))) ids.push(x.usuarioId_usuarioId); }));
+    // v1.180.0: el nombre sale del usuario ya expandido en la lista (destinatariosMD/usuarioId). USUARIO no devuelve los usuarios desactivados,
+    // así que un RMD enviado a un jefe que ya no está activo salía vacío (2202608626, MMUNGUIAAT desactivado el 20/07/2026).
+    filas.forEach(({ o }) => ((o.destinatariosMD && o.destinatariosMD.results) || []).forEach((x) => { if (x.activo !== false && !(x.usuarioId && x.usuarioId.usuario) && (/^DJEFPROD|^DGERPROD/.test(x.tipo || '') || esRedirigido(o, x))) ids.push(x.usuarioId_usuarioId); }));
     pedirUsuarios(modelo, [...new Set(ids)]);
     filas.forEach(({ tr, o }) => {
       const td = celda(tr, i); if (!td) return;
       const ds = ((o.destinatariosMD && o.destinatariosMD.results) || []).filter((x) => x.activo !== false);
-      const de = (tipo) => { const m = new Map(); ds.filter((x) => (x.tipo || '').startsWith(tipo)).forEach((x) => { const n = nombresUsuario.get(x.usuarioId_usuarioId); if (n && !m.has(n.completo)) m.set(n.completo, n); }); return [...m.values()]; };
+      const nom = (x) => (x.usuarioId && x.usuarioId.usuario ? nombreDe(x.usuarioId) : nombresUsuario.get(x.usuarioId_usuarioId));
+      const de = (tipo) => { const m = new Map(); ds.filter((x) => (x.tipo || '').startsWith(tipo)).forEach((x) => { const n = nom(x); if (n && !m.has(n.completo)) m.set(n.completo, n); }); return [...m.values()]; };
       const jefe = de('DJEFPROD'), gerente = de('DGERPROD'), corto = on('columnas');
       // v1.179.0: «Cambiar destinatario» del portal (onChangeDest) graba los nuevos SIN tipo; se muestran como redirigidos según la etapa
-      const red = new Map(); ds.filter((x) => esRedirigido(o, x)).forEach((x) => { const n = nombresUsuario.get(x.usuarioId_usuarioId); if (n && !red.has(n.completo)) red.set(n.completo, { n, x }); });
+      const red = new Map(); ds.filter((x) => esRedirigido(o, x)).forEach((x) => { const n = nom(x); if (n && !red.has(n.completo)) red.set(n.completo, { n, x }); });
       const etRed = ETAPA_REDIRIGIDO[+o.estadoIdProceso_iMaestraId] || 'Destinatario', rs = [...red.values()];
-      const lineaRed = (k) => (rs.length ? `${etRed}: ${rs.map((r) => r.n[k]).join(', ')} (redirigido)` : '');
-      const linea = (et, ns, k) => (ns.length ? `${et}: ${ns.map((n) => n[k]).join(', ')}` : '');
+      const nomTxt = (n, k) => n[k] + (n.inactivo ? ' (inactivo)' : '');
+      const lineaRed = (k) => (rs.length ? `${etRed}: ${rs.map((r) => nomTxt(r.n, k)).join(', ')} (redirigido)` : '');
+      const linea = (et, ns, k) => (ns.length ? `${et}: ${ns.map((n) => nomTxt(n, k)).join(', ')}` : '');
+      const inactivos = jefe.concat(gerente, rs.map((r) => r.n)).filter((n) => n.inactivo);
       const texto = [linea('Jefe', jefe, corto ? 'corto' : 'completo'), linea('Gerente', gerente, corto ? 'corto' : 'completo'), lineaRed(corto ? 'corto' : 'completo')].filter(Boolean).join(corto ? '\n' : ' · ');
       const quien = rs.length ? ` · redirigido con «Cambiar destinatario» por ${usuarioVisible(rs[0].x.usuarioRegistro || '—')}${fechaRedirigido(rs[0].x.fechaRegistro)}` : '';
-      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), (rs.length ? `${etRed}: ${rs.map((r) => r.n.completo).join(', ')}` : '')].filter(Boolean).join(' · ') + quien;
+      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), (rs.length ? `${etRed}: ${rs.map((r) => nomTxt(r.n, 'completo')).join(', ')}` : '')].filter(Boolean).join(' · ') + quien
+        + (inactivos.length ? `\n⚠ ${inactivos.map((n) => n.completo).join(', ')} está desactivado en el portal: no podrá aprobar. Usa «Cambiar destinatario».` : '');
       let s = td.querySelector('.rmd-revisor');
       if (!texto) { if (s) s.remove(); if (td.classList.contains('rmd-con-revisor')) td.classList.remove('rmd-con-revisor'); return; }
       if (!s) { s = document.createElement('span'); s.className = 'rmd-revisor'; td.appendChild(s); }
       if (!td.classList.contains('rmd-con-revisor')) td.classList.add('rmd-con-revisor');
       if (s.textContent !== texto) s.textContent = texto;
       if (s.title !== titulo) s.title = titulo;
+      if (s.classList.contains('rmd-revisor-inactivo') !== !!inactivos.length) s.classList.toggle('rmd-revisor-inactivo', !!inactivos.length);
     });
   }
 
