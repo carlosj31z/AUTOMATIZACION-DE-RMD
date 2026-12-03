@@ -605,6 +605,16 @@ cuenta). Escribir y responder siempre en **español**.
   visible de un Ingresado/Autorizado entra solo en una cola (`MATRAZ_AUTO`, 3 a la vez) que corre `matrazComparar` sin clic: verde o rojo; vigencia 30 min, reintento a
   los 5 min si falla. El clic sigue abriendo el detalle y «Sacar y meter la receta». Probado en el portal en solo lectura (MIFLPWATEDTC02: 50 de 50 revisados en ~20 s,
   2202608112 rojo solo, 0 escrituras). **La siguiente versión debe ser > 1.176.0.**
+- 2026-12-03, v1.177.0 (encima de la 1.176.0; pedidos de Carlos): **(1) contador distinto al asociar recetas**: «Agregar» de «Asociar Recetas al RM»
+  avisa (no bloquea: «Asociar igual» / «Cancelar») si el contador (`Alnal`) de una receta no es el de las ya asociadas o de las demás que se agregan
+  (`contadoresDistintos`, opción `contadorreceta`, mismo envoltorio que «Mismo puesto de trabajo»). No avisa en RMD de ACONDICIONADO cuya descripción
+  empieza con «REA» (`rmdSinAvisoContador`). **(2) columnas «H. Ruta» y «Contador» en el buscador de recetas** (`gestionarRutaRecetas`, opción
+  `rutareceta`; `Plnnr`/`Alnal` de la misma fila de ProduccionVSet). **(3) INSUMOS siempre en el lugar 4**: el portal ya ordena y graba
+  `MD_ESTRUCTURA.orden` al abrir la estructura (`onCheckOrderMdEstructura`, desde `onGetDataEstructuraMD`: «Configurar el RMD» y «Asociar fórmulas»);
+  en un Ingresado el envoltorio (`parchearOrdenEstructuras`, `insumosAlCuarto`, opción `insumoscuarto`) le da a INSUMOS un orden intermedio tras la
+  3.ª estructura activa y ese mismo guardado del portal la deja 4.ª. Sin escrituras propias. Prueba `pruebas/qa_contador_insumos.mjs`. Probado en el portal
+  en solo lectura (MIFLPWATEDTC02, cortafuegos): 2202609603 v1 (INSUMOS en el 7) → el portal iba a grabar INSUMOS 4 y las otras 5, 6, 7 (frenado);
+  aviso de contador en 2202609603 con 6000000951 (5 frente a 4); columnas con datos reales. **La siguiente versión debe ser > 1.177.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
