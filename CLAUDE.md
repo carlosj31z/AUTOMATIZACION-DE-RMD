@@ -605,6 +605,11 @@ cuenta). Escribir y responder siempre en **español**.
   visible de un Ingresado/Autorizado entra solo en una cola (`MATRAZ_AUTO`, 3 a la vez) que corre `matrazComparar` sin clic: verde o rojo; vigencia 30 min, reintento a
   los 5 min si falla. El clic sigue abriendo el detalle y «Sacar y meter la receta». Probado en el portal en solo lectura (MIFLPWATEDTC02: 50 de 50 revisados en ~20 s,
   2202608112 rojo solo, 0 escrituras). **La siguiente versión debe ser > 1.176.0.**
+- 2026-12-03, v1.177.0 (encima de la 1.176.0; pedido de Carlos): **«que ya no indique inactivo si no está realmente inactivo».** La lista del equipo
+  ya se pasó al estado real Inactivo (996) en SAP (1 530 de 1 532 el 03/12); «INACTIVO solo a la vista» se apaga: `esInactivo` siempre falso, así que un
+  Suspendido se ve Suspendido aunque esté en `INACTIVO_IDS`/`INACTIVO_CODIGOS` (quedan como registro). Caso: PALDOLOR 2202301015 y PILOCARP SOF 18529,
+  vueltos a Suspendido por Carlos y que «no se consideran inactivos» (status-rmd PR #188). Pruebas `qa_inactivos.mjs` y `qa_local.py` LN25i.
+  **La siguiente versión debe ser > 1.177.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.

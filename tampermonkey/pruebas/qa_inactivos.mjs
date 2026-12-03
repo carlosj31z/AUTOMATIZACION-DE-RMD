@@ -24,17 +24,17 @@ const si = filas.filter((c) => /^S[IÍ]$/.test(c[iL])), idsNuevos = new Set(si.m
 const no = viejo.slice(1).filter((c) => !/^S[IÍ]$/.test(c[0]) && c[4] && !idsNuevos.has(c[4]) && !filas.some((f) => f[iId] === c[4])).map((c) => { const r = []; r[iId] = c[4]; return r; });
 
 ok('I1 La lista embebida tiene los 1 324 md_id (ATE 888, LIMA 436; v1.168.0 sin los 4 con versión Autorizada más nueva), con la fecha del listado', I.INACTIVO_IDS.size === si.length && si.length === 1324 && si.filter((c) => c[1] === 'ATE').length === 888 && I.INACTIVO_FECHA === '2026-11-11', `${I.INACTIVO_IDS.size} / ${si.length} ${I.INACTIVO_FECHA}`);
-ok('I2 Cada md_id listo = SÍ se ve INACTIVO si sigue Suspendido (con o sin guiones, mayúsculas)', si.every((c) => I.esInactivo(c[iId], 'Suspendido') && I.esInactivo(c[iId].toUpperCase(), ' Suspendido ') && I.esInactivo(c[iId].replace(/-/g, ''), 'suspendido')));
+ok('I2 v1.177.0 (pedido de Carlos 03/12): un md_id de la lista que sigue Suspendido ya NO se ve INACTIVO (solo el Inactivo real de SAP)', si.every((c) => !I.esInactivo(c[iId], 'Suspendido') && I.estadoConInactivo(c[iId], 'Suspendido') === 'Suspendido'));
 ok('I3 Los 2 del CSV del 07/11 que no están en la decisión final (Cancelado y MD Autorizado duplicado) no se marcan', no.length === 2 && no.every((c) => !I.esInactivo(c[iId], 'Suspendido')), String(no.length));
 const id = si[0][iId];
 ok('I4 Solo si el estado de hoy es Suspendido: Autorizado, Ingresado, Cancelado o vacío se ven tal cual', ['Autorizado', 'Ingresado', 'Cancelado', 'Solicitado', '', null].every((e) => !I.esInactivo(id, e)) && I.estadoConInactivo(id, 'Autorizado') === 'Autorizado');
 ok('I5 Un mdId que no está en la lista sigue Suspendido; sin mdId no se marca', I.estadoConInactivo('00000000-0000-0000-0000-000000000000', 'Suspendido') === 'Suspendido' && !I.esInactivo(null, 'Suspendido') && !I.esInactivo('', 'Suspendido'));
-ok('I6 estadoConInactivo devuelve «INACTIVO»', I.estadoConInactivo(id, 'Suspendido') === 'INACTIVO' && I.ESTADO_INACTIVO === 'INACTIVO');
+ok('I6 estadoConInactivo deja Suspendido tal cual (v1.177.0) y ESTADO_INACTIVO sigue siendo «INACTIVO»', I.estadoConInactivo(id, 'Suspendido') === 'Suspendido' && I.ESTADO_INACTIVO === 'INACTIVO');
 ok('I7 Mis movimientos: INACTIVO tiene su grupo «Inactivo» (Suspendido sigue en el suyo)', grupo('INACTIVO') === 'Inactivo' && grupo('Suspendido') === 'Suspendido' && grupo('Cancelado') === 'Otros');
 ok('I8 La lista del userscript no trae nombres de producto (solo hexadecimal)', /const INACTIVO_IDS_HEX = '[0-9a-f]+';/.test(fuente));
 
-ok('I9 v1.161.0: los 193 códigos de Carlos (27/11) se ven INACTIVO por código exacto si siguen Suspendidos', I.esInactivo(null, 'Suspendido', '1072') && I.esInactivo('', 'Suspendido', 12104) && I.estadoConInactivo(null, 'Suspendido', '2202402803') === 'INACTIVO', String(I.INACTIVO_CODIGOS.size));
-ok('I11 v1.162.0: 15 códigos más (2.ª lista del 27/11): 208 en total; 13033 y 2202300447 Suspendidos se ven INACTIVO', I.INACTIVO_CODIGOS.size === 208 && I.esInactivo(null, 'Suspendido', '13033') && I.esInactivo(null, 'Suspendido', '2202300447') && !I.esInactivo(null, 'Ingresado', '2202608376'));
+ok('I9 v1.177.0: los códigos de la lista Suspendidos ya no se ven INACTIVO (PALDOLOR 2202301015 y PILOCARP SOF 18529 incluidos)', !I.esInactivo(null, 'Suspendido', '1072') && !I.esInactivo('', 'Suspendido', 12104) && I.estadoConInactivo(null, 'Suspendido', '2202402803') === 'Suspendido' && si.some((c) => c[2] === '2202301015') && si.some((c) => c[2] === '18529') && si.filter((c) => c[2] === '2202301015' || c[2] === '18529').every((c) => !I.esInactivo(c[iId], 'Suspendido', c[2])), String(I.INACTIVO_CODIGOS.size));
+ok('I11 La lista de 208 códigos queda como registro (sin efecto en pantalla)', I.INACTIVO_CODIGOS.size === 208 && !I.esInactivo(null, 'Suspendido', '13033') && !I.esInactivo(null, 'Ingresado', '2202608376'));
 ok('I10 Por código no atrapa prefijos ni otros estados (10720, 107, 2202507417 Ingresado)', !I.esInactivo(null, 'Suspendido', '10720') && !I.esInactivo(null, 'Suspendido', '107') && !I.esInactivo(null, 'Ingresado', '2202507417') && !I.esInactivo(null, 'Suspendido', ''));
 
 // v1.168.0: estado real «Inactivo» (996) en SAP: es una última versión (no deja ver la anterior Suspendida) y sale como INACTIVO
