@@ -12016,11 +12016,11 @@
         ds.forEach((x) => { const n = nom(x); if (!n) return; const et = ETQ[x.tipo] || 'Destinatario'; if (!g.has(et)) g.set(et, new Map()); g.get(et).set(n.completo, n); });
         resto = [...g].map(([et, m]) => [et, [...m.values()]]);
         texto = resto.length ? resto.map(([et, ns]) => linea(et, ns, corto ? 'corto' : 'completo')).join(corto ? '\n' : ' · ')
-          : ds.length ? '' : 'Sin destinatario activo';
+          : ds.length ? '' : +o.estadoIdProceso_iMaestraId === 462 ? 'Aprobado por Jefatura DT' : 'Sin destinatario activo';
       }
       const quien = rs.length ? ` · redirigido con «Cambiar destinatario» por ${usuarioVisible(rs[0].x.usuarioRegistro || '—')}${fechaRedirigido(rs[0].x.fechaRegistro)}` : '';
       const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), (rs.length ? `${etRed}: ${rs.map((r) => nomTxt(r.n, 'completo')).join(', ')}` : ''), ...resto.map(([et, ns]) => linea(et, ns, 'completo'))].filter(Boolean).join(' · ') + quien
-        + (texto === 'Sin destinatario activo' ? 'nadie: el RMD no tiene destinatarios activos.' : '')
+        + (!ds.length ? 'nadie: el RMD no tiene destinatarios activos.' : '')
         + (inactivos().length ? `\n⚠ ${inactivos().map((n) => n.completo).join(', ')} está desactivado en el portal: no podrá aprobar. Usa «Cambiar destinatario».` : '');
       let s = td.querySelector('.rmd-revisor');
       if (!texto) { if (s) s.remove(); if (td.classList.contains('rmd-con-revisor')) td.classList.remove('rmd-con-revisor'); return; }
