@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.178.0
+// @version      1.179.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.178.0';                                                       // mantener igual a @version
+  const VERSION = '1.179.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -40,7 +40,7 @@
     ['matrazreceta', 'Matraz de la receta', 'Junto a la carpeta amarilla, un matraz por RMD Ingresado o Autorizado: verde si su receta coincide con SAP, rojo si la receta cambió en SAP. Clic en el matraz: se ve qué es diferente a lo que tiene SAP y desde ahí se saca y mete la receta.'],
     ['fase', 'Columna «Fase»', 'Tomada de la 1.ª línea de Observaciones (F1 = Fase 1, F1R = Fase 1 R…).'],
     ['buscarequipo', 'Filtro «Equipo»', 'Muestra los master que tienen un equipo, instrumento, utensilio o agrupador.'],
-    ['revisor', 'Destinatarios de la revisión', 'Nombre del jefe y del gerente en «Producción Estatus».'],
+    ['revisor', 'Destinatarios de la revisión', 'Nombre del jefe y del gerente en «Producción Estatus», también cuando se redirigió con «Cambiar destinatario».'],
     ['historialcambios', 'Historial en Trazabilidad', 'Qué cambió entre versiones y en cada guardado, con su usuario.'],
     ['listapausa', 'Refresco de la lista solo a la vista', 'El refresco automático de cada 30 s espera mientras hay una ventana abierta o la pestaña está en segundo plano, y se hace al volver.'],
     ['clavesmodelo', 'Clave Modelo sin nombres de personas', 'La lista de Clave Modelo de los pasos (y de la Edición rápida) solo ofrece Setup Pre Proceso, Proceso y Setup Post Proceso, sin los nombres de personas y empresas que trae SAP.'],
@@ -11972,6 +11972,15 @@
       .then((us) => us.forEach((u) => nombresUsuario.set(u.usuarioId, nombreDe(u))), () => faltan.forEach((id) => nombresUsuario.delete(id)))
       .finally(() => { pidiendoUsuarios = null; setTimeout(gestionarRevisores, 0); });
   }
+  // Destinatario redirigido: activo, sin tipo, en una etapa de revisión (457 jefe, 458 gerente, 461 jefatura DT). Al enviar a revisión el portal
+  // desactiva los destinatarios anteriores (los de la solicitud tampoco llevan tipo), así que en esas etapas un activo sin tipo solo sale de «Cambiar destinatario».
+  const ETAPA_REDIRIGIDO = { 457: 'Jefe', 458: 'Gerente', 461: 'Jefatura DT' };
+  const esRedirigido = (o, x) => !!o && !!x && x.activo !== false && !x.tipo && !!ETAPA_REDIRIGIDO[+o.estadoIdProceso_iMaestraId];
+  function fechaRedirigido(v) {
+    const m = typeof v === 'string' && /\/Date\((-?\d+)/.exec(v), d = v instanceof Date ? v : m ? new Date(+m[1]) : v ? new Date(v) : null;
+    if (!d || isNaN(d)) return '';
+    return ' el ' + d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+  }
   function gestionarRevisores() {
     if (dlgPasada && dlgPasada.length) return;                          // (con una ventana encima la lista principal no cambia)
     const tabla = [...document.querySelectorAll('table.sapMListTbl')].find((t) => visible(t) && !t.closest('.sapMDialog'));
@@ -11980,16 +11989,21 @@
     const ctrl = controladorPrincipal(), modelo = ctrl && ctrl.getView().getModel('mainModelv2'); if (!modelo) return;
     const filas = filasPrincipales(tabla).map((tr) => ({ tr, o: objetoDeFila(tr) })).filter((x) => x.o);
     const ids = [];
-    filas.forEach(({ o }) => ((o.destinatariosMD && o.destinatariosMD.results) || []).forEach((x) => { if (/^DJEFPROD|^DGERPROD/.test(x.tipo || '') && x.activo !== false) ids.push(x.usuarioId_usuarioId); }));
+    filas.forEach(({ o }) => ((o.destinatariosMD && o.destinatariosMD.results) || []).forEach((x) => { if (x.activo !== false && (/^DJEFPROD|^DGERPROD/.test(x.tipo || '') || esRedirigido(o, x))) ids.push(x.usuarioId_usuarioId); }));
     pedirUsuarios(modelo, [...new Set(ids)]);
     filas.forEach(({ tr, o }) => {
       const td = celda(tr, i); if (!td) return;
       const ds = ((o.destinatariosMD && o.destinatariosMD.results) || []).filter((x) => x.activo !== false);
       const de = (tipo) => { const m = new Map(); ds.filter((x) => (x.tipo || '').startsWith(tipo)).forEach((x) => { const n = nombresUsuario.get(x.usuarioId_usuarioId); if (n && !m.has(n.completo)) m.set(n.completo, n); }); return [...m.values()]; };
       const jefe = de('DJEFPROD'), gerente = de('DGERPROD'), corto = on('columnas');
+      // v1.179.0: «Cambiar destinatario» del portal (onChangeDest) graba los nuevos SIN tipo; se muestran como redirigidos según la etapa
+      const red = new Map(); ds.filter((x) => esRedirigido(o, x)).forEach((x) => { const n = nombresUsuario.get(x.usuarioId_usuarioId); if (n && !red.has(n.completo)) red.set(n.completo, { n, x }); });
+      const etRed = ETAPA_REDIRIGIDO[+o.estadoIdProceso_iMaestraId] || 'Destinatario', rs = [...red.values()];
+      const lineaRed = (k) => (rs.length ? `${etRed}: ${rs.map((r) => r.n[k]).join(', ')} (redirigido)` : '');
       const linea = (et, ns, k) => (ns.length ? `${et}: ${ns.map((n) => n[k]).join(', ')}` : '');
-      const texto = [linea('Jefe', jefe, corto ? 'corto' : 'completo'), linea('Gerente', gerente, corto ? 'corto' : 'completo')].filter(Boolean).join(corto ? '\n' : ' · ');
-      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo')].filter(Boolean).join(' · ');
+      const texto = [linea('Jefe', jefe, corto ? 'corto' : 'completo'), linea('Gerente', gerente, corto ? 'corto' : 'completo'), lineaRed(corto ? 'corto' : 'completo')].filter(Boolean).join(corto ? '\n' : ' · ');
+      const quien = rs.length ? ` (redirigido por ${usuarioVisible(rs[0].x.usuarioRegistro || '—')}${fechaRedirigido(rs[0].x.fechaRegistro)})` : '';
+      const titulo = 'Enviado a revisión a: ' + [linea('Jefe', jefe, 'completo'), linea('Gerente', gerente, 'completo'), lineaRed('completo')].filter(Boolean).join(' · ') + quien;
       let s = td.querySelector('.rmd-revisor');
       if (!texto) { if (s) s.remove(); if (td.classList.contains('rmd-con-revisor')) td.classList.remove('rmd-con-revisor'); return; }
       if (!s) { s = document.createElement('span'); s.className = 'rmd-revisor'; td.appendChild(s); }
