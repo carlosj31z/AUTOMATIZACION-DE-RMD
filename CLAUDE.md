@@ -634,6 +634,9 @@ cuenta). Escribir y responder siempre en **español**.
   con un destinatario sin tipo). Ahora, si no hay jefe, gerente ni redirigido, se muestra cualquier destinatario activo con su tipo (Jefatura DT,
   Adicional o «Destinatario»); sin ninguno activo, «Aprobado por Jefatura DT» en 462 o «Sin destinatario activo». Probado en el portal en solo lectura
   (10673, 2202609542, 2202608626; cortafuegos, 0 escrituras). **La siguiente versión debe ser > 1.181.0.**
+- 2026-12-03, v1.182.0 (encima de la 1.181.0; pedido de Noelia): **Modo Navidad**: del 1/12 al 6/1 (hora de Lima), cada vez que se abre la lista de
+  Configuración RMD cae nieve ~9 s y se desvanece (`Nieve` junto a `FiestasRMD`, lienzo `canvas.rmd-nieve` fijo con `pointer-events: none`; opción `navidad`).
+  No toca SAP. Prueba `qa_local.py` LN72. **Sin probar en el portal** (se hizo desde la nube). **La siguiente versión debe ser > 1.182.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.

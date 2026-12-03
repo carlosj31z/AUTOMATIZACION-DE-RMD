@@ -93,7 +93,7 @@ PRECAUCIONES = [
 
 
 def contexto(p):
-    br = p.chromium.launch(channel="chrome", headless=True)
+    br = p.chromium.launch(**({"executable_path": os.environ["QA_CHROME"]} if os.environ.get("QA_CHROME") else {"channel": "chrome"}), headless=True)
     pg = br.new_page(viewport={"width": 1415, "height": 886})
     errores = []; pg.on("pageerror", lambda e: errores.append(str(e)[:200]))
     pg.route("**/ui5appruntime.html", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=MAQUETA))
@@ -2003,6 +2003,17 @@ with sync_playwright() as p:
         ok = ("vista-dt" in r["ops"] and "resumen" in r["ops"] and "sap" not in r["ops"] and "cerrar-vista" not in r["ops"] and r["okDt"] and r["dt1"] != r["dt0"]
               and "copiar" in r["acc"] and not r["malo"])
         return ok, json.dumps(r, ensure_ascii=False)[:1500]
+
+    @prueba("LN72 Modo Navidad (v1.182.0): temporada del 1/12 al 6/1 (hora de Lima); la nieve es un lienzo fijo que no recibe clics, cae y se retira sola")
+    def _():
+        r = pg.evaluate("""async () => { const N = window.__rmdStats.nieve, f = (s) => N.enTemporada({ fecha: new Date(s) });
+          const temp = [f('2026-12-01T12:00:00Z'), f('2026-12-25T12:00:00Z'), f('2027-01-06T12:00:00Z'), f('2027-01-07T12:00:00Z'), f('2026-11-30T12:00:00Z')];
+          const a = N.caer(600), c = document.querySelector('canvas.rmd-nieve'), st = c && getComputedStyle(c);
+          const datos = { temp, hay: !!c, pe: st && st.pointerEvents, pos: st && st.position, dos: N.caer(600) === a, n: document.querySelectorAll('canvas.rmd-nieve').length };
+          for (let i = 0; i < 80 && document.querySelector('canvas.rmd-nieve'); i++) await new Promise((ok) => setTimeout(ok, 250));
+          datos.retirada = !document.querySelector('canvas.rmd-nieve'); return datos; }""")
+        ok = (r["temp"] == [True, True, True, False, False] and r["hay"] and r["pe"] == "none" and r["pos"] == "fixed" and r["dos"] and r["n"] == 1 and r["retirada"])
+        return ok, json.dumps(r)
 
     PP_CTX.close()
     # (deja el navegador de la maqueta como estaba: reglas predeterminadas y sin listas)

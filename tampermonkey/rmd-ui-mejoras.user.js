@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.181.0
+// @version      1.182.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.181.0';                                                       // mantener igual a @version
+  const VERSION = '1.182.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -30,6 +30,7 @@
     ['activo', 'Mejoras activas', 'Apágalo para usar el portal tal como es, sin ninguna mejora.'],
     ['saludo', 'Saludo de bienvenida', 'Tus RMD en Ingresado y acceso directo al último que abriste.'],
     ['fiestas', 'Festividades en el saludo', 'Hasta 2 semanas antes de cada fiesta del Perú, el saludo lleva su insignia y su cuenta regresiva o felicitación.'],
+    ['navidad', 'Modo Navidad (nieve al entrar)', 'Del 1 de diciembre al 6 de enero, cada vez que entras a Configuración RMD cae nieve unos segundos. No tapa nada: los clics pasan a través.'],
     ['titulo', 'Nombre de la pestaña', 'La pestaña del navegador muestra la etapa y la descripción del RMD abierto.'],
     ['enter', 'Enter para buscar', 'En un filtro, Enter pulsa «Ir».'],
     ['singuardar', 'Avisar cambios sin guardar', 'Avisa antes de cerrar una ventana con cambios.'],
@@ -778,6 +779,7 @@
   .rmd-vivo-barra { height: 2px; background: transparent; overflow: hidden; position: relative; }
   .rmd-vivo-panel.generando .rmd-vivo-barra::after { content: ''; position: absolute; top: 0; left: -40%; width: 40%; height: 100%; background: var(--rmd-acento); animation: rmd-vivo-carga 1.1s ease-in-out infinite; }
   @keyframes rmd-vivo-carga { from { left: -40%; } to { left: 100%; } }
+  .rmd-nieve { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483000; }
   .rmd-saludo { position: fixed; left: 62px; bottom: 14px; z-index: 99998; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; max-width: min(460px, 70vw); padding: 9px 14px 10px; border-radius: 8px;
     background: var(--rmd-superficie); color: var(--rmd-texto); border: 1px solid var(--rmd-borde); box-shadow: 0 8px 24px rgba(0,0,0,.28); font: 13px/1.35 var(--rmd-fuente);
     opacity: 0; transform: translateY(10px); transition: opacity .7s ease, transform .7s ease; pointer-events: none; }
@@ -3309,7 +3311,7 @@
     if (on('sesion') || on('listapausa')) instalarFiltroLatido();
     document.querySelectorAll('.sapMDialog:not(.sapMMessageDialog) table.sapMListTbl').forEach((t) => aislar('ajustarTabla', () => ajustarTabla(t)));
     // aisladas: un fallo no detiene las demás
-    [decorarCabeceras, parchearControlador, gestionarVerOP, gestionarDocumentosCitados, gestionarBotonStatusRmd, gestionarBandeja, gestionarMenuExportar, gestionarBotonesLista, gestionarDependenciasAsociar, gestionarPendientesAsociar, gestionarRecetasAsociar, registrarExternosUI5, gestionarFiltroEquipo, gestionarColumnasLista, gestionarSelectorPasos, gestionarListaPredecesores, gestionarVivo, gestionarFormulas, gestionarFormulasLista, gestionarRevisores, gestionarBajasFilas, gestionarMarcasIngreso, gestionarAlertaRecetas, gestionarTrazabilidad, gestionarRecetasMultiples, gestionarPuestoRecetas, gestionarRutaRecetas, gestionarEdicionPasos, gestionarSaludo, gestionarRmdAbierto, gestionarReglasSelector, gestionarOrbes, gestionarPestanas, gestionarControlesCambio, gestionarPestanaAcuerdos, gestionarPestanaSeguimiento].forEach((f) => {
+    [decorarCabeceras, parchearControlador, gestionarVerOP, gestionarDocumentosCitados, gestionarBotonStatusRmd, gestionarBandeja, gestionarMenuExportar, gestionarBotonesLista, gestionarDependenciasAsociar, gestionarPendientesAsociar, gestionarRecetasAsociar, registrarExternosUI5, gestionarFiltroEquipo, gestionarColumnasLista, gestionarSelectorPasos, gestionarListaPredecesores, gestionarVivo, gestionarFormulas, gestionarFormulasLista, gestionarRevisores, gestionarBajasFilas, gestionarMarcasIngreso, gestionarAlertaRecetas, gestionarTrazabilidad, gestionarRecetasMultiples, gestionarPuestoRecetas, gestionarRutaRecetas, gestionarEdicionPasos, gestionarSaludo, gestionarNieve, gestionarRmdAbierto, gestionarReglasSelector, gestionarOrbes, gestionarPestanas, gestionarControlesCambio, gestionarPestanaAcuerdos, gestionarPestanaSeguimiento].forEach((f) => {
       try { f(); } catch (e) { anotarError(f.name, e); }
     });
     aislar('gestionarTextosMayusculas', gestionarTextosMayusculas);
@@ -12716,6 +12718,57 @@
     const bc = el.querySelector('.rmd-saludo-continuar'); if (bc) bc.addEventListener('click', () => { ocultar(); abrirRmdPorCodigo(reciente.codigo, 'configurar', reciente.version); });
     resumenPersonal(ctrl).then((r) => { setTxt(el.querySelector('.rmd-saludo-resumen'), r); }, () => {});
   }
+  // ---- Modo Navidad (v1.182.0, pedido del equipo): nieve cada vez que se entra a Configuración RMD ----
+  // Del 1/12 al 6/1 (hora de Lima). Un lienzo encima de todo, sin eventos de ratón (los clics pasan), que cae ~9 s y se desvanece.
+  const Nieve = (() => {
+    let hecha = false, activa = null;
+    const enTemporada = (op = {}) => {
+      const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', month: '2-digit', day: '2-digit' }).formatToParts(op.fecha || new Date());
+      const m = +p.find((x) => x.type === 'month').value, d = +p.find((x) => x.type === 'day').value;
+      return m === 12 || (m === 1 && d <= 6);
+    };
+    function caer(ms = 9000) {
+      if (activa) return activa;
+      const c = document.createElement('canvas'); c.className = 'rmd-nieve'; c.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(c);
+      const ctx = c.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+      let W = 0, H = 0;
+      const medir = () => { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      medir(); addEventListener('resize', medir);
+      const n = Math.round(Math.min(220, Math.max(80, W * H / 9000)));
+      const copo = (arriba) => ({ x: Math.random() * W, y: arriba ? -10 - Math.random() * H * 0.5 : Math.random() * H * 0.6 - H * 0.6,
+        r: 1.6 + Math.random() * 3.2, v: 0.5 + Math.random() * 1.3, f: Math.random() * Math.PI * 2, a: 0.4 + Math.random() * 0.9 });
+      const copos = Array.from({ length: n }, () => copo(false));
+      const t0 = performance.now(); let ult = t0, raf = 0;
+      const color = temaOscuro() ? 'rgba(255,255,255,.92)' : 'rgba(150,182,222,.85)';   // en tema claro, celeste suave para que se vea sobre el blanco
+      const fin = () => { cancelAnimationFrame(raf); removeEventListener('resize', medir); c.remove(); activa = null; };
+      const paso = (t) => {
+        const dt = Math.min(3, (t - ult) / 16.7); ult = t;
+        const pasado = t - t0 - ms, alfa = pasado < 0 ? 1 : Math.max(0, 1 - pasado / 2500);   // al final se desvanece en 2,5 s
+        if (!alfa) { fin(); return; }
+        ctx.clearRect(0, 0, W, H); ctx.globalAlpha = alfa;
+        for (const k of copos) {
+          k.f += 0.02 * dt; k.y += k.v * dt; k.x += Math.sin(k.f) * k.a * 0.6 * dt;
+          if (k.y > H + 6) Object.assign(k, copo(true));
+          ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, Math.PI * 2);
+          ctx.fillStyle = color; ctx.fill();
+        }
+        raf = requestAnimationFrame(paso);
+      };
+      raf = requestAnimationFrame(paso);
+      setTimeout(fin, ms + 6000);   // por si la pestaña quedó en segundo plano
+      activa = { fin };
+      return activa;
+    }
+    function gestionar() {
+      if (hecha || !on('navidad') || !enTemporada()) return;
+      if (!controladorPrincipal() || !botonExportar()) return;   // al abrir la lista principal de Configuración RMD
+      hecha = true; caer();
+    }
+    return { gestionar, caer, enTemporada, reiniciar: () => { hecha = false; } };
+  })();
+  function gestionarNieve() { Nieve.gestionar(); }
+  window.__rmdStats.nieve = Nieve;   // pruebas: nieve.caer() y nieve.enTemporada({ fecha })
   // Abre un RMD filtrando la lista y usando el menú de su fila
   const ACCIONES_FILA = { configurar: 'Configurar el RMD', asociar: 'Asociar fórmulas', master: 'Ver master', op: 'Ver OP', trazabilidad: 'Trazabilidad RMD' };
   async function abrirRmdPorCodigo(codigo, accion = 'configurar', version) {
