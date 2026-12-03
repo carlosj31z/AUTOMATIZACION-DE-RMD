@@ -620,6 +620,11 @@ cuenta). Escribir y responder siempre en **español**.
   Suspendido se ve Suspendido aunque esté en `INACTIVO_IDS`/`INACTIVO_CODIGOS` (quedan como registro). Caso: PALDOLOR 2202301015 y PILOCARP SOF 18529,
   vueltos a Suspendido por Carlos y que «no se consideran inactivos» (status-rmd PR #188). Pruebas `qa_inactivos.mjs` y `qa_local.py` LN25i.
   **La siguiente versión debe ser > 1.178.0.**
+- 2026-12-03, v1.179.0 (encima de la 1.178.0; pedido de Carlos): **«Producción Estatus» muestra a quién se redirigió el RMD.** «Cambiar destinatario»
+  del portal (`onChangeDest`) desactiva los destinatarios y graba los nuevos **sin `tipo`** (el envío normal, `onConfirmEnviarRMD`, sí pone DJEFPROD/DGERPROD),
+  así que la mejora «revisor» dejaba la celda vacía (caso 2202609542 v7, redirigido a RTIPISMANAA). Ahora un destinatario activo sin tipo en las etapas
+  457 / 458 / 461 sale como «Jefe / Gerente / Jefatura DT: <nombre> (redirigido)», con quién y cuándo en el título (`esRedirigido`, `ETAPA_REDIRIGIDO`).
+  El script no escribe destinatarios. Probado en el portal en solo lectura (MIFLPWATEDTC02, cortafuegos, 0 escrituras). **La siguiente versión debe ser > 1.179.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
