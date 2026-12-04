@@ -646,6 +646,12 @@ cuenta). Escribir y responder siempre en **español**.
   o 438, como `tipoIns` del ingreso) y la etiqueta «Anota: Un número o cantidad · 3 decimales». Probado en el portal en solo lectura en MIFLPWATEDTC02
   (navegador de la app, 1.181.0 de GitHub + parche, cortafuegos, 0 escrituras) con 2202609439 v1 (ATE ENVASE): sin el aviso 81217→81217, insumo
   agregado con casilla y el texto sugerido «(Cantidad entregada + cantidad muestreada)». **La siguiente versión debe ser > 1.182.0.**
+- 2026-12-04, v1.182.0 (encima de la 1.181.0; pedido de Carlos: «mostrar los que son rechazados cuando así aparezca en flujo y la fecha de envío al
+  jefe así como el nombre del jefe», en el export del backlog de Status RMD): «Enviar a Status RMD» lleva `flujoProd` (bloque `==FLUJO-PROD==`,
+  `flujoProdDeMD`, `leerFlujoParaStatusRmd`): de los Ingresados con estado de proceso ≠ 456, jefe y gerente (destinatarios activos DJEFPROD/DGERPROD;
+  sin tipo en 457 = redirigido), fecha de envío al jefe (fechaRegistro del destinatario) y, si está devuelto (texto RECHAZ/DEVUEL o 459), fecha, quién y
+  motivo (última fila de `aStatusProceso` de ese estado, o `motivoRechazo`). Status RMD lo guarda en `val_flujo_produccion` (PR del mismo día).
+  Si no se puede leer, el envío sigue. **La siguiente versión debe ser > 1.182.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
