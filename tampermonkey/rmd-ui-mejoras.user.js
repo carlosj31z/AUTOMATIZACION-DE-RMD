@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.182.0
+// @version      1.183.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.182.0';                                                       // mantener igual a @version
+  const VERSION = '1.183.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -6675,6 +6675,45 @@
       produccionEstado: (mapaProd && md.estadoIdProceso_iMaestraId != null && mapaProd[md.estadoIdProceso_iMaestraId]) || '' };
     return COLUMNAS_PUENTE.map((c) => v[c]);
   }
+  // ==FLUJO-PROD-INICIO==
+  // v1.183.0 (Carlos: «mostrar los que son rechazados cuando así aparezca en flujo y la fecha de envío al jefe así como el nombre del
+  // jefe», en el export del backlog de Status RMD). De los Ingresados que ya entraron al flujo de Producción (estado de proceso ≠ 456):
+  // jefe y gerente (destinatarios activos DJEFPROD / DGERPROD; sin tipo en las etapas 457/458 = redirigido con «Cambiar destinatario»),
+  // fecha de envío al jefe (fechaRegistro de ese destinatario) y, si Producción lo devolvió, fecha, quién y motivo.
+  // md: MD con estadoIdProceso, destinatariosMD/usuarioId y aStatusProceso expandidos. → [código, solicitud, versión, etapa, planta,
+  // estado de flujo, jefe, gerente, envío al jefe ISO, rechazado ISO, rechazado por, motivo]
+  const RX_FLUJO_RECHAZO = /DEVUEL|RECHAZ/i;
+  function flujoProdDeMD(md, mapaProd, nombre) {
+    const id = md.estadoIdProceso_iMaestraId, est = String((mapaProd && id != null && mapaProd[id]) || (md.estadoIdProceso && md.estadoIdProceso.contenido) || '').trim();
+    const fe = (v) => { const m = typeof v === 'string' && /\/Date\((-?\d+)/.exec(v), d = v instanceof Date ? v : m ? new Date(+m[1]) : v ? new Date(v) : null; return d && !isNaN(d) ? d : null; };
+    const ds = ((md.destinatariosMD && md.destinatariosMD.results) || []).filter((x) => x.activo !== false);
+    const de = (f) => { const m = new Map(); ds.filter(f).forEach((x) => { const n = nombre(x); if (n && !m.has(n)) m.set(n, fe(x.fechaRegistro)); }); return m; };
+    let jefe = de((x) => String(x.tipo || '').startsWith('DJEFPROD')), red = '';
+    const ger = de((x) => String(x.tipo || '').startsWith('DGERPROD'));
+    // Sin DJEFPROD activo, el destinatario sin tipo es el jefe redirigido con «Cambiar destinatario» (en el portal también en 461; en 458 sería el gerente).
+    if (!jefe.size && +id !== 458) { jefe = de((x) => !x.tipo); if (jefe.size) red = ' (redirigido)'; }
+    // Envío al jefe = la última fila 457 «En Producción (Jefe)» del historial (MD_ESTATUSPROCESO); si no hay, la fecha del destinatario.
+    // Revisado en el portal el 04/12/2026: en los 177 Ingresados en el flujo, la fila 457 y el destinatario DJEFPROD tienen la misma hora.
+    const hist = ((md.aStatusProceso && md.aStatusProceso.results) || []).filter((h) => h.activo !== false && fe(h.fechaRegistro)).sort((a, b) => fe(b.fechaRegistro) - fe(a.fechaRegistro));
+    const h457 = hist.find((h) => +h.estadoIdProceso_iMaestraId === 457);
+    const fJefe = (h457 && fe(h457.fechaRegistro)) || [...jefe.values()].filter(Boolean).sort((a, b) => a - b)[0] || null;
+    const rechazado = RX_FLUJO_RECHAZO.test(est) || +id === 459;
+    const rec = rechazado ? hist.find((h) => +h.estadoIdProceso_iMaestraId === +id) || hist[0] || null : null;
+    const iso = (d) => (d ? d.toISOString() : '');
+    return [md.codigo || '', md.codigoSolicitud || '', md.version != null ? String(md.version) : '', md.nivelTxt || '', (md.sucursalId && md.sucursalId.contenido) || '',
+      rechazado && !RX_FLUJO_RECHAZO.test(est) ? (est ? est + ' (RECHAZADO)' : 'RECHAZADO') : est,
+      [...jefe.keys()].join(', ') + (jefe.size ? red : ''), [...ger.keys()].join(', '), iso(fJefe),
+      rec ? iso(fe(rec.fechaRegistro)) : '', rec ? usuarioVisible(rec.usuarioRegistro || '') : '', rechazado ? String((rec && rec.observacion) || md.motivoRechazo || '').trim() : ''];
+  }
+  // ==FLUJO-PROD-FIN==
+  async function leerFlujoParaStatusRmd(modelo, mapaProd) {
+    const F = sap.ui.require('sap/ui/model/Filter') || sap.ui.model.Filter;
+    const filtros = [new F({ filters: [new F('estadoIdRmd_iMaestraId', 'EQ', 467), new F('estadoIdProceso_iMaestraId', 'NE', 456)], and: true })];
+    const mds = await leerMDPaginado(modelo, filtros, null, { $expand: 'sucursalId,estadoIdProceso,destinatariosMD/usuarioId,aStatusProceso',
+      $select: 'mdId,codigo,codigoSolicitud,version,nivelTxt,estadoIdProceso_iMaestraId,motivoRechazo,sucursalId,estadoIdProceso,destinatariosMD,aStatusProceso' });
+    const nombre = (x) => { const u = x.usuarioId; if (!u || !(u.usuario || u.nombre)) return ''; const n = nombreDe(u); return n.completo + (n.inactivo ? ' (inactivo)' : ''); };
+    return { v: 1, generado: new Date().toISOString(), items: mds.filter((md) => md.estadoIdProceso_iMaestraId != null).map((md) => flujoProdDeMD(md, mapaProd, nombre)) };
+  }
   // Usuario del launchpad (sap.ushell.Container.getUser()): nombre, correo e id.
   function usuarioSapActual() {
     for (const w of [window, window.parent, window.top]) {
@@ -6796,7 +6835,11 @@
       let caracterizacionExcel = null, avisoCaract = '';
       try { setTxt(span, 'Leyendo el Excel de caracterización…'); caracterizacionExcel = await leerExcelCaractSp(); }
       catch (e) { avisoCaract = ` No se trajo el Excel de caracterización (${e.message}).`; }
-      const payload = { type: 'RMD_SAP_MAESTRO', v: 1, generado: new Date().toISOString(), columnas: COLUMNAS_PUENTE, filas: datos.map((md) => filaPuente(md, mapaProd, masterDe)), usuarioSap, opSap, trazabilidad,
+      // v1.183.0: jefe, gerente, envío al jefe y rechazos del flujo de Producción (export del backlog); si falla, el envío sigue.
+      let flujoProd = null, avisoFlujo = '';
+      try { setTxt(span, 'Leyendo el flujo de Producción…'); flujoProd = await leerFlujoParaStatusRmd(modelo, mapaProd); }
+      catch (e) { avisoFlujo = ` No se pudo leer el flujo de Producción (${e.message}).`; }
+      const payload = { type: 'RMD_SAP_MAESTRO', v: 1, flujoProd, generado: new Date().toISOString(), columnas: COLUMNAS_PUENTE, filas: datos.map((md) => filaPuente(md, mapaProd, masterDe)), usuarioSap, opSap, trazabilidad,
         caracterizacion: { v: 1, generado: CARACT_LISTADO_FECHA, items: listadoCaract.items }, caracterizacionExcel };
       setTxt(span, 'Esperando a Status RMD…');
       await hasta(() => listo || win.closed, 60000, 250);
@@ -6808,7 +6851,7 @@
       await hasta(() => respuesta || win.closed, 300000, 300);
       if (!respuesta) throw new Error(usuarioSap ? 'no llegó la confirmación de Status RMD (¿se cerró la pestaña?)' : 'no llegó la confirmación de Status RMD (¿se canceló el DNI o se cerró la pestaña?)');
       if (!respuesta.ok) throw new Error(respuesta.motivo || 'Status RMD no aceptó los datos');
-      toast(`Enviado a Status RMD: ${datos.length} RMD${opSap ? ` y ${opSap.ops.length} órdenes de producción` : ''} leídos de SAP. ${respuesta.resumen || ''}${avisoOps}${avisoTraz}${avisoCaract}`.trim(), !!(avisoOps || avisoTraz));
+      toast(`Enviado a Status RMD: ${datos.length} RMD${opSap ? ` y ${opSap.ops.length} órdenes de producción` : ''} leídos de SAP. ${respuesta.resumen || ''}${avisoOps}${avisoTraz}${avisoCaract}${avisoFlujo}`.trim(), !!(avisoOps || avisoTraz));
     } catch (e) { toast('No se pudo enviar a Status RMD: ' + e.message, true); }
     finally { clearInterval(ping); window.removeEventListener('message', alMensaje); btn.disabled = false; setTxt(span, texto0); window.__rmdEnviandoStatus = false; btn.classList.remove('rmd-enviando'); btn.querySelectorAll('canvas.rmd-orbe').forEach((x) => x.remove()); }
   }
