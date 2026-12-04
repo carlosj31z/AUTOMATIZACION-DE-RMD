@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.181.0
+// @version      1.182.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.181.0';                                                       // mantener igual a @version
+  const VERSION = '1.182.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -1733,6 +1733,8 @@
     if (chk['PM OP']) out.push({ col: 'PM OP', clase: 'rmd-desmarcar', msg: 'DESMARCAR PM OP: ningún paso debe llevarla marcada' });
     if (f.desc != null && (f.esPM || !BIOCARGA.test(desc))) {
       if (/MUESTRA PARA (EL )?CONTROL DE CALIDAD|\bCONTRAMUESTRA\b/.test(desc)) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: `En Rendimiento debe figurar "CANTIDAD MUESTREADA (kg):" en lugar de "${/CONTRAMUESTRA/.test(desc) ? 'CONTRAMUESTRA' : 'MUESTRA PARA CONTROL DE CALIDAD'}" (las dos plantas)` });
+      // v1.182.0 (pedido de Carlos): «cantidad de control de calidad» es la muestra: «cantidad muestreada», no «cantidad de calidad en operaciones»
+      else if (/\bCANTIDAD (DE )?(EL )?CONTROL DE CALIDAD\b/.test(sinCalidadCorrecta(desc))) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: 'Reemplazar "CANTIDAD DE CONTROL DE CALIDAD" por "CANTIDAD MUESTREADA"' });
       else if (/CONTROL DE CALIDAD|APROBACION DE .*CONTROL DE PROCESO/.test(sinCalidadCorrecta(desc))) out.push({ col: 'DESCRIPCION', clase: 'rmd-falta', msg: 'Reemplazar "CONTROL DE CALIDAD" por "CALIDAD EN OPERACIONES" (solo debe quedar Calidad en Operaciones)' });
     }
     // Regla de Carlos (2026-11-03): en los pasos ninguna palabra lleva tilde
@@ -13782,14 +13784,15 @@
       const uso = x.uso ? Math.log1p(peso(x)) / Math.log1p(maxUso) : 0, mismoTipo = actual.tipoDatoId != null && String(x.tipoDatoId_iMaestraId) === String(actual.tipoDatoId);
       const igual = clavePasoSim(x.descripcion) === clavePasoSim(actual.descripcion), tilde = conTildePaso(x.descripcion), mayus = enMayusculasPaso(x.descripcion);
       x.mismoTipo = mismoTipo; x.textoIgual = igual; x.conTilde = tilde; x.mayus = mayus;
-      x.puntaje = 0.55 * (x.sim || 0) + 0.3 * uso + (mismoTipo ? 0.1 : 0) + (igual ? 0.05 : 0) - (tilde ? 0.08 : 0) - (mayus ? 0.04 : 0) - (x.uso && !x.uso.total ? 0.05 : 0);
+      x.puntaje = 0.55 * (x.sim || 0) + 0.3 * uso + (mismoTipo ? 0.1 : 0) - (igual ? 0.3 : 0) - (tilde ? 0.08 : 0) - (mayus ? 0.04 : 0) - (x.uso && !x.uso.total ? 0.05 : 0);
       x.motivos = [`Parecido ${Math.round((x.sim || 0) * 100)} %`]
         .concat(x.uso ? [`${x.uso.aut} Autorizado(s), ${x.uso.ing} Ingresado(s), ${x.uso.total} master(s) en total`] : ['contando masters…'])
         .concat(mismoTipo ? ['mismo tipo de dato'] : actual.tipoDatoId != null ? ['otro tipo de dato en el maestro (en este RMD se conserva el de la fila)'] : [])
-        .concat(igual ? ['mismo texto (solo cambian mayúsculas, tildes o signos)'] : [], tilde ? ['tiene tilde (los textos de los pasos van sin tildes)'] : [], mayus ? ['en MAYÚSCULAS'] : []);
+        .concat(igual ? ['dice lo mismo que el paso actual (solo cambian mayúsculas, tildes o signos): no hace falta cambiarlo'] : [], tilde ? ['tiene tilde (los textos de los pasos van sin tildes)'] : [], mayus ? ['en MAYÚSCULAS'] : []);
       x.recomendado = false;
     });
-    const top = [...lista].sort((a, b) => b.puntaje - a.puntaje)[0];
+    // v1.182.0 (pedido de Carlos): nunca se recomienda un paso que dice lo mismo que el actual (mayúsculas/minúsculas, tildes o espacios)
+    const top = [...lista].filter((x) => !x.textoIgual).sort((a, b) => b.puntaje - a.puntaje)[0];
     if (top && (top.sim || 0) >= 0.45 && top.uso) top.recomendado = true;
     return lista;
   }
@@ -18383,7 +18386,12 @@
       // v1.148.2 (Carlos): el paso vigente debe ser de la misma etapa; si en el catálogo es de otra, se busca el del mismo texto en esta etapa
       const enCatalogo = (cod, estr, etq) => { const f = cod && bus && bus.porCodigo(cod); if (!f) return null; const aqui = (g) => (!estr || g.estr === estr) && (!etq || String(g.etq || '') === String(etq));
         if (aqui(f)) return f; if (etq === undefined && (!estr || f.estr === estr)) return f;
-        const cr = (v) => String(v || '').replace(/\s+/g, ' ').trim(); return (bus.exactos ? bus.exactos(f.texto) : []).find((g) => aqui(g) && cr(g.texto) === cr(f.texto)) || null; }, hoy = new Date();
+        // v1.182.0 (pedido de Carlos): el mismo texto sin distinguir mayúsculas, tildes ni espacios extra
+        const cr = (v) => String(v || '').replace(/\s+/g, ' ').trim(), ex = (bus.exactos ? bus.exactos(f.texto) : []).filter(aqui);
+        return ex.find((g) => cr(g.texto) === cr(f.texto)) || ex.find((g) => normalizar(g.texto) === normalizar(f.texto)) || null; }, hoy = new Date();
+      // v1.182.0 (pedido de Carlos): nunca sugerir reemplazar un paso por sí mismo, ni por otro texto que dice lo mismo (solo cambian mayúsculas, tildes o espacios)
+      const mismoCodigo = (x, f) => !!f && String(f.codigo || '') !== '' && String(f.codigo) === String(x.codigo || '');
+      const mismoTexto = (a, b) => normalizar(a) === normalizar(b);
       const bus = ctx.buscador, nomEtq = (id) => (ctx.etiquetas && ctx.etiquetas.get(id)) || 'otra etiqueta', numeros = numerar(trabajo.estructuras, ctx.base), ate = plantaHomolog(ctx.planta) === 'A';
       const enBase = new Map(), cantBase = new Map();                          // id -> código en la base; insumo -> cantidad en la base
       (ctx.base || []).forEach((e) => [e.pasos || [], ...(e.etiquetas || []).map((t) => t.pasos || [])].forEach((l) => l.forEach((p) => { enBase.set(p.id, String(p.codigo || '')); (p.pm || []).forEach((m) => { enBase.set(m.id, String(m.codigo || '')); if (m.insumo) cantBase.set(m.id, m.cant); }); })));
@@ -18404,17 +18412,32 @@
         const hp = !x.insumo && !x.nuevo && homologacionPaso(x.codigo, ctx.planta), hpCeo = hp && RX_CEO.test(hp.texto) && enCatalogo(hp.codigo, estr, etq || null);
         if (/CONTROL DE CALIDAD|APROBACION DE .*CONTROL DE PROCESO/.test(cc) && !hpCeo) {
           const ya = igualQueSap(x), muestra = /MUESTRA PARA (EL )?CONTROL DE CALIDAD/.test(cc);
+          // v1.182.0 (pedido de Carlos): «cantidad de control de calidad» es la muestra: debe decir «cantidad muestreada», nunca
+          // «cantidad de calidad en operaciones». Solo se ofrece un paso con ese texto exacto en esta etapa; si no hay, el texto sugerido
+          const RX_CANT_CC = /\bCANTIDAD (DE )?(EL )?CONTROL DE CALIDAD\b/;
+          if (RX_CANT_CC.test(cc)) {
+            const q = n.replace(new RegExp(RX_CANT_CC.source, 'g'), 'CANTIDAD MUESTREADA'), sug = t.replace(/\bcantidad\s+(de\s+)?(el\s+)?control\s+de\s+calidad\b/gi, (m0) => (m0 === m0.toLowerCase() ? 'cantidad muestreada' : m0 === m0.toUpperCase() ? 'CANTIDAD MUESTREADA' : 'Cantidad muestreada'));
+            const ex = bus ? bus.exactos(q).filter((f) => f.estr === estr && (!etq || String(f.etq || '') === String(etq)) && normalizar(f.texto) === q && !mismoCodigo(x, f)) : [];
+            add(x.id, ya && !prod ? 'info' : 'aviso', `${ya && !prod ? 'Ya está así en SAP: d' : 'D'}ebe decir «cantidad muestreada» en lugar de «cantidad de control de calidad».${ex[0] ? ` Paso homologado: ${ex[0].codigo} «${ex[0].texto}».` : ''}`, 'ceo', ex[0] && ex[0].codigo, ex[0] ? null : { sugerido: sug });
+          } else {
           // v1.134.0: el paso homologado de Calidad en Operaciones que lo reemplaza (mismo texto con «CALIDAD EN OPERACIONES», o uno de la tabla muy parecido)
           let usar = null; if (!muestra && bus) { const q = n.replace(/\bCONTROL DE CALIDAD\b/g, 'CALIDAD EN OPERACIONES'), ex = bus.exactos(q).filter((f) => f.estr === estr && (!etq || f.etq === etq));
             if (ex[0]) usar = ex[0]; else { const ceo = new Set(pasosCeo(ctx.planta).map((y) => y.codigo)), par = bus.parecidos(q, { estr, etq, max: 6, minimo: 0.8, soloEtq: true }).find((y) => ceo.has(String(y.f.codigo))); if (par) usar = par.f; } }
-          add(x.id, ya && !prod ? 'info' : 'aviso', `${ya && !prod ? 'Ya está así en SAP: d' : 'D'}ebe decir «${muestra ? 'CANTIDAD MUESTREADA (kg):' : 'CALIDAD EN OPERACIONES'}» en lugar de «${muestra ? 'MUESTRA PARA CONTROL DE CALIDAD' : 'CONTROL DE CALIDAD'}».${usar ? ` Paso homologado: ${usar.codigo} «${usar.texto}».` : ''}`, 'ceo', usar && usar.codigo);
+          if (usar && (mismoCodigo(x, usar) || mismoTexto(t, usar.texto))) usar = null;   // v1.182.0: no ofrecer el mismo paso
+          add(x.id, ya && !prod ? 'info' : 'aviso', `${ya && !prod ? 'Ya está así en SAP: d' : 'D'}ebe decir «${muestra ? 'CANTIDAD MUESTREADA (kg):' : 'CALIDAD EN OPERACIONES'}» en lugar de «${muestra ? 'MUESTRA PARA CONTROL DE CALIDAD' : 'CONTROL DE CALIDAD'}».${usar ? ` Paso homologado: ${usar.codigo} «${usar.texto}».` : ''}`, 'ceo', usar && usar.codigo); }
         }
         if (!x.insumo) {                                                       // v1.132.0: homologación (docs/homologacion_rmd.md)
-          if (hpCeo) add(x.id, 'aviso', `Paso homologado de Calidad en Operaciones: se reemplaza por el ${hpCeo.codigo} «${hpCeo.texto}».`, 'ceo', hpCeo.codigo);
+          // v1.182.0 (pedido de Carlos): sin sugerencias redundantes. Se omite si el paso sugerido es el mismo, o si el de la tabla es de otra etapa y
+          // en esta solo hay un paso que dice lo mismo que el actual (p. ej. 81217 «CONDICIONES AMBIENTALES:» en ENVASE de ATE)
+          const redundante = (f, cod) => mismoCodigo(x, f) || (!f || String(f.codigo) !== String(cod)) && mismoTexto(t, f ? f.texto : hp.texto);
+          if (hpCeo && redundante(hpCeo, hp.codigo)) { /* ya es el paso homologado */ }
+          else if (hpCeo) add(x.id, 'aviso', `Paso homologado de Calidad en Operaciones: se reemplaza por el ${hpCeo.codigo} «${hpCeo.texto}».`, 'ceo', hpCeo.codigo);
+          else if (hp && redundante(enCatalogo(hp.codigo, estr, etq || null), hp.codigo)) { /* ya está homologado en esta etapa */ }
           else if (hp) { const cat = enCatalogo(hp.codigo, estr, etq || null); add(x.id, ate && !RX_DOC_VIEJO.test(n) ? 'info' : 'aviso', `${ate && !RX_DOC_VIEJO.test(n) ? 'ATE (informativo): ' : ''}Por homologar: el equipo reemplaza el paso ${x.codigo} por el ${cat ? cat.codigo : hp.codigo} «${hp.texto}». ${cat ? 'Selecciónalo con el botón.' : 'No existe en esta etapa: créalo con ese texto.'}`, 'homolog', cat && cat.codigo); }
           else if (!prod) { const h = homologarTexto(t, { etapa: ctx.etapa, planta: ctx.planta });
             // v1.149.0 (CC de ACO de LIMA, pedido de Carlos): si todo el texto es «REGISTRAR EN LA SOLAPA CORRESPONDIENTE», se retira la fila
-            if (h.reglas.length && !h.texto) add(x.id, 'aviso', `Por retirar: ${h.reglas.join(' ')} Quita este ${esPm ? 'proceso menor' : 'paso'} con el botón.`, 'retirar');
+            if (h.reglas.length && h.texto && mismoTexto(h.texto, t)) { /* v1.182.0: el texto homologado dice lo mismo (solo cambian mayúsculas, tildes o espacios) */ }
+            else if (h.reglas.length && !h.texto) add(x.id, 'aviso', `Por retirar: ${h.reglas.join(' ')} Quita este ${esPm ? 'proceso menor' : 'paso'} con el botón.`, 'retirar');
             else if (h.reglas.length) {
             // v1.148.0 (pedido de Carlos): si ya existe un paso con el texto sugerido, se ofrece seleccionarlo en vez de crear otro
             // v1.148.0 (pedido de Carlos): solo se ofrecen pasos ya homologados (sin términos pendientes) que citan los mismos documentos;
@@ -19075,7 +19098,7 @@
       else if (!x.quitado && x.nuevo && PROD && typeof x.texto === 'string') { const r = PPN.registroDe(x.registro);   // v1.134.0: en palabras de Producción, con la casilla que pidió
         out.push(`<span class="pp-tag crea" title="No existe en SAP con este texto: Documentación Técnica lo creará${igual && igual.n > 1 ? `. Se crea una sola vez y se usa en los ${igual.n} lugares donde está igual` : ''}">★ Paso nuevo${igual && igual.n > 1 ? ` · ${igual.n} lugares` : ''}</span>${x.registro ? `<span class="pp-tag reg" title="Qué anota Producción en este paso">${x.registro === 'leer' ? 'Sin casilla: solo instrucción' : 'Anota: ' + esc(r ? r[1] : REGISTRO[x.registro] || x.registro)}${r && r[0] === 'numero' && x.decN != null && x.decN !== '' ? ` · ${esc(x.decN)} decimal${+x.decN === 1 ? '' : 'es'}` : ''}${r && r[0] === 'rango' && (x.vi != null || x.vf != null) ? ` · ${esc(x.vi == null ? '—' : x.vi)} a ${esc(x.vf == null ? '—' : x.vf)}${x.margen != null && x.margen !== '' ? ' ± ' + esc(x.margen) : ''}` : ''}</span>` : `<button type="button" class="pp-tag falta" data-a="editar" title="Indica qué se anota en este paso (casilla)">Falta: qué se anota</button>`}`); }
       else if (!x.quitado && x.nuevo) out.push(`<span class="pp-tag crea" title="No existe en el catálogo de SAP: el equipo RMD lo creará en SAP antes de agregarlo${igual && igual.n > 1 ? `. Se crea una sola vez y se usa en los ${igual.n} lugares donde está igual` : ''}">★ Se creará en SAP${x.tipoNuevo ? ' (' + esc(x.tipoNuevo.toLowerCase()) + ')' : ''}${igual && igual.n > 1 ? ` · ${igual.n} lugares` : ''}</span>${x.registro && REGISTRO[x.registro] ? `<span class="pp-tag reg" title="Qué anota Producción en este paso (lo indica quien pide el cambio)">${esc(REGISTRO[x.registro])}</span>` : ''}`);
-      else if (!x.quitado && x.insumo && !b) out.push('<span class="pp-tag ok" title="Insumo de la receta del RMD">Insumo de la receta</span>');
+      else if (!x.quitado && x.insumo && !b) out.push(`<span class="pp-tag ok" title="Insumo de la receta del RMD">Insumo de la receta</span>${+(x.tipo == null || x.tipo === '' ? tipoInsRmd() : x.tipo) === 438 ? '<span class="pp-tag reg" title="Tipo de dato con el que se graba el insumo en el paso">Anota: Un número o cantidad · 3 decimales</span>' : ''}`);
       else if (!x.quitado && x.codigo && x.texto != null && (!b || cambiado(x, b))) { const r = PROD && !b && x.registro && PPN.registroDe(x.registro);
         out.push(`<span class="pp-tag ok" title="Paso que ya existe en SAP">Paso ${esc(x.codigo)}</span>${r ? `<span class="pp-tag reg" title="Producción pide dejarlo configurado así en este RMD">Anota: ${esc(r[1])}${(r[0] === 'numero' || r[0] === 'rango') && x.decN != null && x.decN !== '' ? ` · ${esc(x.decN)} decimal${+x.decN === 1 ? '' : 'es'}` : ''}</span>` : ''}`); }
       return out.length ? `<span class="pp-tags">${out.join('')}</span>` : '';
@@ -19110,8 +19133,13 @@
     // las palabras con tilde se marcan: en los pasos no se usan tildes
     const txt = (t) => PPN.tildesEn(t).map(([y, c]) => (c ? `<mark class="pp-tilde" title="Lleva tilde: en los pasos ninguna palabra lleva tilde («Quitar tildes»)">${esc(y)}</mark>` : esc(y))).join('');
     const celdaTexto = (x, b, texto, conRango) => `<span class="pp-tx"${colorDe(x)}>${texto}</span>${conRango || DT ? htmlRango(x) : ''}${marcasDe(x, b)}${htmlAntes(x, b)}${htmlDt(x, b)}${htmlAvisos(x.id)}${htmlComentario(x)}`;
+    // v1.182.0 (pedido de Carlos): un insumo agregado en el borrador muestra la casilla de captura como en el RMD real. Su tipo de dato es el que le
+    // pondrá el ingreso (`tipoIns` de ppPlanEscritura): el de los insumos del RMD, o 438 «número» si no hay ninguno
+    const tipoInsRmd = () => { for (const e of [...(W.estructuras || []), ...((BASE && BASE.estructuras) || [])]) for (const l of [e.pasos || [], ...(e.etiquetas || []).map((t) => t.pasos || [])])
+      for (const p of l) for (const m of p.pm || []) if (m.insumo && m.tipo != null && m.tipo !== '') return +m.tipo; return 438; };
     function tipoFila(x, esPm, conforme) {
       let r;
+      if (x.insumo && (x.tipo == null || x.tipo === '')) x = { ...x, tipo: tipoInsRmd() };
       if (x.edit) r = 'I';
       else if (!esPm && x.rpor && !x.vb) r = 'R';
       else if (!esPm && !x.rpor && x.vb) r = 'V';
