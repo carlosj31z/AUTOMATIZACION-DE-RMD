@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         RMD · mejoras de interfaz (Configuración RMD)
 // @namespace    medifarma.rmd
-// @version      1.182.0
+// @version      1.183.0
 // @description  Mejoras de interfaz y herramientas para la app Configuración RMD (SAP UI5): revisión de la configuración, exportaciones, trazabilidad entre versiones y plantilla para Producción.
 // @match        https://*.hana.ondemand.com/*
 // @run-at       document-idle
@@ -19,7 +19,7 @@
     }, 250);
     return;
   }
-  const VERSION = '1.182.0';                                                       // mantener igual a @version
+  const VERSION = '1.183.0';                                                       // mantener igual a @version
   const CLAVE = 'rmdUiMejoras';
   const CARPETA_SP = '/sites/DOCUMENTACIONMEDIFARMA/Documentos compartidos/PLANTA LIMA/DIRECCION TECNICA/DOCUMENTACION TECNICA/10.-REPORTES 2024-2026/PROYECTOS/MEJORAS DE INTERFAZ';   // igual a CARPETA del cargador
   const URL_CARPETA = 'https://medifarmape.sharepoint.com/sites/DOCUMENTACIONMEDIFARMA/Documentos%20compartidos/Forms/AllItems.aspx?id=' + encodeURIComponent(CARPETA_SP);
@@ -6676,7 +6676,7 @@
     return COLUMNAS_PUENTE.map((c) => v[c]);
   }
   // ==FLUJO-PROD-INICIO==
-  // v1.182.0 (Carlos: «mostrar los que son rechazados cuando así aparezca en flujo y la fecha de envío al jefe así como el nombre del
+  // v1.183.0 (Carlos: «mostrar los que son rechazados cuando así aparezca en flujo y la fecha de envío al jefe así como el nombre del
   // jefe», en el export del backlog de Status RMD). De los Ingresados que ya entraron al flujo de Producción (estado de proceso ≠ 456):
   // jefe y gerente (destinatarios activos DJEFPROD / DGERPROD; sin tipo en las etapas 457/458 = redirigido con «Cambiar destinatario»),
   // fecha de envío al jefe (fechaRegistro de ese destinatario) y, si Producción lo devolvió, fecha, quién y motivo.
@@ -6834,7 +6834,7 @@
       let caracterizacionExcel = null, avisoCaract = '';
       try { setTxt(span, 'Leyendo el Excel de caracterización…'); caracterizacionExcel = await leerExcelCaractSp(); }
       catch (e) { avisoCaract = ` No se trajo el Excel de caracterización (${e.message}).`; }
-      // v1.182.0: jefe, gerente, envío al jefe y rechazos del flujo de Producción (export del backlog); si falla, el envío sigue.
+      // v1.183.0: jefe, gerente, envío al jefe y rechazos del flujo de Producción (export del backlog); si falla, el envío sigue.
       let flujoProd = null, avisoFlujo = '';
       try { setTxt(span, 'Leyendo el flujo de Producción…'); flujoProd = await leerFlujoParaStatusRmd(modelo, mapaProd); }
       catch (e) { avisoFlujo = ` No se pudo leer el flujo de Producción (${e.message}).`; }
