@@ -19697,9 +19697,12 @@
         m.addEventListener('click', (ev) => { const a = ev.target.dataset.a; if (a === 'cancelar') cerrar(); else if (a === 'aceptar') { const c1 = $('#c-conf', m).checked, c2 = $('#c-pmen', m).checked; cambio(() => { const v = encontrar(id).item; v.conforme = c1; v.procesoMenor = c2; }); cerrar(); } });
       });
     }
+    // v1.182.0 (pedido de Carlos): la cabecera de la Edición rápida se minimiza (ocupa mucho con la ventana reducida); se recuerda en el navegador
+    let BARRA_MIN = (() => { try { return localStorage.getItem('rmdVistaBarraMin') === '1'; } catch (e) { return false; } })();
+    const TX_BARRA_MIN = () => (BARRA_MIN ? 'Mostrar barra' : 'Minimizar');
     function htmlBarraVista(r, n) {
-      return `<header class="pp-barra pp-barra-vista"><div class="pp-titulo"><b>Edición rápida · RMD ${esc(r.codigo)} v${esc(r.version)}</b><span>${esc(r.descripcion)} · ${esc(r.etapa)} · ${esc(r.planta)} · ${esc(r.estado || '')}</span></div>
-        <div class="pp-botones"><span class="pp-sucio" title="Hay una copia automática en este navegador; nada se escribe en SAP hasta «Guardar en SAP»">${sucio && n.total ? '● Sin guardar en SAP' : ''}</span>${htmlIrA()}
+      return `<header class="pp-barra pp-barra-vista${BARRA_MIN ? ' pp-barra-min' : ''}"><div class="pp-titulo"><b title="${esc(`RMD ${r.codigo} v${r.version} · ${r.descripcion}`)}">Edición rápida · RMD ${esc(r.codigo)} v${esc(r.version)}</b><span>${esc(r.descripcion)} · ${esc(r.etapa)} · ${esc(r.planta)} · ${esc(r.estado || '')}</span></div>
+        <div class="pp-botones"><button type="button" data-a="barra-min" title="Minimiza o muestra esta cabecera para dejar más espacio al RMD">${TX_BARRA_MIN()}</button><span class="pp-sucio" title="Hay una copia automática en este navegador; nada se escribe en SAP hasta «Guardar en SAP»">${sucio && n.total ? '● Sin guardar en SAP' : ''}</span>${htmlIrA()}
         <button type="button" data-a="deshacer" ${deshacer.length ? '' : 'disabled'} title="Deshacer el último cambio (Ctrl+Z)">Deshacer</button>
         <label class="pp-detectar" title="Muestra y deja editar la configuración de cada paso: tipo de dato, decimales, Depende, casillas, Clave Modelo, Puesto de trabajo y color"><input type="checkbox" id="pp-vista-dt"${DT ? ' checked' : ''}> Vista completa (DOC)</label>
         <label class="pp-detectar" title="Marca en rojo las palabras con tilde de los pasos (en los pasos ninguna palabra lleva tilde). Apagada por defecto"><input type="checkbox" id="pp-detectar"${PPN.detectarTildes() ? ' checked' : ''}> Detectar tildes</label>
@@ -20446,6 +20449,8 @@
       else if (a === 'obs-plegar') obsPlegar();
       else if (a.startsWith('obs-')) obsAccion(a, b);
       else if (a === 'cerrar-vista') cerrarVista();
+      else if (a === 'barra-min') { BARRA_MIN = !BARRA_MIN; try { localStorage.setItem('rmdVistaBarraMin', BARRA_MIN ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+        const h = b.closest('header'); if (h) h.classList.toggle('pp-barra-min', BARRA_MIN); b.textContent = TX_BARRA_MIN(); }
       else if (a === 'comentar') comentar(id);
       else if (a === 'quitar') quitar(id);
       else if (a === 'restaurar') cambio(() => { delete encontrar(id).item.quitado; });
@@ -20764,6 +20769,11 @@ button.pp-dt-c { font: inherit; line-height: 16px; } .pp-dt-c.pp-dt-btn { cursor
 .pp-cfg-notif { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .pp-cfg-notif .pp-nota { grid-column: 1 / -1; } .pp-cfg-notif.apagado { opacity: .5; } .pp-cfg input[type=color] { width: 44px; height: 26px; padding: 0 2px; vertical-align: middle; }
 .pp-cfg-av { min-height: 4px; }
 .pp-barra-vista { border-top: 3px solid var(--acento); }
+.pp-barra-min { padding: 4px 12px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.pp-barra-min .pp-titulo span, .pp-barra-min .pp-botones > :not([data-a="barra-min"]):not([data-a="sap"]):not([data-a="deshacer"]):not(.pp-sucio), .pp-barra-min .pp-resumen > :not(.err) { display: none; }
+.pp-barra-min .pp-titulo b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.pp-barra-min .pp-botones { flex-wrap: nowrap; gap: 6px; } .pp-barra-min .pp-botones button { height: 26px; padding: 0 10px; }
+.pp-barra-min .pp-resumen:not(:has(.err)) { display: none; }
 /* v1.124.0: Observaciones en la vista del portal */
 .pp-obs { scroll-margin-top: 110px; margin: 8px 16px 0; padding: 8px 12px; border: 1px solid var(--bd2); border-left: 3px solid var(--acento); border-radius: 6px; background: #fff; font: 12px/17px var(--fuente); }
 .pp-obs-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; } .pp-obs-cab small { color: var(--ap); } .pp-obs-cam { color: #8a5a00; font-weight: 600; }
