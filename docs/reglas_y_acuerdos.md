@@ -130,6 +130,9 @@ arbitrarios en SAP.
   - Sugerir solo pasos de la **misma etiqueta/etapa**, con texto **exactamente igual** (nunca
     «parecidos»: 30 vs 60 min), en la misma caja (MAYÚSCULAS con MAYÚSCULAS); se recomienda **un**
     paso, el más usado (Autorizados + Ingresados).
+  - **Nada redundante (2026-12-04, v1.182.0):** nunca sugerir reemplazar un paso por sí mismo ni un texto por otro que solo cambia
+    en mayúsculas/minúsculas, tildes o espacios (avisos, botones «Usar el paso…», «Cambiar paso» del portal).
+  - «Cantidad de control de calidad» → **«cantidad muestreada»**, nunca «cantidad de calidad en operaciones» (2026-12-04).
   - **No homologar fecha y hora.** «FECHA DE ELABORACION» 35156 → 181115 no es homologación (CC
     puntual de productos de Ecuador).
   - Al homologar, **equipos y parámetros (velocidades, líneas) salen solo del borrador de ese RMD**

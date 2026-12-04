@@ -634,6 +634,20 @@ cuenta). Escribir y responder siempre en **español**.
   con un destinatario sin tipo). Ahora, si no hay jefe, gerente ni redirigido, se muestra cualquier destinatario activo con su tipo (Jefatura DT,
   Adicional o «Destinatario»); sin ninguno activo, «Aprobado por Jefatura DT» en 462 o «Sin destinatario activo». Probado en el portal en solo lectura
   (10673, 2202609542, 2202608626; cortafuegos, 0 escrituras). **La siguiente versión debe ser > 1.181.0.**
+- 2026-12-04, v1.182.0 (encima de la 1.181.0): **pedidos de Carlos: sin sugerencias redundantes.** (1) «Por homologar» ya no sugiere reemplazar un paso
+  por sí mismo (81217 por 81217 «CONDICIONES AMBIENTALES:» en ENVASE de ATE) ni por otro que dice lo mismo cuando el de la tabla es de otra etapa
+  (`mismoCodigo`/`mismoTexto`/`redundante` en `PPN.avisos`; `enCatalogo` compara sin mayúsculas, tildes ni espacios extra, prefiriendo el texto exacto).
+  (2) **Regla: nunca sugerir reemplazar un texto por otro que solo cambia en mayúsculas/minúsculas, tildes o espacios**: «Términos por homologar»
+  se omite si el texto homologado dice lo mismo; el botón del aviso de Calidad no ofrece el mismo paso; «Cambiar paso» del portal nunca recomienda un
+  paso que dice lo mismo que el actual (`puntuarSugerencias`, lo baja y lo rotula). Los «Cambiado» ya comparaban así (`PPN.igualTexto`).
+  (3) «Cantidad de control de calidad» → **«cantidad muestreada»**, nunca «cantidad de calidad en operaciones» (ya no ofrece el 182705): solo un
+  paso con ese texto exacto en la etapa, o «Usar el texto sugerido» (respeta la caja); también en `reglasDeFila`. (4) En el borrador/plantilla de
+  Producción y la Edición rápida, un **insumo agregado muestra la casilla de captura** como en el RMD real (`tipoInsRmd`: tipo de los insumos del RMD
+  o 438, como `tipoIns` del ingreso) y la etiqueta «Anota: Un número o cantidad · 3 decimales». (5) La cabecera de la Edición rápida se
+  **minimiza** con «Minimizar» / «Mostrar barra» (`BARRA_MIN`, se recuerda en `rmdVistaBarraMin`; minimizada deja una línea con el título,
+  Deshacer y Guardar en SAP: 275 → 38 px con la ventana a 900 px). Probado en el portal en solo lectura en MIFLPWATEDTC02
+  (navegador de la app, 1.181.0 de GitHub + parche, cortafuegos, 0 escrituras) con 2202609439 v1 (ATE ENVASE): sin el aviso 81217→81217, insumo
+  agregado con casilla y el texto sugerido «(Cantidad entregada + cantidad muestreada)». **La siguiente versión debe ser > 1.182.0.**
 - Fusionados hace poco:
   - PR #54 – v1.106.0: pasos nuevos idénticos (misma sección + etiqueta + texto
     sin mayúsculas/espacios) se crean una sola vez en SAP.
