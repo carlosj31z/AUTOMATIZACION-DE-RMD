@@ -643,7 +643,9 @@ cuenta). Escribir y responder siempre en **español**.
   (3) «Cantidad de control de calidad» → **«cantidad muestreada»**, nunca «cantidad de calidad en operaciones» (ya no ofrece el 182705): solo un
   paso con ese texto exacto en la etapa, o «Usar el texto sugerido» (respeta la caja); también en `reglasDeFila`. (4) En el borrador/plantilla de
   Producción y la Edición rápida, un **insumo agregado muestra la casilla de captura** como en el RMD real (`tipoInsRmd`: tipo de los insumos del RMD
-  o 438, como `tipoIns` del ingreso) y la etiqueta «Anota: Un número o cantidad · 3 decimales». Probado en el portal en solo lectura en MIFLPWATEDTC02
+  o 438, como `tipoIns` del ingreso) y la etiqueta «Anota: Un número o cantidad · 3 decimales». (5) La cabecera de la Edición rápida se
+  **minimiza** con «Minimizar» / «Mostrar barra» (`BARRA_MIN`, se recuerda en `rmdVistaBarraMin`; minimizada deja una línea con el título,
+  Deshacer y Guardar en SAP: 275 → 38 px con la ventana a 900 px). Probado en el portal en solo lectura en MIFLPWATEDTC02
   (navegador de la app, 1.181.0 de GitHub + parche, cortafuegos, 0 escrituras) con 2202609439 v1 (ATE ENVASE): sin el aviso 81217→81217, insumo
   agregado con casilla y el texto sugerido «(Cantidad entregada + cantidad muestreada)». **La siguiente versión debe ser > 1.182.0.**
 - 2026-12-04, v1.183.0 (encima de la 1.182.0 e incluyéndola; pedido de Carlos: «mostrar los que son rechazados cuando así aparezca en flujo y la fecha
