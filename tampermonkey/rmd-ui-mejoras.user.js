@@ -6690,14 +6690,15 @@
     const de = (f) => { const m = new Map(); ds.filter(f).forEach((x) => { const n = nombre(x); if (n && !m.has(n)) m.set(n, fe(x.fechaRegistro)); }); return m; };
     let jefe = de((x) => String(x.tipo || '').startsWith('DJEFPROD')), red = '';
     const ger = de((x) => String(x.tipo || '').startsWith('DGERPROD'));
-    if (!jefe.size && +id === 457) { jefe = de((x) => !x.tipo); if (jefe.size) red = ' (redirigido)'; }
-    const fJefe = [...jefe.values()].filter(Boolean).sort((a, b) => a - b)[0] || null;
+    // Sin DJEFPROD activo, el destinatario sin tipo es el jefe redirigido con «Cambiar destinatario» (en el portal también en 461; en 458 sería el gerente).
+    if (!jefe.size && +id !== 458) { jefe = de((x) => !x.tipo); if (jefe.size) red = ' (redirigido)'; }
+    // Envío al jefe = la última fila 457 «En Producción (Jefe)» del historial (MD_ESTATUSPROCESO); si no hay, la fecha del destinatario.
+    // Revisado en el portal el 04/12/2026: en los 177 Ingresados en el flujo, la fila 457 y el destinatario DJEFPROD tienen la misma hora.
+    const hist = ((md.aStatusProceso && md.aStatusProceso.results) || []).filter((h) => h.activo !== false && fe(h.fechaRegistro)).sort((a, b) => fe(b.fechaRegistro) - fe(a.fechaRegistro));
+    const h457 = hist.find((h) => +h.estadoIdProceso_iMaestraId === 457);
+    const fJefe = (h457 && fe(h457.fechaRegistro)) || [...jefe.values()].filter(Boolean).sort((a, b) => a - b)[0] || null;
     const rechazado = RX_FLUJO_RECHAZO.test(est) || +id === 459;
-    let rec = null;
-    if (rechazado) {
-      const hist = ((md.aStatusProceso && md.aStatusProceso.results) || []).filter((h) => h.activo !== false && fe(h.fechaRegistro)).sort((a, b) => fe(b.fechaRegistro) - fe(a.fechaRegistro));
-      rec = hist.find((h) => +h.estadoIdProceso_iMaestraId === +id) || hist[0] || null;
-    }
+    const rec = rechazado ? hist.find((h) => +h.estadoIdProceso_iMaestraId === +id) || hist[0] || null : null;
     const iso = (d) => (d ? d.toISOString() : '');
     return [md.codigo || '', md.codigoSolicitud || '', md.version != null ? String(md.version) : '', md.nivelTxt || '', (md.sucursalId && md.sucursalId.contenido) || '',
       rechazado && !RX_FLUJO_RECHAZO.test(est) ? (est ? est + ' (RECHAZADO)' : 'RECHAZADO') : est,
